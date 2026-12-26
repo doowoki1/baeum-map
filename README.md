@@ -119,3 +119,11 @@ canonical·Open Graph·JSON-LD·`sitemap.xml`·`robots.txt` 가 한 번에 바�
 - 코드(HTML·CSS·JS·빌드·점검 도구): **MIT**
 - 사이트 소개·활용 팁·과목별 안내 글: 배움지도가 직접 쓴 편집 콘텐츠 — 인용 시 출처(배움지도) 표기
 - 자세한 내용은 [`LICENSE`](LICENSE) 참고. 외부 사이트 이름·상표·콘텐츠의 권리는 해당 기관에 있습니다.
+
+## 측정 등록 방법 (GA4 · Search Console) — 아직 미등록
+
+현재 사이트에는 추적 스크립트가 없습니다. 측정하려면 사이트 소유자 계정으로 아래를 등록한 뒤 측정 ID를 알려 주세요. ID를 받으면 `tools/build.py`의 `page_shell`에 스크립트를 넣고 다시 빌드합니다.
+
+1. **Google Search Console** (<https://search.google.com/search-console>): 속성 추가 → URL 접두어 `https://doowoki1.github.io/baeum-map/` 입력 → HTML 태그 인증 코드를 복사해 전달 (또는 `google-site-verification` 메타 태그를 직접 추가). 등록 후 Sitemaps 메뉴에 `sitemap.xml` 제출.
+2. **GA4** (<https://analytics.google.com>): 계정·속성 생성 → 웹 데이터 스트림에 위 주소 입력 → 측정 ID(`G-XXXXXXXXXX`)를 전달. 어떤 학년·과목·첫 3곳이 눌리는지 보려면 클릭 이벤트(학년 탭, 첫 3곳 링크, 목적 칩)를 추가로 심어야 합니다.
+3. 개인정보: GA4를 넣으면 방문자 데이터가 Google로 전송되므로, 선별 기준 페이지의 "추적 없음" 문구와 개인정보 안내를 함께 고쳐야 합니다.
