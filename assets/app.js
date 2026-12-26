@@ -14,6 +14,7 @@
   var catName = {};
   DATA.categories.forEach(function (c) { catName[c.id] = c.name; });
   var GRADE_NAMES = ['유아 3~4세', '유아 5~7세', '초1~2', '초3~4', '초5~6', '중등 확장'];
+  function displayGrade(g) { return g.replace('유아 3~4세', '유아 만 3~4세').replace('유아 5~7세', '유아 만 5~7세'); }
   var FORMAT_NAMES = ['영상', '퀴즈·실습', '읽을거리', '체험·게임'];
   DATA.sites.forEach(function (s) {
     s.grades = (s.g || []).map(function (i) { return GRADE_NAMES[i]; });
@@ -744,15 +745,11 @@
     if (!panel) return;
     panel.textContent = '';
     if (!selectedGrade) {
-      if (gradeNote) gradeNote.textContent = '나이를 고르면 그 나이에 맞는 상황별 추천이 나옵니다.';
-      var p0 = document.createElement('p');
-      p0.className = 'purpose-desc';
-      p0.textContent = '먼저 위에서 우리 아이 나이를 골라 주세요.';
-      panel.appendChild(p0);
+      if (gradeNote) gradeNote.textContent = '';
       return;
     }
     var def = PURPOSES[currentPurpose];
-    if (gradeNote) gradeNote.textContent = selectedGrade + ' 기준으로 골랐어요.';
+    if (gradeNote) gradeNote.textContent = displayGrade(selectedGrade) + ' 기준으로 골랐어요.';
     var pool = DATA.sites.filter(function (s) {
       return s.kind === '학습 사이트' && (s.ads || '').indexOf('유튜브') !== 0 &&
         s.grades && s.grades.indexOf(selectedGrade) !== -1;
@@ -764,7 +761,7 @@
     }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
     var desc = document.createElement('p');
     desc.className = 'purpose-desc';
-    desc.textContent = def.desc + ' — ' + selectedGrade + ' 아이에게 이 순서대로 열어 보세요.';
+    desc.textContent = def.desc + ' — ' + displayGrade(selectedGrade) + ' 아이에게 이 순서대로 열어 보세요.';
     panel.appendChild(desc);
     var card = document.createElement('article');
     card.className = 'first3-card purpose-card';
@@ -777,7 +774,7 @@
       var a = document.createElement('a');
       a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.name;
       var tags = document.createElement('small');
-      tags.textContent = selectedGrade + ' · ' + ((s.skills && s.skills.length) ? s.skills.slice(0, 3).join('·') + ' · ' : '') + (s.formats || []).slice(0, 2).join('·');
+      tags.textContent = displayGrade(selectedGrade) + ' · ' + ((s.skills && s.skills.length) ? s.skills.slice(0, 3).join('·') + ' · ' : '') + (s.formats || []).slice(0, 2).join('·');
       var reason = document.createElement('small'); reason.textContent = reasonText(s);
       item.appendChild(a); item.appendChild(tags); item.appendChild(reason);
       var saveBtn = document.createElement('button');
@@ -806,34 +803,31 @@
     });
   });
 
-  /* ---------- 학년x과목 첫 3곳 탭 ---------- */
-  var first3Tabs = Array.prototype.slice.call(document.querySelectorAll('[data-first3-grade]'));
+  /* ---------- 나이x과목 첫 3곳 (나이 선택은 위 카드 하나로) ---------- */
   function selectFirst3(grade) {
-    first3Tabs.forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-first3-grade') === grade));
-    });
     document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
       panel.hidden = panel.getAttribute('data-first3-panel') !== grade;
     });
     document.querySelectorAll('[data-pick-grade]').forEach(function (a) {
       a.setAttribute('aria-pressed', String(a.getAttribute('data-pick-grade') === grade));
     });
-    var label = document.getElementById('first3GradeLabel');
-    if (label) label.textContent = grade;
+    var heading = document.getElementById('first3Heading');
+    if (heading) heading.textContent = displayGrade(grade) + ' 추천, 과목별 첫 3곳';
     selectedGrade = grade;
     var empty = document.getElementById('first3Empty');
     if (empty) empty.hidden = true;
+    var bar = document.getElementById('first3Bar');
+    if (bar) bar.hidden = false;
     renderToday(grade);
     renderPurpose();
   }
-  /* 첫 3곳은 과목 하나씩만 보여 첫 화면을 짧게, '전 과목'으로 펼칠 수 있다 */
+  /* 첫 3곳은 전 과목을 한 번에 보여 주고, 과목 칩을 누르면 한 과목만 좁힌다 */
   document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
     var grid = panel.querySelector('.first3-grid');
     var subjChips = Array.prototype.slice.call(panel.querySelectorAll('[data-first3-subj]'));
     var allBtn = panel.querySelector('[data-first3-all]');
     var cardsInPanel = Array.prototype.slice.call(panel.querySelectorAll('[data-first3-cat]'));
     if (!grid || !subjChips.length) return;
-    grid.classList.add('single');
     function showSubj(cat) {
       grid.classList.add('single');
       subjChips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-first3-subj') === cat)); });
@@ -844,25 +838,12 @@
       b.addEventListener('click', function () { showSubj(b.getAttribute('data-first3-subj')); });
     });
     if (allBtn) allBtn.addEventListener('click', function () {
-      var expand = grid.classList.contains('single');
-      grid.classList.toggle('single', !expand);
-      allBtn.setAttribute('aria-pressed', String(expand));
-      allBtn.textContent = expand ? '한 과목씩 보기' : '전 과목 한 번에 보기';
-      if (!expand) showSubj(subjChips[0].getAttribute('data-first3-subj'));
-    });
-    showSubj(subjChips[0].getAttribute('data-first3-subj'));
-  });
-  first3Tabs.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var g = b.getAttribute('data-first3-grade');
-      selectFirst3(g);
-      rememberGrade(g);
-      state.grade = g;
-      syncChips();
-      applyFilters({ push: true });
+      grid.classList.remove('single');
+      subjChips.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      cardsInPanel.forEach(function (card) { card.classList.remove('active'); });
+      allBtn.setAttribute('aria-pressed', 'true');
     });
   });
-
   /* ---------- 오늘의 추천 (고른 나이와 연동) ---------- */
   function renderToday(grade) {
     var todayPick = document.getElementById('todayPick');
@@ -879,7 +860,7 @@
     todayPick.hidden = false;
     todayPick.textContent = '';
     var label = document.createElement('span'); label.className = 'today-label';
-    label.textContent = '오늘의 추천 · ' + grade;
+    label.textContent = '오늘의 추천 · ' + displayGrade(grade);
     var link = document.createElement('a');
     link.href = pick.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
     link.textContent = pick.name;
@@ -928,7 +909,7 @@
   else {
     try {
       var storedGrade = localStorage.getItem(GRADE_KEY);
-      if (storedGrade && first3Tabs.some(function (b) { return b.getAttribute('data-first3-grade') === storedGrade; })) selectFirst3(storedGrade);
+      if (storedGrade && GRADE_NAMES.indexOf(storedGrade) !== -1) selectFirst3(storedGrade);
     } catch (e) { /* ignore */ }
   }
   if (!selectedGrade) renderPurpose();
