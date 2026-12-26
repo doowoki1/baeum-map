@@ -794,3 +794,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .purpose-card ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .purpose-card li { align-items: flex-start; background: #f7faf8; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 @media (max-width: 760px) { .purpose-card ol { grid-template-columns: minmax(0, 1fr); } }
+
+/* v7: 첫 화면 단순화 — 나이 하나만 고르면 추천이 펼쳐진다 */
+.first3-empty { background: none; border: 0; padding: 0; margin: 10px 0 0; color: var(--muted); font-size: 14.5px; }
+.hero-actions { align-items: center; }
+.hero-actions .section-link { font-weight: 700; color: var(--forest-3); }
+.first3-bar { justify-content: flex-end; margin: 10px 0; }
