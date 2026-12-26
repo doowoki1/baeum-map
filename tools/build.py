@@ -85,6 +85,8 @@ def site_host(url: str) -> str:
 
 # 채널·앱마다 그림이 달라야 하는데 파비콘이 플랫폼 공용인 곳은 이니셜로 구분
 GENERIC_HOSTS = {"www.youtube.com", "youtube.com", "play.google.com", "apps.apple.com"}
+# 2026-12-26 점검에서 /favicon.ico가 404/403/빈 응답이던 도메인 — 요청 없이 이니셜 고정
+NO_FAVICON_HOSTS = {'jisike.ebs.co.kr', 'www.emuseum.go.kr', 'astro.kasi.re.kr', 'www.keep.go.kr', 'www.ducksters.com', 'www.mathlearningcenter.org', 'www.eorinibook.org', 'species.nibr.go.kr', 'ssec.si.edu', 'bookstart.org', 'opendict.korean.go.kr', 'pengtalk-student.ebse.co.kr', 'nrich.maths.org', 'artsandculture.google.com', 'www.gogung.go.kr', 'mmca.go.kr', 'learnenglishkids.britishcouncil.org', 'www.lightbot.com', 'www.noaa.gov', 'www.warmemo.or.kr', 'www.worldatlas.com', 'www.nie.re.kr', 'www.sciencebuddies.org', 'www.ebsai.co.kr', 'quickdraw.withgoogle.com', 'tong.mods.go.kr', 'www.moleg.go.kr', 'docuprime.ebs.co.kr', 'www.ngii.go.kr', 'bedtimemath.org', 'korearf.kpipa.or.kr', 'code.org', 'www.scienceall.com', 'learnenglishteens.britishcouncil.org', 'i815.or.kr', 'www.bebras.kr', 'storylineonline.net', 'askmath.kosac.re.kr', 'kdict.korean.go.kr', 'www.ilovesea.or.kr', 'www.nlcy.go.kr', 'www.isafe.go.kr', 'www.ck12.org', 'www.teachyourmonster.org', 'www.childbook.org', 'www.archives.go.kr', 'musiclab.chromeexperiments.com', 'www.nl.go.kr'}
 
 
 def site_icon_html(s, cat_id: str) -> str:
@@ -93,7 +95,7 @@ def site_icon_html(s, cat_id: str) -> str:
     host = site_host(s["url"])
     initial = next((ch for ch in s["name"] if ch.isalnum()), "배")
     img = ""
-    if host and host not in GENERIC_HOSTS:
+    if host and host not in GENERIC_HOSTS and host not in NO_FAVICON_HOSTS:
         scheme = urlparse(s["url"]).scheme or "https"
         img = (f'<img src="{scheme}://{host}/favicon.ico" alt="" loading="lazy" '
                f'referrerpolicy="no-referrer" onerror="this.remove()">')
@@ -115,6 +117,25 @@ def search_text(s, cats_by_id):
     return " ".join(pieces).lower()
 
 
+BADGE_TITLES = {
+    "무가입 바로 열기": "로그인 없이 핵심 콘텐츠를 볼 수 있어요",
+    "일부 로그인": "둘러보기는 되지만 일부 기능은 계정이 필요해요",
+    "무료 가입 필요": "시작부터 무료 계정이 필요해요",
+    "광고 없음": "배너 등 제3자 광고가 없어요",
+    "일부 광고": "화면에 광고 배너가 일부 있어요",
+    "유튜브 · 일반 광고 가능": "유튜브 플랫폼 광고가 붙을 수 있어요. 부모와 함께 보세요",
+    "국내": "운영 주체가 국내 기관·단체예요",
+    "해외(영어)": "운영 주체가 해외 기관·단체예요 (대부분 영어)",
+    "무료": "핵심 콘텐츠를 요금 없이 쓸 수 있어요",
+    "부분 유료": "무료와 유료 강좌·회원이 섞여 있어요",
+    "공식·공공": "정부·공공기관·EBS·비영리 기관의 공식 사이트예요",
+    "한글 지원": "한국어 화면·콘텐츠를 지원해요",
+    "부모와 함께 시청": "댓글·추천 영상이 보일 수 있어 부모와 함께 보세요",
+}
+def badge(cls, label):
+    t = BADGE_TITLES.get(label, "")
+    return f'<span class="badge {cls}"' + (f' title="{esc(t)}"' if t else "") + f'>{esc(label)}</span>'
+
 def card_html(s, cats_by_id):
     primary = cats_by_id[s["cats"][0]]
     login_cls = {"무가입 바로 열기": "b-open", "일부 로그인": "b-some", "무료 가입 필요": "b-needed"}[s["login"]]
@@ -127,14 +148,18 @@ def card_html(s, cats_by_id):
     core_badges = []
     if s.get("kind") and s["kind"] != "학습 사이트":
         core_badges.append(f'<span class="badge b-kind">{esc(s["kind"])}</span>')
+    if is_yt:
+        core_badges.append(badge("b-youtube", "부모와 함께 시청"))
+    if s.get("korean"):
+        core_badges.append(badge("b-korean", "한글 지원"))
     rest_badges = [
-        f'<span class="badge {login_cls}">{esc(s["login"])}</span>',
-        f'<span class="badge {ads_cls}">{esc(s["ads"])}</span>',
-        f'<span class="badge b-region {region_cls}">{esc(region_label)}</span>',
-        f'<span class="badge {cost_cls}">{esc(s["cost"])}</span>',
+        badge(login_cls, s["login"]),
+        badge(ads_cls, s["ads"]),
+        badge(f"b-region {region_cls}", region_label),
+        badge(cost_cls, s["cost"]),
     ]
     if s["official"]:
-        rest_badges.append('<span class="badge b-official">공식·공공</span>')
+        rest_badges.append(badge("b-official", "공식·공공"))
     rest_badges.append(f'<span class="badge b-date">{icon("calendar")}{esc(LAST_CHECKED_TEXT)}: {esc(VERIFIED_DATE)}</span>')
 
     tags = [f'<span class="tag grade">{esc(g)}</span>' for g in s["grades"]] + \
@@ -145,7 +170,7 @@ def card_html(s, cats_by_id):
   data-cats="{esc(" ".join(s["cats"]))}" data-grades="{esc("|".join(s["grades"]))}"
   data-formats="{esc("|".join(s["formats"]))}" data-region="{esc(s["region"])}"
   data-cost="{esc(s["cost"])}" data-login="{esc(s["login"])}" data-ads="{esc(s["ads"])}"
-  data-official="{"1" if s["official"] else "0"}" data-kind="{esc(s.get("kind", "학습 사이트"))}" data-skills="{esc("|".join(s.get("skills", [])))}"
+  data-official="{"1" if s["official"] else "0"}" data-korean="{"1" if s.get("korean") else "0"}" data-kind="{esc(s.get("kind", "학습 사이트"))}" data-skills="{esc("|".join(s.get("skills", [])))}"
 >
   <div class="card-top">
     <span class="cat-tag">{icon(primary["icon"])}{esc(primary["name"])}</span>
@@ -163,6 +188,7 @@ def card_html(s, cats_by_id):
     <p class="tip-line">{icon("sparkle")}<span>{esc(s["tip"])}</span></p>
     <p class="safety-line">{icon("shield")}<span>{esc(s.get("safety", ""))}</span></p>
     <div class="badges">{"".join(rest_badges)}</div><div class="tags">{"".join(tags)}</div>
+    <p class="report-line"><a href="https://github.com/doowoki1/baeum-map/issues/new?title={quote("[정보 제보] " + s["name"])}" target="_blank" rel="noopener noreferrer">정보가 바뀌었어요 (제보)</a></p>
   </details>
 </article>'''
 
@@ -243,8 +269,7 @@ def drawer_html(data):
             "o": 1 if s["official"] else 0, "r": s["region"],
             "f": [FORMAT_ORDER.index(x) for x in s["formats"]],
         })
-    payload = {"sites": slim, "categories": [{"id": c["id"], "name": c["name"], "page": c["page"]} for c in data["categories"]]}
-    payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+
     return f'''<div class="drawer-overlay" id="drawerOverlay" hidden></div>
 <aside class="saved-drawer" id="savedDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
   <div class="drawer-head">
@@ -257,13 +282,13 @@ def drawer_html(data):
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot">
     저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크를 복사하면 다른 기기에서 같은 목록을 열 수 있습니다.
-    <div class="drawer-actions"><button type="button" id="copySaved">목록 복사</button><button type="button" id="shareSaved">공유 링크 복사</button><button type="button" id="printSaved">인쇄</button><button type="button" id="clearSaved" hidden>저장함 비우기</button></div>
+    <p class="drawer-warn" id="drawerWarn" hidden>이 브라우저에서는 저장함이 유지되지 않을 수 있어요(시크릿 모드 등). 공유 링크나 내보내기로 목록을 옮겨 주세요.</p><div class="drawer-actions"><button type="button" id="copySaved">목록 복사</button><button type="button" id="shareSaved">공유 링크 복사</button><button type="button" id="exportSaved">내보내기</button><button type="button" id="importSaved">가져오기</button><button type="button" id="printSaved">인쇄</button><button type="button" id="clearSaved" hidden>저장함 비우기</button></div><input type="file" id="importSavedFile" accept=".json,.txt,application/json,text/plain" hidden>
   </div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로">{icon("arrow-up")}</button>
-<script type="application/json" id="siteData">{payload_json}</script>
-<script src="assets/app.js?v=20261226-8" defer></script>'''
+<script src="assets/data.js?v=20261226-9" defer></script>
+<script src="assets/app.js?v=20261226-9" defer></script>'''
 
 
 GRADE_ORDER = ["유아 3~4세", "유아 5~7세", "초1~2", "초3~4", "초5~6", "중등 확장"]
@@ -333,6 +358,7 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
       <button class="chip toggle-chip" type="button" data-toggle="open" aria-pressed="false">무가입만</button>
       <button class="chip toggle-chip" type="button" data-toggle="noads" aria-pressed="false">광고 없음만</button>
       <button class="chip toggle-chip" type="button" data-toggle="official" aria-pressed="false">공공·공식만</button>
+      <button class="chip toggle-chip" type="button" data-toggle="korean" aria-pressed="false">한글 지원만</button>
       <button class="chip toggle-chip" type="button" data-toggle="saved" aria-pressed="false">저장함만</button>
       <button class="chip toggle-chip" type="button" data-toggle="material" aria-pressed="false">학습 자료만 (앱·행사·부모용 제외)</button>
       <button class="chip toggle-chip" type="button" data-toggle="youtube" aria-pressed="false" data-yt-count="{len([s for s in source_sites if s["ads"].startswith("유튜브")])}">유튜브 {len([s for s in source_sites if s["ads"].startswith("유튜브")])}곳 숨기기</button>
@@ -342,6 +368,7 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
     <button class="reset-btn" type="button" id="resetFilters">필터 초기화</button>
   </div>
   </div>
+  <p class="badge-legend">배지 뜻: <b>무가입 바로 열기</b> 로그인 없이 핵심 콘텐츠 · <b>일부 로그인</b> 일부 기능만 계정 필요 · <b>광고 없음/일부 광고</b> 배너 유무 · <b>부분 유료</b> 무료·유료 섞임 · <b>공식·공공</b> 공공기관·EBS 등 · <b>한글 지원</b> 한국어 화면 가능 · 유튜브는 <b>부모와 함께 시청</b>. <a href="criteria.html#badges">자세히</a></p>
 </div>'''
 
 
@@ -483,7 +510,8 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{esc(base)}assets/og-image.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=20261226-8">{analytics_head()}
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/style.css?v=20261226-9">{analytics_head()}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body data-page="{esc(page_kind)}" data-page-cat="{esc(cat_id)}">
@@ -713,6 +741,12 @@ def build_home(data):
         <a class="btn btn-jump" href="#grade-picker">{icon("arrow-down")} 아이 나이 고르기</a>
         <a class="section-link" href="#browse">목록 보기</a>
       </div>
+      <ol class="start-steps" aria-label="처음 시작하는 법">
+        <li><b>1</b> 아이 나이 고르기</li>
+        <li><b>2</b> 추천 3곳 열어 보기</li>
+        <li><b>3</b> 마음에 들면 저장함에 담기</li>
+      </ol>
+      <p class="hero-weekend"><a href="#routines">주말 15분 코스 바로가기 ↓</a></p>
       <ul class="hero-points">
         <li>{icon("check")} 무가입 바로 열기 {open_count}곳</li>
         <li>{icon("shield")} 광고 없음 {noads_count}곳 · 일부 광고 {adssome_count}곳 · 유튜브 {yt_count}곳은 따로 표시</li>
@@ -1272,6 +1306,34 @@ FAVICON = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 '''
 
 
+
+def build_data_js(data):
+    slim = []
+    for s in data["sites"]:
+        slim.append({
+            "id": s["id"], "name": s["name"], "url": s["url"],
+            "catNames": [c["name"] for c in data["categories"] if c["id"] in s["cats"]],
+            "cost": s["cost"], "login": s["login"], "skills": s.get("skills", []), "desc": short_desc(s),
+            "kind": s.get("kind", "학습 사이트"), "ads": s["ads"],
+            "g": [GRADE_ORDER.index(x) for x in s["grades"]],
+            "c": [next(i for i, c in enumerate(data["categories"]) if c["id"] == x) for x in s["cats"]],
+            "o": 1 if s["official"] else 0, "r": s["region"],
+            "f": [FORMAT_ORDER.index(x) for x in s["formats"]],
+        })
+    payload = {"sites": slim, "categories": [{"id": c["id"], "name": c["name"], "page": c["page"]} for c in data["categories"]]}
+    return "window.BAEUM_DATA=" + json.dumps(payload, ensure_ascii=False).replace("</", "<\\/") + ";\n"
+
+
+def build_manifest(data):
+    return json.dumps({
+        "name": "배움지도", "short_name": "배움지도",
+        "description": data["site"]["description"],
+        "lang": "ko-KR", "start_url": ".", "scope": ".", "display": "standalone",
+        "background_color": "#f6f2e6", "theme_color": "#1e3a34",
+        "icons": [{"src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}],
+    }, ensure_ascii=False, indent=2) + "\n"
+
+
 def main():
     global VERIFIED_DATE
     data = load_data()
@@ -1291,7 +1353,9 @@ def main():
     assets = OUT / "assets"
     assets.mkdir(exist_ok=True)
     (assets / "favicon.svg").write_text(FAVICON, encoding="utf-8")
-    print("built:", ", ".join(written + ["sitemap.xml", "robots.txt", ".nojekyll", "assets/favicon.svg"]))
+    (assets / "data.js").write_text(build_data_js(data), encoding="utf-8")
+    (OUT / "manifest.json").write_text(build_manifest(data), encoding="utf-8")
+    print("built:", ", ".join(written + ["sitemap.xml", "robots.txt", ".nojekyll", "assets/favicon.svg", "assets/data.js", "manifest.json"]))
     print("sites:", len(data["sites"]), "| categories:", len(data["categories"]))
 
 
