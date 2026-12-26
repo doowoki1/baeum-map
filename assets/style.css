@@ -740,3 +740,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   body.printing-checklist .first3-panel[hidden] { display: none !important; }
   body.printing-checklist .first3-card li::after { content: "☐"; margin-left: auto; font-size: 16px; }
 }
+
+/* 목적 진입 · 스킬 · 안전 한 줄 */
+.purpose-chips { margin: 14px 0; }
+.purpose-panel { margin-top: 6px; }
+.purpose-desc { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+.purpose-card { max-width: 720px; }
+.purpose-course { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13.5px; color: #33544a; }
+.safety-line { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 2px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.safety-line .icon { flex: 0 0 auto; width: 13px; height: 13px; margin-top: 2px; color: var(--sage-ink); }
+.skill-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--forest); }
+.skill-label select { min-height: 36px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--surface); font: inherit; font-size: 13px; }
+.tag.skill { background: #eef5f0; }
