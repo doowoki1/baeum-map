@@ -58,12 +58,13 @@
 
   var body = document.body;
   var isHome = body.getAttribute('data-page') === 'home';
+  var isList = body.getAttribute('data-page') === 'list';
   var pageCat = body.getAttribute('data-page-cat') || '';
   var pageTotal = document.querySelectorAll('.card').length;
 
   var state = {
     q: '',
-    cat: isHome ? 'all' : pageCat,
+    cat: (isHome || isList) ? 'all' : pageCat,
     grade: 'all',
     format: 'all',
     region: 'all',
@@ -158,6 +159,21 @@
     return q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   }
 
+  function updateBrowseLink() {
+    var link = document.getElementById('browseLink');
+    var label = document.getElementById('browseSummary');
+    if (!link || !label) return;
+    var grade = (state.grade && state.grade !== 'all') ? state.grade : selectedGrade;
+    if (grade) {
+      var n = DATA.sites.filter(function (x) { return x.grades && x.grades.indexOf(grade) !== -1; }).length;
+      label.textContent = displayGrade(grade) + ' 전체 ' + n + '곳 더 찾아보기';
+      link.href = 'list.html?grade=' + encodeURIComponent(grade);
+    } else {
+      label.textContent = '전체 ' + DATA.sites.length + '곳 더 찾아보기';
+      link.href = 'list.html';
+    }
+  }
+
   function applyFilters(opts) {
     if (!(opts && opts.keepLimit)) shownLimit = PAGE_SIZE;
     var qTokens = tokens(state.q);
@@ -166,7 +182,7 @@
     cards.forEach(function (card) {
       var d = card.dataset;
       var show = true;
-      if (isHome) {
+      if (isHome || isList) {
         if (state.cat !== 'all') {
           show = (' ' + d.cats + ' ').indexOf(' ' + state.cat + ' ') !== -1;
         }
@@ -238,15 +254,8 @@
       entry.btn.textContent = '더 보기 (남은 ' + remain + '곳)';
     });
 
-    if (isHome) {
-      var ebsGrid = document.getElementById('ebsHubGrid');
-      var ebsBanner = document.getElementById('ebsBannerCount');
-      if (ebsGrid && ebsBanner) {
-        ebsBanner.textContent = String(ebsGrid.querySelectorAll('.card[data-match="1"]').length);
-      }
-      toggleSection('ebs-hub', 'ebsHubGrid', true);
-      toggleSection('allSites', 'allGrid', true);
-    }
+    if (isList) toggleSection('allSites', 'allGrid', true);
+    updateBrowseLink();
 
     if (resultCount) {
       var ytTotal = cards.filter(function (c) { return (c.dataset.ads || '').indexOf('유튜브') === 0; }).length;
@@ -264,7 +273,7 @@
     emptyState.hidden = visible !== 0;
     if (visible !== 0) return;
     if (state.savedOnly) {
-      if (!isHome && saved.size > 0) {
+      if (!isHome && !isList && saved.size > 0) {
         emptyTitle.textContent = '이 과목에 저장한 곳이 없어요 (전체 저장함 ' + saved.size + '곳)';
         emptyDesc.textContent = '다른 과목에서 저장한 사이트는 저장함에 그대로 있어요. 저장함을 열어 확인해 보세요.';
         emptyOpenSaved.hidden = false;
@@ -294,7 +303,7 @@
     if (!window.history || !window.history.replaceState) return;
     var p = new URLSearchParams();
     if (state.q.trim()) p.set('q', state.q.trim());
-    if (isHome && state.cat !== 'all') p.set('subject', state.cat);
+    if ((isHome || isList) && state.cat !== 'all') p.set('subject', state.cat);
     if (state.grade !== 'all') p.set('grade', state.grade);
     if (state.format !== 'all') p.set('format', state.format);
     if (state.region !== 'all') p.set('region', state.region);
@@ -314,7 +323,7 @@
   function readUrl() {
     if (!window.URLSearchParams) return;
     var params = new URLSearchParams(window.location.search);
-    state.q = ''; if (isHome) state.cat = 'all';
+    state.q = ''; if (isHome || isList) state.cat = 'all';
     state.grade = 'all'; state.format = 'all'; state.region = 'all';
     state.openOnly = state.noadsOnly = state.officialOnly = state.koreanOnly = state.savedOnly = state.materialOnly = false;
     state.hideYoutube = false;
@@ -323,7 +332,7 @@
     if (!params.toString()) return;
     var q = params.get('q');
     if (q) state.q = q;
-    if (isHome) {
+    if (isHome || isList) {
       var subject = params.get('subject');
       if (subject && availableValues(catChips, 'data-cat').indexOf(subject) !== -1) state.cat = subject;
     }
@@ -389,7 +398,7 @@
 
   function resetFilters() {
     state.q = '';
-    if (isHome) state.cat = 'all';
+    if (isHome || isList) state.cat = 'all';
     state.grade = 'all';
     state.format = 'all';
     state.region = 'all';
@@ -463,11 +472,10 @@
       e.preventDefault();
       rememberGrade(g);
       state.grade = g;
-      selectFirst3(g, 'age_card');
+      selectFirst3(g, 'hero_age');
       syncChips();
       applyFilters({ push: true });
-      var sec = document.getElementById('first3');
-      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      /* 스크롤 없이 그 자리 아래 흐름이 펼쳐진다 */
     });
   });
   formatChips.forEach(function (b) {
@@ -484,17 +492,9 @@
   });
   catChips.forEach(function (b) {
     b.addEventListener('click', function () {
-      var prev = state.cat;
       state.cat = b.getAttribute('data-cat');
       track('select_subject', { subject: state.cat, grade: selectedGrade, source: 'list_filter' });
       syncChips(); applyFilters({ push: true });
-      if (state.cat === 'ebs' && prev !== 'ebs') {
-        var hub = document.getElementById('ebs-hub');
-        if (hub) hub.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else if (prev === 'ebs' && state.cat !== 'ebs') {
-        var br = document.getElementById('browse');
-        if (br) br.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     });
   });
   toggleChips.forEach(function (b) {
@@ -843,15 +843,10 @@
   }
   function renderPurpose() {
     var panel = document.getElementById('purposePanel');
-    var gradeNote = document.getElementById('purposeGrade');
     if (!panel) return;
     panel.textContent = '';
-    if (!selectedGrade) {
-      if (gradeNote) gradeNote.textContent = '';
-      return;
-    }
+    if (!selectedGrade) return;
     var def = PURPOSES[currentPurpose];
-    if (gradeNote) gradeNote.textContent = displayGrade(selectedGrade) + ' 기준으로 골랐어요.';
     var pool = DATA.sites.filter(function (s) {
       return s.kind === '학습 사이트' && (s.ads || '').indexOf('유튜브') !== 0 &&
         !(selectedGrade === '초1~2' && s.id === 'ebs-kids-web') &&
@@ -862,10 +857,6 @@
       (s.cats || []).forEach(function (c) { if (def.cats.indexOf(c) !== -1) score += 2; });
       return { s: s, score: score };
     }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
-    var desc = document.createElement('p');
-    desc.className = 'purpose-desc';
-    desc.textContent = def.desc + ' — ' + displayGrade(selectedGrade) + ' 아이에게 이 순서대로 열어 보세요.';
-    panel.appendChild(desc);
     var card = document.createElement('article');
     card.className = 'first3-card purpose-card';
     var cardTitle = document.createElement('h3');
@@ -924,82 +915,23 @@
   /* ---------- 나이x과목 첫 3곳 (나이 선택은 위 카드 하나로) ---------- */
   function selectFirst3(grade, source) {
     if (source) track('select_age', { grade: grade, source: source });
+    selectedGrade = grade;
+    var flow = document.getElementById('flow');
+    if (flow) flow.hidden = false;
     document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
       panel.hidden = panel.getAttribute('data-first3-panel') !== grade;
+    });
+    document.querySelectorAll('[data-routine-panel]').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-routine-panel') !== grade;
     });
     document.querySelectorAll('[data-pick-grade]').forEach(function (a) {
       if (a.getAttribute('data-pick-grade') === grade) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
-    var ageSwitch = document.getElementById('ageSwitch');
-    var ageSwitchLabel = document.getElementById('ageSwitchLabel');
-    if (ageSwitch) ageSwitch.hidden = false;
-    if (ageSwitchLabel) ageSwitchLabel.textContent = displayGrade(grade);
-    var heading = document.getElementById('first3Heading');
-    if (heading) heading.textContent = displayGrade(grade) + ' 추천, 과목별 첫 3곳';
-    selectedGrade = grade;
-    var empty = document.getElementById('first3Empty');
-    if (empty) empty.hidden = true;
-    var bar = document.getElementById('first3Bar');
-    if (bar) bar.hidden = false;
     renderToday(grade);
     renderPurpose();
+    updateBrowseLink();
   }
-  /* 나이 전환: 추천 화면 안에서 바로 바꾼다 */
-  var ageSwitchBtn = document.getElementById('ageSwitchBtn');
-  var ageSwitchMenu = document.getElementById('ageSwitchMenu');
-  function closeAgeMenu() {
-    if (ageSwitchMenu) ageSwitchMenu.hidden = true;
-    if (ageSwitchBtn) ageSwitchBtn.setAttribute('aria-expanded', 'false');
-  }
-  if (ageSwitchBtn && ageSwitchMenu) {
-    ageSwitchBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var open = ageSwitchMenu.hidden;
-      ageSwitchMenu.hidden = !open;
-      ageSwitchBtn.setAttribute('aria-expanded', String(open));
-    });
-    document.addEventListener('click', function (e) {
-      if (!ageSwitchMenu.hidden && !ageSwitchMenu.contains(e.target)) closeAgeMenu();
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAgeMenu(); });
-    ageSwitchMenu.querySelectorAll('[data-switch-grade]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var g = b.getAttribute('data-switch-grade');
-        closeAgeMenu();
-        rememberGrade(g);
-        state.grade = g;
-        selectFirst3(g, 'age_switch');
-        syncChips();
-        applyFilters({ push: true });
-      });
-    });
-  }
-  /* 첫 3곳은 한 과목씩이 기본, '전 과목 보기'를 누르면 모두 펼친다 */
-  document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
-    var grid = panel.querySelector('.first3-grid');
-    var subjChips = Array.prototype.slice.call(panel.querySelectorAll('[data-first3-subj]'));
-    var allBtn = panel.querySelector('[data-first3-all]');
-    var cardsInPanel = Array.prototype.slice.call(panel.querySelectorAll('[data-first3-cat]'));
-    if (!grid || !subjChips.length) return;
-    function showSubj(cat) {
-      grid.classList.add('single');
-      subjChips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-first3-subj') === cat)); });
-      track('select_subject', { subject: cat, grade: selectedGrade, source: 'first3' });
-      if (allBtn) allBtn.setAttribute('aria-pressed', 'false');
-      cardsInPanel.forEach(function (card) { card.classList.toggle('active', card.getAttribute('data-first3-cat') === cat); });
-    }
-    subjChips.forEach(function (b) {
-      b.addEventListener('click', function () { showSubj(b.getAttribute('data-first3-subj')); });
-    });
-    if (allBtn) allBtn.addEventListener('click', function () {
-      grid.classList.remove('single');
-      subjChips.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
-      cardsInPanel.forEach(function (card) { card.classList.remove('active'); });
-      allBtn.setAttribute('aria-pressed', 'true');
-      track('select_subject', { subject: 'all', grade: selectedGrade, source: 'first3' });
-    });
-  });
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('[data-track-first3]') : null;
     if (!a) return;
@@ -1026,7 +958,7 @@
     todayPick.hidden = false;
     todayPick.textContent = '';
     var label = document.createElement('span'); label.className = 'today-label';
-    label.textContent = '오늘의 추천 · ' + displayGrade(grade);
+    label.textContent = '오늘 저녁 10분 · ' + displayGrade(grade);
     var link = nameLink(pick);
     var why = document.createElement('span'); why.className = 'today-why';
     why.textContent = ((pick.skills && pick.skills.length) ? pick.skills.slice(0, 3).join('·') + ' · ' : '') + pick.login + ' · ' + pick.ads;
@@ -1044,15 +976,9 @@
   /* ---------- 체크리스트 인쇄 ---------- */
   var printChecklistBtn = document.getElementById('printChecklist');
   if (printChecklistBtn) printChecklistBtn.addEventListener('click', function () {
-    var folds = Array.prototype.slice.call(document.querySelectorAll('#routines details.fold-section'));
-    var wasOpen = folds.map(function (d) { return d.open; });
-    folds.forEach(function (d) { d.open = true; });
     document.body.classList.add('printing-checklist');
     window.print();
-    setTimeout(function () {
-      document.body.classList.remove('printing-checklist');
-      folds.forEach(function (d, i) { d.open = wasOpen[i]; });
-    }, 500);
+    setTimeout(function () { document.body.classList.remove('printing-checklist'); }, 500);
   });
 
   /* ---------- 모바일 필터 접기 ---------- */
@@ -1070,10 +996,10 @@
   importSharedSaved();
   readUrl();
   if (state.grade && state.grade !== 'all') { selectFirst3(state.grade); rememberGrade(state.grade); }
-  else {
+  else if (isHome) {
     try {
       var storedGrade = localStorage.getItem(GRADE_KEY);
-      if (storedGrade && GRADE_NAMES.indexOf(storedGrade) !== -1) selectFirst3(storedGrade);
+      if (storedGrade && GRADE_NAMES.indexOf(storedGrade) !== -1) { state.grade = storedGrade; selectFirst3(storedGrade); }
     } catch (e) { /* ignore */ }
   }
   if (!selectedGrade) renderPurpose();
