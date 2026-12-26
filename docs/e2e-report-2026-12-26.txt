@@ -1,16 +1,14 @@
-PASS 데이터: 수록 사이트 164곳 (실제 164)
-PASS 데이터: EBS 전용관 18곳 (실제 18)
+PASS 데이터: 수록 사이트 163곳 (실제 163)
 PASS 데이터: 사이트 id 중복 없음
 PASS 데이터: 모든 URL https
-PASS 데이터: 모든 카드 region 값 유효
-PASS 데이터: 모든 카드 ads 값 유효
+PASS 데이터: region 값 유효
+PASS 데이터: ads 값 유효
+PASS 데이터: cost 값 유효
+PASS 데이터: login 값 유효
+PASS 데이터: 모든 카드에 설명·활용 팁·안전 한 줄
 PASS 데이터: 모든 카드에 운영 기관(org)
-PASS 데이터: 요금 값 유효
-PASS 데이터: 로그인 값 유효
-PASS 데이터: 모든 카드에 직접 쓴 설명·활용 팁
-PASS 데이터: 국내 85 + 해외 79 = 전체
-PASS 데이터: 광고 없음 117 + 일부 광고 21 + 유튜브 26 = 전체
 PASS 파일 존재: index.html
+PASS 파일 존재: list.html
 PASS 파일 존재: ebs.html
 PASS 파일 존재: history.html
 PASS 파일 존재: science.html
@@ -22,24 +20,40 @@ PASS 파일 존재: criteria.html
 PASS 파일 존재: 404.html
 PASS 파일 존재: sitemap.xml
 PASS 파일 존재: robots.txt
+PASS 파일 존재: .nojekyll
+PASS 파일 존재: manifest.json
+PASS 파일 존재: sw.js
 PASS 파일 존재: assets/style.css
 PASS 파일 존재: assets/app.js
+PASS 파일 존재: assets/data.js
 PASS 파일 존재: assets/favicon.svg
 PASS 파일 존재: assets/og-image.png
+PASS 파일 존재: assets/icon-192.png
+PASS 파일 존재: assets/icon-512.png
 PASS 파일 존재: data/sites.json
 PASS 파일 존재: tools/build.py
 PASS 파일 존재: tools/check_links.py
-PASS 파일 존재: docs/check-links.workflow.yml
+PASS 파일 존재: .github/workflows/check-links.yml
 PASS 파일 존재: LICENSE
 PASS 파일 존재: README.md
-PASS docs/check-links.workflow.yml: 매주 월요일 cron
-PASS .github/workflows/check-links.yml: 매주 월요일 cron
-PASS check-links.yml 두 사본 내용 일치
 PASS GA4: build.py GA_MEASUREMENT_ID 비어 있음(추적 없음)
 PASS GA4: build.py SEARCH_CONSOLE_VERIFICATION 비어 있음
-PASS index.html: title 일치 (배움지도 | 부모가 고른 유아·초등 무료 학습 사이트)
+PASS 캐시 버스팅: ASSET_VER = 20261226-14 (실제 20261226-14)
+PASS 캐시 버스팅: CACHE_NAME = baeum-map-v14 (실제 baeum-map-v14)
+PASS sw.js: 새 CACHE 이름
+PASS sw.js SHELL: assets/style.css?v=20261226-14
+PASS sw.js SHELL: assets/app.js?v=20261226-14
+PASS sw.js SHELL: assets/data.js?v=20261226-14
+PASS sw.js: 구버전(v13) 문자열 없음
+PASS assets/data.js: window.BAEUM_DATA 할당
+PASS assets/data.js: 사이트 163곳 (실제 163)
+PASS assets/data.js: 카드 렌더링 필드(full·tip·safety·lang·kr 포함) 모두 있음 (누락 [])
+PASS assets/data.js: 카테고리 아이콘 포함
+PASS assets/data.js: 확인일(verified) 포함
+PASS assets/data.js: 저장소 주소(repo) 포함
+PASS index.html: title 일치 (배움지도 | 부모가 고른 유아·초등 위주 학습 사이트)
 PASS index.html: title 40자 이하 (29)
-PASS index.html: meta description 80자 이하 (65)
+PASS index.html: meta description 80자 이하 (58)
 PASS index.html: canonical = https://doowoki1.github.io/baeum-map/
 PASS index.html: Open Graph / Twitter 카드
 PASS index.html: h1 정확히 1개
@@ -48,25 +62,40 @@ PASS index.html: CollectionPage JSON-LD
 PASS index.html: FAQPage JSON-LD
 PASS index.html: WebSite JSON-LD
 PASS index.html: 닫힌 저장함 드로어 inert
+PASS index.html: manifest.json 연결
+PASS index.html: 자산 ?v=20261226-14 버전 일치
+PASS index.html: 구버전 자산 버전 없음
 PASS index.html: GA4 추적 스크립트·측정 ID 없음
-PASS index.html: 인라인 siteData 제거(외부 JSON 사용)
-PASS index.html: 초기 정적 카드 42장 (실제 42)
+PASS index.html: 외부 링크 38개 모두 target=_blank + noopener
+PASS index.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS index.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS index.html: 조사 오류·중복 화살표 0 (발견 {})
+PASS index.html: 초기 정적 카드 0장 (실제 0)
 PASS index.html: 정적 카드 순서가 데이터 순서와 일치
-PASS index.html: 정적 카드 id 중복 없음
-PASS index.html: 모든 정적 카드 id가 데이터에 존재
-PASS index.html: 카드마다 검색 색인(data-search)
-PASS index.html: 카드마다 확인일 배지
-PASS index.html: 카드마다 저장 버튼
-PASS index.html: 카드마다 확인일 배지
-PASS index.html: 카드마다 국내/해외 배지
-PASS index.html: 카드마다 광고 배지(광고 없음/일부 광고/유튜브)
-PASS index.html: 카드마다 큰 '사이트/채널 열기' 버튼
-PASS index.html: 결과 0곳인 학년/유형/지역 필터 칩 없음 (문제: [])
-PASS index.html: 검색 예시 '예: 분수, 펭톡, 조선'
-PASS index.html: 히어로 '목록 보기' 링크
-PASS index.html: 외부 링크 35개 모두 target=_blank + noopener
-PASS index.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS index.html: body data-page-size=24
+PASS list.html: title 일치 (전체 목록 | 배움지도)
+PASS list.html: title 40자 이하 (12)
+PASS list.html: meta description 80자 이하 (59)
+PASS list.html: canonical = https://doowoki1.github.io/baeum-map/list.html
+PASS list.html: Open Graph / Twitter 카드
+PASS list.html: h1 정확히 1개
+PASS list.html: CollectionPage + ItemList JSON-LD
+PASS list.html: CollectionPage JSON-LD
+PASS list.html: 닫힌 저장함 드로어 inert
+PASS list.html: manifest.json 연결
+PASS list.html: 자산 ?v=20261226-14 버전 일치
+PASS list.html: 구버전 자산 버전 없음
+PASS list.html: GA4 추적 스크립트·측정 ID 없음
+PASS list.html: 외부 링크 26개 모두 target=_blank + noopener
+PASS list.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS list.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS list.html: 조사 오류·중복 화살표 0 (발견 {})
+PASS list.html: 초기 정적 카드 24장 (실제 24)
+PASS list.html: 정적 카드 순서가 데이터 순서와 일치
+PASS list.html: 카드마다 확인일 배지
+PASS list.html: 카드마다 국내/해외 배지
+PASS list.html: 카드마다 광고 배지 (유튜브는 '부모와 함께 시청' 포함 24/24)
+PASS list.html: 카드마다 저장 버튼
+PASS list.html: 카드 큰 열기 버튼 중복 없음
 PASS ebs.html: title 일치 (EBS 전용관 초등·수학·영어·교양 | 배움지도)
 PASS ebs.html: title 40자 이하 (26)
 PASS ebs.html: meta description 80자 이하 (59)
@@ -77,25 +106,21 @@ PASS ebs.html: BreadcrumbList JSON-LD
 PASS ebs.html: CollectionPage JSON-LD
 PASS ebs.html: FAQPage JSON-LD
 PASS ebs.html: 닫힌 저장함 드로어 inert
+PASS ebs.html: manifest.json 연결
+PASS ebs.html: 자산 ?v=20261226-14 버전 일치
+PASS ebs.html: 구버전 자산 버전 없음
 PASS ebs.html: GA4 추적 스크립트·측정 ID 없음
-PASS ebs.html: 인라인 siteData 제거(외부 JSON 사용)
+PASS ebs.html: 외부 링크 38개 모두 target=_blank + noopener
+PASS ebs.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS ebs.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS ebs.html: 조사 오류·중복 화살표 0 (발견 {})
 PASS ebs.html: 초기 정적 카드 18장 (실제 18)
 PASS ebs.html: 정적 카드 순서가 데이터 순서와 일치
-PASS ebs.html: 정적 카드 id 중복 없음
-PASS ebs.html: 모든 정적 카드 id가 데이터에 존재
-PASS ebs.html: 카드마다 검색 색인(data-search)
-PASS ebs.html: 카드마다 확인일 배지
-PASS ebs.html: 카드마다 저장 버튼
 PASS ebs.html: 카드마다 확인일 배지
 PASS ebs.html: 카드마다 국내/해외 배지
-PASS ebs.html: 카드마다 광고 배지(광고 없음/일부 광고/유튜브)
-PASS ebs.html: 카드마다 큰 '사이트/채널 열기' 버튼
-PASS ebs.html: 결과 0곳인 학년/유형/지역 필터 칩 없음 (문제: [])
-PASS ebs.html: 검색 예시 '예: 펭톡, 다큐, 한국사'
-PASS ebs.html: '바로 목록 보기 ↓' 버튼
-PASS ebs.html: 외부 링크 20개 모두 target=_blank + noopener
-PASS ebs.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS ebs.html: body data-page-size=24
+PASS ebs.html: 카드마다 광고 배지 (유튜브는 '부모와 함께 시청' 포함 22/22)
+PASS ebs.html: 카드마다 저장 버튼
+PASS ebs.html: 카드 큰 열기 버튼 중복 없음
 PASS history.html: title 일치 (역사·사회 초등 무료 학습 사이트 모음 | 배움지도)
 PASS history.html: title 40자 이하 (28)
 PASS history.html: meta description 80자 이하 (58)
@@ -106,25 +131,21 @@ PASS history.html: BreadcrumbList JSON-LD
 PASS history.html: CollectionPage JSON-LD
 PASS history.html: FAQPage JSON-LD
 PASS history.html: 닫힌 저장함 드로어 inert
+PASS history.html: manifest.json 연결
+PASS history.html: 자산 ?v=20261226-14 버전 일치
+PASS history.html: 구버전 자산 버전 없음
 PASS history.html: GA4 추적 스크립트·측정 ID 없음
-PASS history.html: 인라인 siteData 제거(외부 JSON 사용)
-PASS history.html: 초기 정적 카드 24장 (실제 24)
+PASS history.html: 외부 링크 37개 모두 target=_blank + noopener
+PASS history.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS history.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS history.html: 조사 오류·중복 화살표 0 (발견 {})
+PASS history.html: 초기 정적 카드 35장 (실제 35)
 PASS history.html: 정적 카드 순서가 데이터 순서와 일치
-PASS history.html: 정적 카드 id 중복 없음
-PASS history.html: 모든 정적 카드 id가 데이터에 존재
-PASS history.html: 카드마다 검색 색인(data-search)
-PASS history.html: 카드마다 확인일 배지
-PASS history.html: 카드마다 저장 버튼
 PASS history.html: 카드마다 확인일 배지
 PASS history.html: 카드마다 국내/해외 배지
-PASS history.html: 카드마다 광고 배지(광고 없음/일부 광고/유튜브)
-PASS history.html: 카드마다 큰 '사이트/채널 열기' 버튼
-PASS history.html: 결과 0곳인 학년/유형/지역 필터 칩 없음 (문제: [])
-PASS history.html: 검색 예시 '예: 조선, 연표, 경제, 지도'
-PASS history.html: '바로 목록 보기 ↓' 버튼
-PASS history.html: 외부 링크 2개 모두 target=_blank + noopener
-PASS history.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS history.html: body data-page-size=24
+PASS history.html: 카드마다 광고 배지 (유튜브는 '부모와 함께 시청' 포함 38/38)
+PASS history.html: 카드마다 저장 버튼
+PASS history.html: 카드 큰 열기 버튼 중복 없음
 PASS science.html: title 일치 (과학·자연·우주 초등 무료 학습 사이트 | 배움지도)
 PASS science.html: title 40자 이하 (28)
 PASS science.html: meta description 80자 이하 (61)
@@ -135,25 +156,21 @@ PASS science.html: BreadcrumbList JSON-LD
 PASS science.html: CollectionPage JSON-LD
 PASS science.html: FAQPage JSON-LD
 PASS science.html: 닫힌 저장함 드로어 inert
+PASS science.html: manifest.json 연결
+PASS science.html: 자산 ?v=20261226-14 버전 일치
+PASS science.html: 구버전 자산 버전 없음
 PASS science.html: GA4 추적 스크립트·측정 ID 없음
-PASS science.html: 인라인 siteData 제거(외부 JSON 사용)
-PASS science.html: 초기 정적 카드 24장 (실제 24)
+PASS science.html: 외부 링크 39개 모두 target=_blank + noopener
+PASS science.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS science.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS science.html: 조사 오류·중복 화살표 0 (발견 {})
+PASS science.html: 초기 정적 카드 37장 (실제 37)
 PASS science.html: 정적 카드 순서가 데이터 순서와 일치
-PASS science.html: 정적 카드 id 중복 없음
-PASS science.html: 모든 정적 카드 id가 데이터에 존재
-PASS science.html: 카드마다 검색 색인(data-search)
-PASS science.html: 카드마다 확인일 배지
-PASS science.html: 카드마다 저장 버튼
 PASS science.html: 카드마다 확인일 배지
 PASS science.html: 카드마다 국내/해외 배지
-PASS science.html: 카드마다 광고 배지(광고 없음/일부 광고/유튜브)
-PASS science.html: 카드마다 큰 '사이트/채널 열기' 버튼
-PASS science.html: 결과 0곳인 학년/유형/지역 필터 칩 없음 (문제: [])
-PASS science.html: 검색 예시 '예: 우주, 실험, 생태'
-PASS science.html: '바로 목록 보기 ↓' 버튼
-PASS science.html: 외부 링크 2개 모두 target=_blank + noopener
-PASS science.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS science.html: body data-page-size=24
+PASS science.html: 카드마다 광고 배지 (유튜브는 '부모와 함께 시청' 포함 51/51)
+PASS science.html: 카드마다 저장 버튼
+PASS science.html: 카드 큰 열기 버튼 중복 없음
 PASS math.html: title 일치 (수학·사고력 초등 무료 학습 사이트 | 배움지도)
 PASS math.html: title 40자 이하 (26)
 PASS math.html: meta description 80자 이하 (59)
@@ -164,25 +181,21 @@ PASS math.html: BreadcrumbList JSON-LD
 PASS math.html: CollectionPage JSON-LD
 PASS math.html: FAQPage JSON-LD
 PASS math.html: 닫힌 저장함 드로어 inert
+PASS math.html: manifest.json 연결
+PASS math.html: 자산 ?v=20261226-14 버전 일치
+PASS math.html: 구버전 자산 버전 없음
 PASS math.html: GA4 추적 스크립트·측정 ID 없음
-PASS math.html: 인라인 siteData 제거(외부 JSON 사용)
-PASS math.html: 초기 정적 카드 24장 (실제 24)
+PASS math.html: 외부 링크 32개 모두 target=_blank + noopener
+PASS math.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS math.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS math.html: 조사 오류·중복 화살표 0 (발견 {})
+PASS math.html: 초기 정적 카드 30장 (실제 30)
 PASS math.html: 정적 카드 순서가 데이터 순서와 일치
-PASS math.html: 정적 카드 id 중복 없음
-PASS math.html: 모든 정적 카드 id가 데이터에 존재
-PASS math.html: 카드마다 검색 색인(data-search)
-PASS math.html: 카드마다 확인일 배지
-PASS math.html: 카드마다 저장 버튼
 PASS math.html: 카드마다 확인일 배지
 PASS math.html: 카드마다 국내/해외 배지
-PASS math.html: 카드마다 광고 배지(광고 없음/일부 광고/유튜브)
-PASS math.html: 카드마다 큰 '사이트/채널 열기' 버튼
-PASS math.html: 결과 0곳인 학년/유형/지역 필터 칩 없음 (문제: [])
-PASS math.html: 검색 예시 '예: 분수, 도형, 그래프'
-PASS math.html: '바로 목록 보기 ↓' 버튼
-PASS math.html: 외부 링크 2개 모두 target=_blank + noopener
-PASS math.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS math.html: body data-page-size=24
+PASS math.html: 카드마다 광고 배지 (유튜브는 '부모와 함께 시청' 포함 33/33)
+PASS math.html: 카드마다 저장 버튼
+PASS math.html: 카드 큰 열기 버튼 중복 없음
 PASS reading.html: title 일치 (국어·독서·문해력 초등 무료 사이트 모음 | 배움지도)
 PASS reading.html: title 40자 이하 (29)
 PASS reading.html: meta description 80자 이하 (62)
@@ -193,25 +206,21 @@ PASS reading.html: BreadcrumbList JSON-LD
 PASS reading.html: CollectionPage JSON-LD
 PASS reading.html: FAQPage JSON-LD
 PASS reading.html: 닫힌 저장함 드로어 inert
+PASS reading.html: manifest.json 연결
+PASS reading.html: 자산 ?v=20261226-14 버전 일치
+PASS reading.html: 구버전 자산 버전 없음
 PASS reading.html: GA4 추적 스크립트·측정 ID 없음
-PASS reading.html: 인라인 siteData 제거(외부 JSON 사용)
-PASS reading.html: 초기 정적 카드 21장 (실제 21)
+PASS reading.html: 외부 링크 22개 모두 target=_blank + noopener
+PASS reading.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS reading.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS reading.html: 조사 오류·중복 화살표 0 (발견 {})
+PASS reading.html: 초기 정적 카드 20장 (실제 20)
 PASS reading.html: 정적 카드 순서가 데이터 순서와 일치
-PASS reading.html: 정적 카드 id 중복 없음
-PASS reading.html: 모든 정적 카드 id가 데이터에 존재
-PASS reading.html: 카드마다 검색 색인(data-search)
-PASS reading.html: 카드마다 확인일 배지
-PASS reading.html: 카드마다 저장 버튼
 PASS reading.html: 카드마다 확인일 배지
 PASS reading.html: 카드마다 국내/해외 배지
-PASS reading.html: 카드마다 광고 배지(광고 없음/일부 광고/유튜브)
-PASS reading.html: 카드마다 큰 '사이트/채널 열기' 버튼
-PASS reading.html: 결과 0곳인 학년/유형/지역 필터 칩 없음 (문제: [])
-PASS reading.html: 검색 예시 '예: 사전, 독서, 문해력'
-PASS reading.html: '바로 목록 보기 ↓' 버튼
-PASS reading.html: 외부 링크 2개 모두 target=_blank + noopener
-PASS reading.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS reading.html: body data-page-size=24
+PASS reading.html: 카드마다 광고 배지 (유튜브는 '부모와 함께 시청' 포함 20/20)
+PASS reading.html: 카드마다 저장 버튼
+PASS reading.html: 카드 큰 열기 버튼 중복 없음
 PASS english.html: title 일치 (영어 초등 무료 학습 사이트 모음 | 배움지도)
 PASS english.html: title 40자 이하 (25)
 PASS english.html: meta description 80자 이하 (55)
@@ -222,25 +231,21 @@ PASS english.html: BreadcrumbList JSON-LD
 PASS english.html: CollectionPage JSON-LD
 PASS english.html: FAQPage JSON-LD
 PASS english.html: 닫힌 저장함 드로어 inert
+PASS english.html: manifest.json 연결
+PASS english.html: 자산 ?v=20261226-14 버전 일치
+PASS english.html: 구버전 자산 버전 없음
 PASS english.html: GA4 추적 스크립트·측정 ID 없음
-PASS english.html: 인라인 siteData 제거(외부 JSON 사용)
+PASS english.html: 외부 링크 23개 모두 target=_blank + noopener
+PASS english.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS english.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS english.html: 조사 오류·중복 화살표 0 (발견 {})
 PASS english.html: 초기 정적 카드 21장 (실제 21)
 PASS english.html: 정적 카드 순서가 데이터 순서와 일치
-PASS english.html: 정적 카드 id 중복 없음
-PASS english.html: 모든 정적 카드 id가 데이터에 존재
-PASS english.html: 카드마다 검색 색인(data-search)
-PASS english.html: 카드마다 확인일 배지
-PASS english.html: 카드마다 저장 버튼
 PASS english.html: 카드마다 확인일 배지
 PASS english.html: 카드마다 국내/해외 배지
-PASS english.html: 카드마다 광고 배지(광고 없음/일부 광고/유튜브)
-PASS english.html: 카드마다 큰 '사이트/채널 열기' 버튼
-PASS english.html: 결과 0곳인 학년/유형/지역 필터 칩 없음 (문제: [])
-PASS english.html: 검색 예시 '예: 파닉스, 동화, 말하기'
-PASS english.html: '바로 목록 보기 ↓' 버튼
-PASS english.html: 외부 링크 2개 모두 target=_blank + noopener
-PASS english.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS english.html: body data-page-size=24
+PASS english.html: 카드마다 광고 배지 (유튜브는 '부모와 함께 시청' 포함 22/22)
+PASS english.html: 카드마다 저장 버튼
+PASS english.html: 카드 큰 열기 버튼 중복 없음
 PASS creative.html: title 일치 (코딩·디지털·예술 초등 무료 사이트 모음 | 배움지도)
 PASS creative.html: title 40자 이하 (29)
 PASS creative.html: meta description 80자 이하 (62)
@@ -251,25 +256,21 @@ PASS creative.html: BreadcrumbList JSON-LD
 PASS creative.html: CollectionPage JSON-LD
 PASS creative.html: FAQPage JSON-LD
 PASS creative.html: 닫힌 저장함 드로어 inert
+PASS creative.html: manifest.json 연결
+PASS creative.html: 자산 ?v=20261226-14 버전 일치
+PASS creative.html: 구버전 자산 버전 없음
 PASS creative.html: GA4 추적 스크립트·측정 ID 없음
-PASS creative.html: 인라인 siteData 제거(외부 JSON 사용)
-PASS creative.html: 초기 정적 카드 24장 (실제 24)
+PASS creative.html: 외부 링크 28개 모두 target=_blank + noopener
+PASS creative.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS creative.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS creative.html: 조사 오류·중복 화살표 0 (발견 {})
+PASS creative.html: 초기 정적 카드 26장 (실제 26)
 PASS creative.html: 정적 카드 순서가 데이터 순서와 일치
-PASS creative.html: 정적 카드 id 중복 없음
-PASS creative.html: 모든 정적 카드 id가 데이터에 존재
-PASS creative.html: 카드마다 검색 색인(data-search)
-PASS creative.html: 카드마다 확인일 배지
-PASS creative.html: 카드마다 저장 버튼
 PASS creative.html: 카드마다 확인일 배지
 PASS creative.html: 카드마다 국내/해외 배지
-PASS creative.html: 카드마다 광고 배지(광고 없음/일부 광고/유튜브)
-PASS creative.html: 카드마다 큰 '사이트/채널 열기' 버튼
-PASS creative.html: 결과 0곳인 학년/유형/지역 필터 칩 없음 (문제: [])
-PASS creative.html: 검색 예시 '예: 블록코딩, 알고리즘, 미술'
-PASS creative.html: '바로 목록 보기 ↓' 버튼
-PASS creative.html: 외부 링크 2개 모두 target=_blank + noopener
-PASS creative.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS creative.html: body data-page-size=24
+PASS creative.html: 카드마다 광고 배지 (유튜브는 '부모와 함께 시청' 포함 30/30)
+PASS creative.html: 카드마다 저장 버튼
+PASS creative.html: 카드 큰 열기 버튼 중복 없음
 PASS criteria.html: title 일치 (선별·확인 기준 | 배움지도)
 PASS criteria.html: title 40자 이하 (15)
 PASS criteria.html: meta description 80자 이하 (65)
@@ -277,333 +278,287 @@ PASS criteria.html: canonical = https://doowoki1.github.io/baeum-map/criteria.ht
 PASS criteria.html: Open Graph / Twitter 카드
 PASS criteria.html: h1 정확히 1개
 PASS criteria.html: BreadcrumbList JSON-LD
-PASS criteria.html: WebPage JSON-LD
 PASS criteria.html: 닫힌 저장함 드로어 inert
+PASS criteria.html: manifest.json 연결
+PASS criteria.html: 자산 ?v=20261226-14 버전 일치
+PASS criteria.html: 구버전 자산 버전 없음
 PASS criteria.html: GA4 추적 스크립트·측정 ID 없음
-PASS criteria.html: 인라인 siteData 제거(외부 JSON 사용)
+PASS criteria.html: 외부 링크 4개 모두 target=_blank + noopener
+PASS criteria.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS criteria.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS criteria.html: 조사 오류·중복 화살표 0 (발견 {})
 PASS criteria.html: 초기 정적 카드 0장 (실제 0)
 PASS criteria.html: 정적 카드 순서가 데이터 순서와 일치
-PASS criteria.html: 외부 링크 4개 모두 target=_blank + noopener
-PASS criteria.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS criteria.html: body data-page-size=24
 PASS 404.html: title 일치 (페이지를 찾을 수 없어요 | 배움지도)
 PASS 404.html: title 40자 이하 (20)
 PASS 404.html: meta description 80자 이하 (52)
 PASS 404.html: canonical = https://doowoki1.github.io/baeum-map/404.html
 PASS 404.html: Open Graph / Twitter 카드
 PASS 404.html: h1 정확히 1개
-PASS 404.html: WebPage JSON-LD
 PASS 404.html: noindex
 PASS 404.html: 닫힌 저장함 드로어 inert
+PASS 404.html: manifest.json 연결
+PASS 404.html: 자산 ?v=20261226-14 버전 일치
+PASS 404.html: 구버전 자산 버전 없음
 PASS 404.html: GA4 추적 스크립트·측정 ID 없음
-PASS 404.html: 인라인 siteData 제거(외부 JSON 사용)
+PASS 404.html: 외부 링크 2개 모두 target=_blank + noopener
+PASS 404.html: 외부 스크립트·스타일·프레임 없음 (자체 호스팅)
+PASS 404.html: 외부 이미지는 파비콘 핫링크뿐 (그 외 0개)
+PASS 404.html: 조사 오류·중복 화살표 0 (발견 {})
 PASS 404.html: 초기 정적 카드 0장 (실제 0)
 PASS 404.html: 정적 카드 순서가 데이터 순서와 일치
-PASS 404.html: 외부 링크 2개 모두 target=_blank + noopener
-PASS 404.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
-PASS 404.html: body data-page-size=24
-PASS ebs.html: EBS 비교표 18행
-PASS ebs.html: 'EBS 서비스 한눈에 비교' 섹션
-PASS ebs.html: 핵심 EBS 서비스 포함
-PASS ebs.html: 어린 철학자·초등 스토리 한국사·위대한 수업 포함
-PASS ebs.html: '결제 전 무료부터 확인하세요' 팁 박스
-PASS ebs.html: EBS Play+ 유료 구독 언급
-PASS index.html: id="grade-picker" 존재
-PASS index.html: id="browse" 존재
-PASS index.html: id="ebs-hub" 존재
-PASS index.html: id="routines" 존재
-PASS index.html: id="faq" 존재
-PASS index.html: id="ebsHubGrid" 존재
-PASS index.html: id="allGrid" 존재
-PASS index.html: id="first3Panels" 존재
-PASS index.html: id="first3Data" 존재
-PASS index.html: 첫 3곳 카드는 초기 HTML에 없음(지연 렌더링)
-PASS index.html: first3Data에 6개 학년 모두 있음
-PASS first3Data: 초3~4 7개 과목 (실제 7)
-PASS index.html: 순서 = 학년 빠른 선택 → 목록(검색/필터) → EBS 전용관(아래쪽)
-PASS index.html: 학년 빠른 선택 카드 6개 (실제 6)
-PASS index.html: 학년 카드 '유아 3~4세'
-PASS index.html: 학년 카드 '유아 5~7세'
-PASS index.html: 학년 카드 '초1~2'
-PASS index.html: 학년 카드 '초3~4'
-PASS index.html: 학년 카드 '초5~6'
-PASS index.html: 학년 카드 '중등 확장'
-PASS index.html: 주말 15분 코스 11개
-PASS index.html: 필터/배지 '무가입만' 존재
-PASS index.html: 필터/배지 '광고 없음만' 존재
-PASS index.html: 필터/배지 '공공·공식만' 존재
-PASS index.html: 필터/배지 '저장함만' 존재
-PASS index.html: 필터/배지 '국내' 존재
-PASS index.html: 필터/배지 '해외' 존재
-PASS index.html: 유튜브 채널 배지 안내
-PASS index.html: 매주 링크 점검 안내
-PASS index.html: noscript에 처음 24곳 안내
-PASS criteria.html: id="badges" 존재
-PASS criteria.html: id="check" 존재
-PASS criteria.html: id="automation" 존재
-PASS criteria.html: id="contact" 존재
-PASS criteria.html: id="include" 존재
-PASS criteria.html: id="exclude" 존재
-PASS criteria.html: id="log" 존재
-PASS criteria.html: 자동 점검 방식 안내
-PASS criteria.html: 배지 표 13행 (실제 13)
-PASS criteria.html: 웹사이트(광고 없음) vs 유튜브 채널 구분 설명
-PASS criteria.html: 라이선스 안내
-PASS criteria/index: '분기' 표현 제거
-PASS history.html: '어렵게 느껴지기 쉬운' 오타 수정
-PASS 전 페이지: 계절 문구('겨울방학') 없음
-PASS 전 페이지: 현장방문 전용 카드 제거 (museum-child)
-PASS 전 페이지: 현장방문 전용 카드 제거 (science-go)
-PASS 전 페이지: 현장방문 전용 카드 제거 (sciencecenter)
-PASS 전 페이지: 현장방문 전용 카드 제거 (csc)
-PASS 전 페이지: 현장방문 전용 카드 제거 (gugak)
-PASS 내부 링크·앵커·에셋 모두 존재 (문제 0: [])
-PASS sitemap.xml: URL 9개가 페이지와 일치
-PASS robots.txt: sitemap 주소
-PASS base_url 이 배움지도 GitHub Pages 주소
-PASS [브라우저] index.html: title 로드
-PASS [브라우저] index.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] index.html: 첫 화면 카드 42장 표시 (실제 42)
-PASS [브라우저] index.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] index.html: 실패 요청 0 (실패: [])
-PASS [브라우저] index.html: 모든 리소스가 로컬
-PASS [브라우저] ebs.html: title 로드
-PASS [브라우저] ebs.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] ebs.html: 첫 화면 카드 18장 표시 (실제 18)
-PASS [브라우저] ebs.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] ebs.html: 실패 요청 0 (실패: [])
-PASS [브라우저] ebs.html: 모든 리소스가 로컬
-PASS [브라우저] history.html: title 로드
-PASS [브라우저] history.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] history.html: 첫 화면 카드 24장 표시 (실제 24)
-PASS [브라우저] history.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] history.html: 실패 요청 0 (실패: [])
-PASS [브라우저] history.html: 모든 리소스가 로컬
-PASS [브라우저] science.html: title 로드
-PASS [브라우저] science.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] science.html: 첫 화면 카드 24장 표시 (실제 24)
-PASS [브라우저] science.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] science.html: 실패 요청 0 (실패: [])
-PASS [브라우저] science.html: 모든 리소스가 로컬
-PASS [브라우저] math.html: title 로드
-PASS [브라우저] math.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] math.html: 첫 화면 카드 24장 표시 (실제 24)
-PASS [브라우저] math.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] math.html: 실패 요청 0 (실패: [])
-PASS [브라우저] math.html: 모든 리소스가 로컬
-PASS [브라우저] reading.html: title 로드
-PASS [브라우저] reading.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] reading.html: 첫 화면 카드 21장 표시 (실제 21)
-PASS [브라우저] reading.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] reading.html: 실패 요청 0 (실패: [])
-PASS [브라우저] reading.html: 모든 리소스가 로컬
-PASS [브라우저] english.html: title 로드
-PASS [브라우저] english.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] english.html: 첫 화면 카드 21장 표시 (실제 21)
-PASS [브라우저] english.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] english.html: 실패 요청 0 (실패: [])
-PASS [브라우저] english.html: 모든 리소스가 로컬
-PASS [브라우저] creative.html: title 로드
-PASS [브라우저] creative.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] creative.html: 첫 화면 카드 24장 표시 (실제 24)
-PASS [브라우저] creative.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] creative.html: 실패 요청 0 (실패: [])
-PASS [브라우저] creative.html: 모든 리소스가 로컬
-PASS [브라우저] criteria.html: title 로드
-PASS [브라우저] criteria.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] criteria.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] criteria.html: 실패 요청 0 (실패: [])
-PASS [브라우저] criteria.html: 모든 리소스가 로컬
-PASS [브라우저] 404.html: title 로드
-PASS [브라우저] 404.html: 1280px 가로 넘침 없음 (1280/1280)
-PASS [브라우저] 404.html: 콘솔 오류 0 (오류: [])
-PASS [브라우저] 404.html: 실패 요청 0 (실패: [])
-PASS [브라우저] 404.html: 모든 리소스가 로컬
-INFO DOM index.html: nodes=2606 outerHTML=163200chars cards=42 hiddenArticles=0 first3Cards=0 browse=1147 first3=22 ebs=795
-PASS DOM 경량화: index.html 노드 2606개 ≤ 3000 (수정 전 9,510)
-PASS DOM 경량화: outerHTML 163200자 ≤ 180,000 (수정 전 564,435)
-PASS DOM 경량화: 초기 카드 42장(과목 24 + EBS 18) (실제 42)
-PASS DOM 경량화: 숨김 article 0 (수정 전 160, 실제 0)
-PASS DOM 경량화: 나이 선택 전 첫 3곳 카드 0
-PASS DOM 경량화: browse 섹션 1147노드 ≤ 1300 (수정 전 6,374)
-PASS DOM 경량화: first3 섹션 22노드 ≤ 200 (수정 전 1,698)
-PASS 첫 3곳: 초기에는 패널 없음
-PASS 첫 3곳: 나이 선택 전 안내 문구
-PASS 홈: 과목별 그리드 첫 24장
-PASS 홈: EBS 전용관 그리드 18장
-PASS 홈: 결과 수 '42곳 표시 · 전체 164곳' (42곳 표시 · 조건에 맞는 곳 164곳 · 전체 164곳)
-PASS 홈: '더 보기' 버튼 (남은 122곳) — 더 보기 (남은 122곳)
-PASS 홈: '더 보기' 1회 → 과목 48장 (실제 48)
-PASS 홈: '더 보기' 1회 후 남은 98곳
-PASS 홈: 끝까지 '더 보기' → 과목 146장
-PASS 홈: 전체 164장 표시·더 보기 사라짐
-PASS 홈: 필터 초기화 → 첫 24+18장
-PASS 홈: 필터 초기화 후 URL 쿼리 제거 (index.html)
-PASS 홈: 위치 순서 학년선택(509) < 목록(1512) < EBS(6309)
-PASS 홈: 학년 카드가 첫 화면 근처에 위치 (y=509)
-PASS 홈: 학년 카드 6개
-PASS 홈: 히어로 '목록 보기' 링크 표시
-PASS 홈: '목록 보기' 클릭 → 목록으로 이동 (scrollY=1428, browse top=84)
-PASS 홈: 학년 카드 '초1~2' 클릭 → 30장(조건 72곳 중 첫 슬라이스) (30)
-PASS 홈: 학년 필터 결과 모두 '초1~2' 대상
-PASS 홈: 초1~2 조건에 맞는 곳 72곳
-PASS 홈: 학년 카드 클릭 시 URL grade 반영 (?grade=초1~2)
-PASS 홈: 학년 필터에서도 EBS 섹션 표시
-PASS 홈: 학년 카드 클릭 → 첫 3곳 패널 초1~2 표시
-PASS 홈: 필터 초기화 → 42장 복귀
-PASS 첫 3곳: 초3~4 패널 1개만 DOM에 생성
-PASS 첫 3곳: 기본은 선택 과목 1장만 렌더링
-PASS 첫 3곳: 초3~4 기본 과목은 역사·사회
+PASS list.html: id="allGrid" 포함
+PASS list.html: id="searchInput" 포함
+PASS list.html: id="filterPanel" 포함
+PASS list.html: id="filterToggle" 포함
+PASS list.html: id="skillSelect" 포함
+PASS list.html: id="sharePage" 포함
+PASS list.html: id="resetFilters" 포함
+PASS list.html: id="emptyState" 포함
+PASS list.html: data-toggle="youtube" 포함
+PASS list.html: data-toggle="parent" 포함
+PASS list.html: data-toggle="material" 포함
+PASS list.html: data-toggle="saved" 포함
+PASS list.html: '유튜브 26곳 숨기기' 필터 라벨
+PASS list.html: 스크립트 꺼짐 안내(noscript)
+PASS list.html: 정적 카드 24장만 포함 (실제 24)
+PASS index.html: 히어로 h1이 강조 구문 뒤에서 줄바꿈(hero-line2)
+PASS index.html: 첫 3곳 바(first3-bar) 제거
+PASS index.html: 인쇄 버튼이 action-row 안에 있음
+PASS style.css: 히어로 h1 keep-all
+PASS style.css: hero-line2 nowrap
+PASS style.css: action-row·인쇄 버튼 정렬 규칙
+PASS index.html: action-row 안에서 전체 목록 링크 다음에 인쇄 버튼
+PASS index.html: 인쇄 버튼은 나이 선택 전 hidden 상태로 시작
+PASS criteria.html: 수동 조정 공개표 섹션
+PASS criteria.html: 국립어린이청소년도서관 +7 조정 공개 (5행)
+PASS criteria.html: 독서로 +7 조정 공개 (3행)
+PASS criteria.html: EBS 초등 문해력 +7 조정 공개 (3행)
+PASS criteria.html: 표준국어대사전 -6 조정 공개 (2행)
+PASS criteria.html: 국립국어원 -6 조정 공개 (2행)
+PASS criteria.html: 국립중앙도서관 -6 조정 공개 (3행)
+PASS criteria.html: 유아 만 3~4세 국어 국립어린이청소년도서관 +7 행 (초5~6 한정이 아닌 전 학년 적용)
+PASS criteria.html: 유아 만 5~7세 국어 국립어린이청소년도서관 +7 행 (초5~6 한정이 아닌 전 학년 적용)
+PASS criteria.html: 초1~2 국어 국립어린이청소년도서관 +7 행 (초5~6 한정이 아닌 전 학년 적용)
+PASS criteria.html: 초3~4 국어 국립어린이청소년도서관 +7 행 (초5~6 한정이 아닌 전 학년 적용)
+PASS criteria.html: 초5~6 국어 국립어린이청소년도서관 +7 행 (초5~6 한정이 아닌 전 학년 적용)
+PASS criteria.html: 중등 확장 국어 Project Gutenberg +3 행 (초5~6 한정이 아닌 전 학년 적용)
+PASS criteria.html: 중등 확장 국어 한국민족문화대백과사전 -6 행 (초5~6 한정이 아닌 전 학년 적용)
+PASS 국어 추천 기대값: 6개 학년 모두 이전 검증값과 일치 → {'유아 3~4세': ['국립어린이청소년도서관', 'EBS 키즈 (유아방송)'], '유아 5~7세': ['국립어린이청소년도서관', '국립한글박물관', 'EBS 키즈 (유아방송)'], '초1~2': ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'], '초3~4': ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'], '초5~6': ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'], '중등 확장': ['Project Gutenberg', '한국민족문화대백과사전', '우리말샘']}
+PASS 국어 추천 초1~2: 국립어린이청소년도서관·독서로·EBS 초등 문해력
+PASS 국어 추천 초3~4: 국립어린이청소년도서관·독서로·EBS 초등 문해력
+PASS 국어 추천 초5~6: 국립어린이청소년도서관·독서로·EBS 초등 문해력
+PASS 국어 추천 초등: 참고 포털 '표준국어대사전'이 먼저 열어 볼 3곳에 없음
+PASS 국어 추천 초등: 참고 포털 '국립국어원'이 먼저 열어 볼 3곳에 없음
+PASS 국어 추천 초등: 참고 포털 '국립중앙도서관'이 먼저 열어 볼 3곳에 없음
+PASS 국어 추천 초등: 참고 포털 '우리말샘'이 먼저 열어 볼 3곳에 없음
+PASS manifest.json: 이름·standalone
+PASS manifest.json: 아이콘 3종
+PASS sw.js: 내비게이션 네트워크 우선
+PASS [브라우저 1280] index.html: title 로드
+PASS [브라우저 1280] index.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] index.html: 정적 카드 0
+PASS [브라우저 1280] index.html: 첫 방문엔 흐름 접힘
+PASS [브라우저 1280] index.html: 나이 선택 전 인쇄 버튼 숨김
+PASS [브라우저 1280] index.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] index.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] index.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] index.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] list.html: title 로드
+PASS [브라우저 1280] list.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] list.html: 초기 카드 24장만 DOM에 있음 (실제 24)
+PASS [브라우저 1280] list.html: 초기 hiddenArticles 0 (실제 0)
+PASS [브라우저 1280] list.html: 결과 수 '24곳 표시 · 조건에 맞는 곳 163곳 · 전체 163곳' (24곳 표시 · 조건에 맞는 곳 163곳 · 전체 163곳)
+PASS [브라우저 1280] list.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] list.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] list.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] list.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] ebs.html: title 로드
+PASS [브라우저 1280] ebs.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] ebs.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] ebs.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] ebs.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] ebs.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] history.html: title 로드
+PASS [브라우저 1280] history.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] history.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] history.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] history.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] history.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] science.html: title 로드
+PASS [브라우저 1280] science.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] science.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] science.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] science.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] science.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] math.html: title 로드
+PASS [브라우저 1280] math.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] math.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] math.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] math.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] math.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] reading.html: title 로드
+PASS [브라우저 1280] reading.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] reading.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] reading.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] reading.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] reading.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] english.html: title 로드
+PASS [브라우저 1280] english.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] english.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] english.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] english.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] english.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] creative.html: title 로드
+PASS [브라우저 1280] creative.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] creative.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] creative.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] creative.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] creative.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] criteria.html: title 로드
+PASS [브라우저 1280] criteria.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] criteria.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] criteria.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] criteria.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] criteria.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+PASS [브라우저 1280] 404.html: title 로드
+PASS [브라우저 1280] 404.html: 가로 넘침 없음 (1280/1280)
+PASS [브라우저 1280] 404.html: noindex
+PASS [브라우저 1280] 404.html: 닫힌 저장함 드로어 inert
+PASS [브라우저 1280] 404.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저 1280] 404.html: 실패 요청 0 (실패: [])
+PASS [브라우저 1280] 404.html: 스크립트·스타일 등 리소스가 모두 로컬 (파비콘 제외)
+INFO index.html 1920: nodes=520 outerHTML=49291chars h1=40px/50px em=[[587, 97, 1035, 145]] l2=[388, 147, 622, 195]
+PASS DOM 경량화: index.html 노드 520개 ≤ 800 (수정 전 532)
+PASS DOM 경량화: index.html outerHTML 49291자 ≤ 70,000
+PASS 줄바꿈: h1 word-break keep-all (keep-all)
+PASS 줄바꿈: '한 장의 지도로' nowrap (nowrap)
+PASS 줄바꿈: 강조 구문이 한 줄에 통째로 (줄 수 1)
+PASS 줄바꿈: '한 장의 지도로'가 다음 줄에서 시작 (em 끝 145 → l2 시작 147)
+PASS 줄바꿈: 둘째 줄 왼쪽 정렬 (h1 left 388, l2 left 388)
+PASS 줄바꿈: '한 장의 지도로'가 한 줄 안에 들어옴 ([388, 147, 622, 195], 줄 높이 50)
+PASS 줄바꿈: h1은 정확히 두 줄 (100px ≤ 100px)
+PASS 1920 index.html: 가로 넘침 없음 (1920/1920)
+PASS 인쇄 버튼: 나이 선택 전 숨김
+INFO 인쇄 버튼 1920: row=[388, 657, 1248, 717] link=[388, 657, 1058, 717] print=[1068, 657, 1248, 717]
+PASS 인쇄 버튼: 나이 선택 후 표시
+PASS 인쇄 버튼: 전체 목록 링크 오른쪽에 있음 (link right 1058 ≤ print left 1068)
+PASS 인쇄 버튼: 링크와 같은 줄·같은 높이 (link 657-717, print 657-717)
+PASS 인쇄 버튼: action-row 안에 정렬 ([388, 657, 1248, 717])
+PASS 인쇄 버튼: action-row 오른쪽 끝에 맞춤 (print right 1248 = row right 1248)
+PASS 전체 목록 링크 문구 (초3~4 전체 113곳 더 찾아보기)
+PASS 나이 선택 URL 동기화 (?grade=초3~4)
+INFO 초3~4 국어 결과: 초3~4 · 국어·독서·문해력 13곳 — 먼저 열어 볼 3곳부터 보여 드려요 / 상위 ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력']
+PASS 홈 초3~4 국어 먼저 열어 볼 3곳 = ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'] (실제 ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'])
+PASS 홈 초3~4 국어: result-top 3줄 (실제 3)
+PASS 홈 결과 제목 (초3~4 · 국어·독서·문해력 13곳 — 먼저 열어 볼 3곳부터 보여 드려요)
+PASS 홈: '오늘 저녁 10분' 추천 표시
+PASS 홈: 방식 선택·주말 15분 코스 표시
+PASS 과목 선택 URL 동기화 (?subject=reading&grade=초3~4)
+PASS 홈 결과: 새 창 링크 noopener 누락 0 (누락 [])
+PASS 인쇄 버튼: 클릭 시 window.print() 1회 호출
+PASS 홈: 결과에서 저장 → 저장함 1
+PASS 저장함: 열면 inert 해제·aria-hidden=false
+PASS 저장함: Escape로 닫으면 inert 복원
+PASS 홈 1920 상호작용: 콘솔·요청 오류 0 ([], [])
+INFO 6개 학년 국어 상위 3곳: {"유아 3~4세": ["국립어린이청소년도서관", "EBS 키즈 (유아방송)"], "유아 5~7세": ["국립어린이청소년도서관", "국립한글박물관", "EBS 키즈 (유아방송)"], "초1~2": ["국립어린이청소년도서관", "독서로", "EBS 초등 문해력"], "초3~4": ["국립어린이청소년도서관", "독서로", "EBS 초등 문해력"], "초5~6": ["국립어린이청소년도서관", "독서로", "EBS 초등 문해력"], "중등 확장": ["Project Gutenberg", "한국민족문화대백과사전", "우리말샘"]}
+PASS 국어 추천 유아 3~4세: ['국립어린이청소년도서관', 'EBS 키즈 (유아방송)'] == ['국립어린이청소년도서관', 'EBS 키즈 (유아방송)']
+PASS 국어 추천 유아 5~7세: ['국립어린이청소년도서관', '국립한글박물관', 'EBS 키즈 (유아방송)'] == ['국립어린이청소년도서관', '국립한글박물관', 'EBS 키즈 (유아방송)']
+PASS 국어 추천 초1~2: ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'] == ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력']
 PASS 국어 추천 초3~4: ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'] == ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력']
-PASS 국어 추천 초3~4: 사전·국어원·국립중앙도서관이 먼저 볼 3곳에 없음
-PASS 첫 3곳: 링크 새 창+noopener·순위 1·2·3
-PASS 첫 3곳: '이 과목 전체 보기' 링크 (reading.html?grade=%EC%B4%883~4#browse)
-PASS 첫 3곳: 저장 버튼 → 저장함 1
-PASS 첫 3곳: 저장 버튼 pressed 유지
-PASS 첫 3곳: 저장 해제 → 저장함 0
-PASS 첫 3곳: '전 과목 보기' → 초3~4 7과목 카드 (실제 7)
-PASS 첫 3곳: '전 과목 보기' 그리드 펼침
-PASS 과학 추천 초3~4: ['사이언스올', '국가환경교육통합플랫폼', '천문우주지식정보'] == ['사이언스올', '국가환경교육통합플랫폼', '천문우주지식정보']
-PASS 국어 추천 6개 학년 모두 기대와 일치: {'유아 3~4세': ['국립어린이청소년도서관', 'EBS 키즈 (유아방송)'], '유아 5~7세': ['국립어린이청소년도서관', '국립한글박물관', 'EBS 키즈 (유아방송)'], '초1~2': ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'], '초3~4': ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'], '초5~6': ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'], '중등 확장': ['Project Gutenberg', '한국민족문화대백과사전', '우리말샘']}
-PASS 국어 추천 초3~4·초5~6: 국립어린이청소년도서관·독서로·EBS 초등 문해력 순서
-PASS 국어 추천 중등 확장: Project Gutenberg 1번
-PASS 체크리스트 인쇄: printing-checklist 클래스
-PASS 체크리스트 인쇄: window.print() 1회 호출
-PASS 체크리스트 인쇄: 인쇄 중 초3~4 전 과목 카드 7장 렌더링
-PASS 체크리스트 인쇄: 인쇄 후 클래스 제거
-PASS 체크리스트 인쇄: 인쇄 후 선택 과목 1장으로 복원
-PASS 체크리스트 인쇄 후 읽던 과목(국어) 유지
-PASS 검색 '분수': 결과 있음 (10곳)
-PASS 검색 '분수': PhET·Mathigon 포함
-PASS 검색 '분수': 모든 결과에 검색어 포함
-PASS 검색 '분수': 조건에 맞는 곳 10곳
-PASS 검색 '약수': EBSMath 포함 (['ebsmath'])
-PASS 검색 '펭톡': AI 펭톡 1곳
-PASS 검색 '역사': 우리역사넷 포함
-PASS 검색 '한국사데이터베이스': db-history 표시
-PASS 검색 범위: 한국사데이터베이스 data-search에 '저학년'(활용 팁 단어) 없음
-PASS 검색 '저학년': 활용 팁만 가진 한국사데이터베이스 미포함 (5곳)
-PASS 검색 '저학년': 결과 모두 실제 검색 대상에 포함
-PASS 검색 결과 없음: 0곳
-PASS 검색 결과 없음: 빈 상태 안내 표시
-PASS 일반 빈 상태: '저장함 열기' 버튼 숨김
-PASS 빈 상태 [필터 초기화]: 42장 복귀
-PASS 초기화: 검색창 비움
-PASS 검색어 지우기 버튼: 42장 복귀
-PASS 지역 필터 '국내': 조건에 맞는 곳 85곳
-PASS 지역 필터 '국내': 첫 슬라이스 42장
-PASS 지역 필터 '국내': 모든 카드 국내
-PASS 지역 필터: URL region 반영 (?region=국내)
-PASS 지역 필터 '해외': 조건에 맞는 곳 79곳
-PASS 지역 필터 '해외': 첫 슬라이스 24장 모두 해외
-PASS 과목 필터 '역사·사회': EBS 섹션은 역사 과목 EBS 2곳만 표시
-PASS 과목 필터 '역사·사회': EBS 섹션 카드도 모두 역사 조건
-PASS 과목 필터 '역사·사회': 과목 그리드 표시
-PASS 다중 필터(역사·초5~6·무가입): 첫 24장 (조건 26곳)
-PASS 다중 필터: 표시된 모든 카드가 세 조건을 모두 만족
-PASS 다중 필터: 결과 수 일치
-PASS 다중 필터+유형(영상)+국내: 14곳 = 기대 14
-PASS 다중 필터+유형: 모든 카드에 '영상' 태그
-PASS URL 쿼리 동기화: subject·grade·format·region·no_login 포함 (?subject=history&grade=초5~6&format=영상&region=국내&no_login=1)
-PASS 공유한 필터 URL 재현: 같은 14곳 표시
-PASS 공유 URL 복원: 학년 칩 선택 상태
-PASS 공유 URL 복원: 지역 칩 선택 상태
-PASS 필터 초기화: 전체 복귀·EBS 섹션 복귀
-PASS 토글 '광고 없음만': 조건에 맞는 곳 117곳
-PASS 토글 '광고 없음만': 끝까지 보이면 117곳 = 광고 없음 117곳
-PASS 토글 '광고 없음만': 유튜브·일부 광고 채널 제외
-PASS 토글 '광고 없음만': 유튜브 채널(EBS 키즈·CrunchLabs)과 일부 광고(Seterra) 제외
-PASS 토글 '공공·공식만': 조건에 맞는 곳 93곳
-PASS 토글 '공공·공식만': 모든 카드 official
-PASS 토글 '저장함만'(비어 있음): 0곳 + 빈 상태
-PASS 토글 '저장함만'(비어 있음): 안내 문구
-PASS 저장 0곳: '저장함 열기' 버튼 숨김
-PASS 닫힌 드로어: inert 속성 존재
-PASS 닫힌 드로어: inert=true
-PASS 닫힌 드로어: visibility hidden
-PASS 닫힌 드로어: 스크립트로도 내부 버튼에 포커스 안 됨(inert)
-PASS 저장: 헤더 저장함 개수 1
-PASS 저장: 버튼 aria-pressed=true
-PASS 저장: 토스트 안내
-PASS 저장: localStorage 값 (["ebs-primary"])
-PASS 저장 유지: 새로고침 후에도 1
-PASS 저장 유지: 카드 버튼 pressed 유지
-PASS 드로어: 열림
-PASS 드로어: 열림 시 inert 제거
-PASS 드로어: 저장한 1곳 표시
-PASS 드로어: 'EBS 초등' 표시
-PASS 드로어: 링크 noopener (noopener noreferrer)
-PASS 드로어: ESC로 닫힘
-PASS 드로어: 닫힘 후 inert 복원
-PASS 드로어: 닫힌 뒤 포커스 복원(저장함 버튼)
-PASS 저장함만 필터: 저장한 1곳만 표시 (['ebs-primary'])
-PASS science.html: 첫 24장
-PASS science.html: '더 보기 (남은 14곳)'
-PASS science.html: 더 보기 후 38장
-PASS science.html: 더 보기 후 더 보기 버튼 사라짐
-PASS science.html 저장함만: 이 과목 저장 0곳 → 카드 0장
-PASS science.html 저장함만: 빈 상태 표시
-PASS science.html 저장함만: 안내 문구 '이 과목에 저장한 곳이 없어요 (전체 저장함 1곳)'
-PASS science.html 저장함만: '저장함 열기' 버튼 표시
-PASS 빈 상태 '저장함 열기': 드로어 열림
-PASS 빈 상태 '저장함 열기': 저장한 EBS 초등 표시
-PASS 카드 '사이트 열기' 버튼 높이 ≥44px (44)
-PASS 카드 '사이트 열기': 새 창 + noopener
-PASS 카드 '사이트 열기'와 저장 버튼 분리
-PASS 유튜브 채널 배지 표시 ('유튜브 · 일반 광고 가능')
-PASS 유튜브 카드 버튼 문구: '채널 열기'
-PASS history.html: 학년+무가입 필터 동작
-PASS history.html: '바로 목록 보기 ↓' 버튼
-PASS ebs.html: 카드 18장
-PASS ebs.html: 비교표 18행
-PASS ebs.html: FAQ 7개 (실제 7)
-PASS ebs.html: '결제 전 무료부터 확인하세요' 안내 박스
-PASS ebs.html: h1 문구
-PASS ebs.html: '무가입만' 필터 → ['ebs-jisike', 'ebs-docuprime', 'ebs-kids', 'ebs-docu-yt', 'ebs-learning', 'ebsmath-yt'] (실제 ['ebs-jisike', 'ebs-docuprime', 'ebs-kids', 'ebs-docu-yt', 'ebs-learning', 'ebsmath-yt'])
-PASS ebs.html: '광고 없음만' 필터 → 유튜브 제외 13곳 (기대 13)
-PASS criteria.html: 배지 표 13행 (실제 13)
-PASS criteria.html: 콘솔·요청 오류 0
-PASS 홈 상호작용: 콘솔 오류 0 ([])
-PASS 홈 상호작용: 실패 요청 0 ([])
+PASS 국어 추천 초5~6: ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력'] == ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력']
+PASS 국어 추천 중등 확장: ['Project Gutenberg', '한국민족문화대백과사전', '우리말샘'] == ['Project Gutenberg', '한국민족문화대백과사전', '우리말샘']
+INFO list.html 1920 초기: nodes=1472 outerHTML=104692chars gridCards=24 articles=24 hiddenArticles=0 count='24곳 표시 · 조건에 맞는 곳 163곳 · 전체 163곳' more='더 보기 (남은 139곳)'
+PASS DOM 경량화: list.html 노드 1472개 ≤ 1,700 (수정 전 8,011)
+PASS DOM 경량화: list.html outerHTML 104692자 ≤ 130,000 (수정 전 490,074)
+PASS list.html: 초기 카드 24장 (실제 24)
+PASS list.html: 초기 hiddenArticles 0 (수정 전 139, 실제 0)
+PASS list.html: '24곳 표시 · 조건에 맞는 곳 163곳 · 전체 163곳' (24곳 표시 · 조건에 맞는 곳 163곳 · 전체 163곳)
+PASS list.html: '더 보기' 버튼 (남은 139곳) — '더 보기 (남은 139곳)'
+PASS list.html 1920: 가로 넘침 없음 (1920/1920)
+PASS list.html: 초기 카드 first 3 = 데이터 순서
+PASS list.html: 더 보기 1회 → 카드 48장·hiddenArticles 0 (실제 48/0)
+PASS list.html: 더 보기 1회 → 남은 115곳 (더 보기 (남은 115곳))
+PASS list.html: 더 보기 후 카드 순서가 데이터 순서와 같음
+PASS list.html: 끝까지 더 보기 → 163장·더 보기 숨김 (실제 163)
+PASS list.html: 끝까지 펼친 뒤에도 숨김 article 0 (실제 0)
+PASS list.html: 동적 카드 163장이 build.py 정적 카드와 완전 일치 (불일치 {'attr': 0, 'text': 0, 'links': 0, 'aria': 0, 'shape': 0})
+PASS list.html: 동적 카드 포함 새 창 링크 noopener 누락 0 (누락 [])
+PASS list.html 필터: 나이 초3~4 → 조건 113곳 (실제 113) · 표시 24
+PASS list.html URL: 나이 필터 동기화 (?grade=초3~4)
+PASS list.html 필터: 초3~4 + 국어·독서·문해력 → 14곳 (실제 14)
+PASS list.html URL: 과목 필터 동기화 (?subject=reading&grade=초3~4)
+PASS list.html 필터: 유튜브 26곳 숨기기 → 14곳 (실제 14)
+PASS list.html: 유튜브 숨김 표시·URL (14곳 표시 · 조건에 맞는 곳 14곳 · 전체 163곳 · 유튜브 26곳 숨김 | ?subject=reading&grade=초3~4&yt=0)
+PASS list.html 필터: 유튜브 숨긴 뒤 표시 카드에 유튜브 없음
+PASS list.html: 필터 초기화 → 전체 163곳·URL 비움 (24곳 표시 · 조건에 맞는 곳 163곳 · 전체 163곳)
+PASS list.html 검색: 'desmos' → 1곳 표시 (실제 1)
+PASS list.html 검색: 동적 카드(사이트 순서 29)가 검색됨 (['desmos'])
+PASS list.html 검색 URL (?q=desmos)
+PASS list.html 동적 카드: '자세히' 열림·설명·팁·안전 내용 일치
+PASS list.html: 동적 카드 저장 → 저장함 1·aria-pressed true
+PASS list.html 필터: 저장함만 → 저장한 1곳만 (실제 1 ['desmos'])
+PASS list.html 필터: 부모용만 → 1곳 (실제 1)
+PASS list.html 필터: 부모용만 → 동적 카드 i-nuri-parents (['i-nuri-parents'])
+PASS list.html 필터: 학습 자료만 → 154곳 (실제 154)
+PASS list.html 필터: 무가입만 → 121곳 (실제 121)
+PASS list.html 필터: 광고 없음만 → 116곳 (실제 116)
+PASS list.html 필터: 공공·공식만 → 93곳 (실제 93)
+PASS list.html 필터: 한글 지원만 → 11곳 (실제 11)
+PASS list.html 필터: 지역 해외 → 78곳 (실제 78)
+PASS list.html 필터: 유형 영상 → 92곳 (실제 92)
+PASS list.html 필터: 방식 심화 → 39곳 (실제 39)
+PASS list.html 필터: 학습 주제 분수 → 7곳 (실제 7)
+PASS list.html 필터: 학습 주제 분수 표시 카드 모두 skills에 분수 포함
+PASS list.html 필터: 저장함만(0곳) → 빈 안내 '아직 저장한 사이트가 없어요'
+PASS list.html URL 공유: 초3~4·국어·유튜브 숨김·심화 → 10곳 (실제 10, {'grade': '초3~4', 'cat': 'reading', 'level': '심화'})
+PASS list.html URL 공유: 표시 카드가 조건과 모두 일치
+PASS list.html 상호작용: 콘솔·요청 오류 0 ([], [])
+PASS reading.html: 카드 20장 전부 정적 (실제 20)
+PASS reading.html 검색: '독서로' → 1곳 (실제 ['read365'])
+PASS reading.html 필터: 초3~4 → 14곳 (실제 14)
+PASS reading.html: 필터 후 24장 이하면 '더 보기' 숨김
+PASS reading.html 상호작용: 콘솔·요청 오류 0 ([], [])
+PASS criteria.html: 국어 +7 조정 행 (11) — 초등 세 학년×3곳 포함
+PASS criteria.html: 국어 -6 조정 행 (11)
+PASS criteria.html: 초3~4 국어 국립어린이청소년도서관 1위 공개
+PASS criteria.html: 유아 3~4세 국어에도 같은 보정 적용
+PASS criteria.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] index.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] index.html: 콘솔·요청 오류 0
-PASS [모바일 390] index.html: '목록 보기' 링크 표시
+PASS [모바일 390] index.html: 콘솔·요청 오류 0 ([], [])
+PASS [모바일 390] list.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] list.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] ebs.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] ebs.html: 콘솔·요청 오류 0
-PASS [모바일 390] ebs.html: '바로 목록 보기 ↓' 버튼 표시
+PASS [모바일 390] ebs.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] history.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] history.html: 콘솔·요청 오류 0
-PASS [모바일 390] history.html: '바로 목록 보기 ↓' 버튼 표시
+PASS [모바일 390] history.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] science.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] science.html: 콘솔·요청 오류 0
-PASS [모바일 390] science.html: '바로 목록 보기 ↓' 버튼 표시
+PASS [모바일 390] science.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] math.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] math.html: 콘솔·요청 오류 0
-PASS [모바일 390] math.html: '바로 목록 보기 ↓' 버튼 표시
+PASS [모바일 390] math.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] reading.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] reading.html: 콘솔·요청 오류 0
-PASS [모바일 390] reading.html: '바로 목록 보기 ↓' 버튼 표시
+PASS [모바일 390] reading.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] english.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] english.html: 콘솔·요청 오류 0
-PASS [모바일 390] english.html: '바로 목록 보기 ↓' 버튼 표시
+PASS [모바일 390] english.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] creative.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] creative.html: 콘솔·요청 오류 0
-PASS [모바일 390] creative.html: '바로 목록 보기 ↓' 버튼 표시
+PASS [모바일 390] creative.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] criteria.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] criteria.html: 콘솔·요청 오류 0
+PASS [모바일 390] criteria.html: 콘솔·요청 오류 0 ([], [])
 PASS [모바일 390] 404.html: 가로 넘침 없음 (390/390)
-PASS [모바일 390] 404.html: 콘솔·요청 오류 0
-PASS 모바일: 학년 카드 6개 첫 화면에 표시
-PASS 모바일: 히어로 '목록 보기' 링크 표시
-PASS 모바일: '목록 보기' 클릭 → 목록으로 이동 (browse top=84)
-PASS 모바일: 카드 '사이트/채널 열기' 버튼 높이 ≥44px (44)
-PASS 모바일: 메뉴 토글 열림
-PASS 모바일: 메뉴 링크 표시
-PASS 모바일: 저장함 드로어가 화면 안에 ({'x': 0, 'y': 0, 'width': 390, 'height': 844})
-PASS 모바일: 드로어에 저장한 EBSMath 표시
-PASS 모바일 상호작용: 콘솔·요청 오류 0 ([], [])
-PASS 모바일 ebs.html: 콘솔·요청 오류 0
-PASS 모바일 history.html: 콘솔·요청 오류 0
-PASS 스크린샷 24장 저장 완료 (누락 [])
+PASS [모바일 390] 404.html: 콘솔·요청 오류 0 ([], [])
+INFO 모바일 390 index: h1=[14, 88, 376, 153] emLines=2 l2=[92, 121, 244, 152] print=[14, 863, 376, 907] link=[14, 793, 376, 853] row=[14, 793, 376, 907]
+PASS 모바일 390: 히어로 줄바꿈 규칙 유지(keep-all·nowrap)
+PASS 모바일 390: '한 장의 지도로'가 화면 안·한 줄 ([92, 121, 244, 152])
+PASS 모바일 390: 인쇄 버튼이 action-row 안에 들어옴 ([14, 863, 376, 907] ⊂ [14, 793, 376, 907])
+PASS 모바일 390: 인쇄 버튼이 링크 아래 줄에 쌓임 (link bottom 853 ≤ print top 863)
+PASS 모바일 390 index: 가로 넘침 없음 (390/390)
+PASS [모바일 390] 초3~4 국어 상위 3곳 = ['국립어린이청소년도서관', '독서로', 'EBS 초등 문해력']
+PASS 모바일 390 홈 상호작용: 콘솔·요청 오류 0
+PASS [모바일 390] list.html: 초기 24장·hidden 0·넘침 없음 (카드 24, 넘침 390/390)
+PASS [모바일 390] list.html: 더 보기 → 48장 (실제 48)
+PASS [모바일 390] list.html: 필터 열기 동작
+PASS [모바일 390] list.html: 필터 적용 초3~4 → 113곳
+PASS [모바일 390] list.html 상호작용: 콘솔·요청 오류 0 ([], [])
+PASS 스크린샷 10장 저장 완료 (누락 [])
 
-TOTAL: 606 passed, 0 failed
+TOTAL: 556 passed, 0 failed
