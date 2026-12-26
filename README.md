@@ -20,7 +20,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 홈 — 히어로 나이 선택 6개 → 오늘 저녁 10분 → 과목별 첫 3곳(EBS 카드 포함) → 상황별 추천 → 나이별 주말 15분 코스 → 전체 목록 링크, 선별 기준·FAQ |
+| `index.html` | 홈 — 히어로 나이 선택 6개 → 과목 선택 → 수준 선택(처음·보통·심화) → 오늘 저녁 10분 랜덤 + 결과 9곳(더 보기) → 나이별 주말 15분 코스 → 전체 목록 링크, 선별 기준·FAQ. 로고를 누르면 선택이 초기화된다 |
 | `list.html` | 전체 목록 — 검색·다중 필터(과목·나이·지역·유형·조건·스킬), 163곳 카드 |
 | `ebs.html` | **EBS 전용관** — EBS 초등·EBSMath·EBSe·AI 펭톡·AI이솦·지식채널e·다큐프라임·EBS 중학 + 어린 철학자·초등 스토리 한국사·위대한 수업 + 공식 채널 4곳(EBS 키즈·EBS 다큐·EBS Learning·EBSMath 유튜브) (15곳) + **결제 전 무료부터 확인하세요** 안내 + 비교표 |
 | `history.html` | 역사·사회 (24곳 — 역사 자료 + 지리·경제·법·통계·기록 + 추천 채널) |
@@ -132,8 +132,8 @@ canonical·Open Graph·JSON-LD·`sitemap.xml`·`robots.txt` 가 한 번에 바�
 4. **켜진 뒤 확인**: GA4 실시간 보고서에서 본인 접속이 잡히는지, 아래 이벤트가 들어오는지 확인합니다.
    - `select_age` (나이 선택 — grade, source: age_card/age_switch/grade_filter)
    - `select_subject` (과목 칩 — subject, grade, source: first3/list_filter)
-   - `click_first3` (첫 3곳·상황 추천 클릭 — site_id, site_name, subject, grade, rank)
-   - `select_purpose` (상황 칩 — purpose, grade)
+   - `click_first3` (홈 결과·오늘 저녁 10분 클릭 — site_id, site_name, subject, grade, rank)
+   - `select_level` (수준 칩 — level, subject, grade)
    - `share` (공유 — method: web_share/copy_link/saved_list)
    - `save_site` (저장/해제 — site_id, action: save/unsave)
 5. **개인정보 문구**: GA4를 켜면 방문자 데이터가 Google로 전송되므로, 이 README 첫머리의 "추적 없음" 문구와 선별 기준 페이지 안내를 함께 고쳐야 합니다.
