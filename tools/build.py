@@ -130,6 +130,9 @@ BADGE_TITLES = {
     "부분 유료": "무료와 유료 강좌·회원이 섞여 있어요",
     "공식·공공": "정부·공공기관·EBS·비영리 기관의 공식 사이트예요",
     "한글 지원": "한국어 화면·콘텐츠를 지원해요",
+    "한국어 지원": "한국어 화면·콘텐츠를 지원해요",
+    "쉬운 영어": "짧고 쉬운 영어 문장 위주로 확인됐어요",
+    "부모 도움 권장": "영어 안내가 있어 부모가 먼저 열어 보고 함께 쓰는 편이 좋아요",
     "부모와 함께 시청": "댓글·추천 영상이 보일 수 있어 부모와 함께 보세요",
 }
 def badge(cls, label):
@@ -150,8 +153,10 @@ def card_html(s, cats_by_id):
         core_badges.append(f'<span class="badge b-kind">{esc(s["kind"])}</span>')
     if is_yt:
         core_badges.append(badge("b-youtube", "부모와 함께 시청"))
-    if s.get("korean"):
-        core_badges.append(badge("b-korean", "한글 지원"))
+    if s.get("lang_level"):
+        core_badges.append(badge("b-korean", s["lang_level"]))
+    elif s.get("korean"):
+        core_badges.append(badge("b-korean", "한국어 지원"))
     rest_badges = [
         badge(login_cls, s["login"]),
         badge(ads_cls, s["ads"]),
@@ -170,7 +175,7 @@ def card_html(s, cats_by_id):
   data-cats="{esc(" ".join(s["cats"]))}" data-grades="{esc("|".join(s["grades"]))}"
   data-formats="{esc("|".join(s["formats"]))}" data-region="{esc(s["region"])}"
   data-cost="{esc(s["cost"])}" data-login="{esc(s["login"])}" data-ads="{esc(s["ads"])}"
-  data-official="{"1" if s["official"] else "0"}" data-korean="{"1" if s.get("korean") else "0"}" data-kind="{esc(s.get("kind", "학습 사이트"))}" data-skills="{esc("|".join(s.get("skills", [])))}"
+  data-official="{"1" if s["official"] else "0"}" data-korean="{"1" if s.get("korean") or s.get("lang_level") == "한국어 지원" else "0"}" data-lang="{esc(s.get("lang_level", ""))}" data-kind="{esc(s.get("kind", "학습 사이트"))}" data-skills="{esc("|".join(s.get("skills", [])))}"
 >
   <div class="card-top">
     <span class="cat-tag">{icon(primary["icon"])}{esc(primary["name"])}</span>
@@ -230,8 +235,8 @@ def footer_html(data, categories):
     <div class="footer-grid">
       <div>
         <div class="footer-brand"><span class="brand-mark">{icon("map", "")}</span><b>{esc(data["site"]["name"])}</b></div>
-        <p>부모가 고른 유아·초등 무료 학습 사이트. 무가입·광고 여부와 국내·해외 구분을 확인한 공공·검증 사이트를 학년과 목적으로 정리합니다.</p>
-        <p>마지막 확인: {esc(last)} · 회원가입 없이 무료</p>
+        <p>유아·초등 중심(중등 일부 확장) 무료 핵심 콘텐츠 사이트를 나이·과목으로 정리한 부모용 지도입니다. 일부 유료·가입·앱이 필요한 곳은 카드에 표시했습니다.</p>
+        <p>마지막 확인: {esc(last)} · 배움지도는 회원가입 없이 무료</p>
       </div>
       <div>
         <h3>과목별 지도</h3>
@@ -283,7 +288,7 @@ def drawer_html(data):
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot">
-    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크를 복사하면 다른 기기에서 같은 목록을 열 수 있습니다.
+    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크에는 저장한 사이트 목록이 주소(URL)에 담기므로, 보내기 전에 목록을 확인해 주세요. 아이 이름·학교 같은 개인정보는 저장함에 적지 마세요.
     <p class="drawer-warn" id="drawerWarn" hidden>이 브라우저에서는 저장함이 유지되지 않을 수 있어요(시크릿 모드 등). 공유 링크나 내보내기로 목록을 옮겨 주세요.</p><div class="drawer-actions"><button type="button" id="copySaved">목록 복사</button><button type="button" id="shareSaved">공유 링크 복사</button><button type="button" id="exportSaved">내보내기</button><button type="button" id="importSaved">가져오기</button><button type="button" id="printSaved">인쇄</button><button type="button" id="clearSaved" hidden>저장함 비우기</button></div><input type="file" id="importSavedFile" accept=".json,.txt,application/json,text/plain" hidden>
   </div>
 </aside>
@@ -363,6 +368,7 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
       <button class="chip toggle-chip" type="button" data-toggle="korean" aria-pressed="false">한글 지원만</button>
       <button class="chip toggle-chip" type="button" data-toggle="saved" aria-pressed="false">저장함만</button>
       <button class="chip toggle-chip" type="button" data-toggle="material" aria-pressed="false">학습 자료만 (앱·행사·부모용 제외)</button>
+      <button class="chip toggle-chip" type="button" data-toggle="parent" aria-pressed="false">부모용만</button>
       <button class="chip toggle-chip" type="button" data-toggle="youtube" aria-pressed="false" data-yt-count="{len([s for s in source_sites if s["ads"].startswith("유튜브")])}">유튜브 {len([s for s in source_sites if s["ads"].startswith("유튜브")])}곳 숨기기</button>
     </div>
     <label class="skill-label">스킬 <select id="skillSelect" aria-label="스킬 태그로 찾기"><option value="all">전체 스킬</option>{skill_options}</select></label>
@@ -370,7 +376,7 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
     <button class="reset-btn" type="button" id="resetFilters">필터 초기화</button>
   </div>
   </div>
-  <p class="badge-legend">배지 뜻: <b>무가입 바로 열기</b> 로그인 없이 핵심 콘텐츠 · <b>일부 로그인</b> 일부 기능만 계정 필요 · <b>광고 없음/일부 광고</b> 배너 유무 · <b>부분 유료</b> 무료·유료 섞임 · <b>공식·공공</b> 공공기관·EBS 등 · <b>한글 지원</b> 한국어 화면 가능 · 유튜브는 <b>부모와 함께 시청</b>. <a href="criteria.html#badges">자세히</a></p>
+  <p class="badge-legend">배지 뜻: <b>무가입 바로 열기</b> 로그인 없이 핵심 콘텐츠 · <b>일부 로그인</b> 일부 기능만 계정 필요 · <b>광고 없음/일부 광고</b> 배너 유무 · <b>부분 유료</b> 무료·유료 섞임 · <b>공식·공공</b> 공공기관·EBS 등 · <b>한국어 지원/쉬운 영어/부모 도움 권장</b> 확인된 해외 사이트만 표시 · 유튜브는 <b>부모와 함께 시청</b>. 목록은 아이 학습 자료를 먼저 보여 줍니다. <a href="criteria.html#badges">자세히</a></p>
 </div>'''
 
 
@@ -506,7 +512,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta property="og:image" content="{esc(base)}assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="배움지도 — 부모가 고른 유아·초등 무료 학습 사이트">
+<meta property="og:image:alt" content="배움지도 — 유아·초등 중심(중등 일부 확장) 학습 사이트 지도">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
@@ -697,8 +703,8 @@ def build_home(data):
         for g in site.get("grade_picker", []))
     hero = f'''<section class="hero hero-age">
   <div class="wrap">
-    <h1>부모가 고른 <em>유아·초등 무료 학습 사이트</em>, 한 장의 지도로</h1>
-    <p class="hero-lead">무가입·광고 여부를 확인한 무료 학습 사이트 {len(sites)}곳. 나이만 고르면 아래가 그 나이로 바뀝니다.</p>
+    <h1>부모가 고른 <em>유아·초등 중심 학습 사이트</em>, 한 장의 지도로</h1>
+    <p class="hero-lead">유아·초등 중심, 중등 일부 확장 {len(sites)}곳. 무료 핵심 콘텐츠가 있는 곳만 골랐고, 일부 유료·가입·앱은 카드에 표시했습니다. 나이만 고르면 아래가 그 나이로 바뀝니다.</p>
     <h2 class="age-question" id="gradeHeading">우리 아이 나이는?</h2>
     <div class="age-grid" role="group" aria-labelledby="gradeHeading">{age_btns}</div>
   </div>
@@ -726,7 +732,7 @@ def build_home(data):
         <span class="kicker">선별·확인 기준</span>
         <h2 id="criteriaHeading">어떻게 고르고, 무엇을 확인했나요?</h2>
         <p>광고·가입·결제 여부와 국내·해외 구분을 페이지에서 직접 확인하고, {len(sites)}개 링크를 {esc(site["last_verified"])}에 하나씩 접속해 점검했습니다. 현장 방문 안내만 있는 곳은 넣지 않았고, 어떤 배지가 무슨 뜻인지 모두 공개합니다.</p>
-        <p class="workflow-note">매주 링크를 다시 확인합니다.</p>
+        <p class="workflow-note">자동 점검은 매주 링크 응답만 확인하고, 요금·광고·로그인은 사람이 다시 확인합니다.</p>
       </div>
       <a class="btn btn-ghost" href="criteria.html">선별 기준 자세히 보기 {icon("arrow-right")}</a>
     </div>
@@ -749,7 +755,7 @@ def build_home(data):
              "description": desc, "inLanguage": "ko-KR"},
             {"@type": "CollectionPage", "@id": base + "#webpage", "url": base, "name": title,
              "description": desc, "inLanguage": "ko-KR", "isPartOf": {"@id": base + "#website"},
-             "about": {"@type": "Thing", "name": "유아·초등 무료 학습 사이트"},
+             "about": {"@type": "Thing", "name": "유아·초등 중심(중등 일부 확장) 무료 핵심 콘텐츠 학습 사이트"},
              "mainEntity": item_list([(s["url"], s["name"]) for s in sites])},
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "배움지도", "item": base}]},
@@ -937,7 +943,7 @@ def build_list(data):
       <li><a href="index.html">홈</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">전체 목록</li>
     </ol></nav>
     <h1>전체 목록 {len(sites)}곳</h1>
-    <p class="page-lead">검색·나이·과목·스킬·조건으로 골라 보세요. 홈에서 고른 나이가 있으면 그 나이로 좁혀서 열립니다.</p>
+    <p class="page-lead">유아·초등 중심(중등 일부 확장) {len(sites)}곳. 아이 학습 자료를 먼저 보여 주고, 앱·행사·부모용은 뒤에 둡니다. 검색·나이·과목·스킬·조건으로 골라 보세요.</p>
   </div>
 </section>
 <section class="section" id="browse" aria-label="전체 목록">
@@ -954,7 +960,7 @@ def build_list(data):
         item_list([(x["url"], x["name"]) for x in sites]),
     ]}
     return page_shell(data, "list", "전체 목록 | 배움지도",
-                      f'유아·초등 무료 학습 사이트 {len(sites)}곳 전체 목록. 검색·나이·과목·스킬·무가입·광고 조건으로 골라 보세요.',
+                      f'유아·초등 중심(중등 일부 확장) 학습 사이트 {len(sites)}곳 전체 목록. 검색·나이·과목·조건으로 골라 보세요.',
                       base + "list.html", graph, body, "list")
 
 
@@ -992,7 +998,7 @@ def build_criteria(data):
             "광고 배너·팝업이 많거나 도박성·성인 광고가 섞인 곳",
             "회원가입·앱 설치 없이는 아무것도 볼 수 없는 곳",
             "현장 관람·예약 안내만 있고 온라인에서 할 수 있는 콘텐츠가 없는 박물관·과학관·공연장 누리집",
-            "유아·초등 교육과 거리가 먼 사이트",
+            "유아·초등 중심 범위(중등 일부 확장)와 거리가 먼 사이트",
             "공식성·안정성이 낮은 개인 블로그·링크 모음",
             "서비스가 종료되었거나 접속되지 않는 주소 (예: e학습터는 2026년 2월 서비스 종료를 확인해 제외)",
         ],
@@ -1056,7 +1062,8 @@ def build_criteria(data):
           <tr><td><span class="badge b-noads">광고 없음</span></td><td>배너·검색 광고 등 제3자 광고가 없음</td><td>페이지의 광고 스크립트·배너 확인</td></tr>
           <tr><td><span class="badge b-adssome">일부 광고</span></td><td>내용은 유용하지만 화면에 광고 배너가 일부 있음</td><td>브라우저로 열어 광고 네트워크 요청 확인</td></tr>
           <tr><td><span class="badge b-youtube">유튜브 · 일반 광고 가능</span></td><td>추천 유튜브 채널 — 유튜브 플랫폼의 일반 광고가 붙을 수 있음 ('광고 없음' 필터에서 제외)</td><td>유튜브 페이지·채널 주소 확인, 부모 동반 시청 권장</td></tr>
-          <tr><td><span class="badge b-kind">앱 / 프로그램·행사</span></td><td>앱 설치가 필요하거나 신청·행사 일정이 중심인 곳 (첫 3곳 추천에서 제외)</td><td>앱 스토어·신청 안내 확인</td></tr>
+          <tr><td><span class="badge b-korean">한국어 지원 · 쉬운 영어 · 부모 도움 권장</span></td><td>해외 사이트 중 언어 부담이 확인된 곳만 표시. 배지가 없으면 단정하지 않은 것</td><td>한국어 화면·짧은 영어 문장·부모 동반 안내 확인</td></tr>
+          <tr><td><span class="badge b-kind">앱 / 프로그램·행사 / 부모용</span></td><td>앱 설치가 필요하거나 신청·행사 일정이 중심인 곳 (첫 3곳 추천에서 제외)</td><td>앱 스토어·신청 안내 확인</td></tr>
           <tr><td><span class="badge b-official">공식·공공</span></td><td>정부·공공기관·학교·EBS·공영방송·비영리 기관의 공식 사이트</td><td>기관·운영 주체 확인</td></tr>
           <tr><td><span class="badge b-date">마지막 확인: {esc(site["last_verified"])}</span></td><td>그 날짜에 링크와 배지 내용을 실제로 확인함</td><td>확인 기록 + 매주 점검</td></tr>
         </tbody>
@@ -1068,16 +1075,42 @@ def build_criteria(data):
       <ul style="margin:0;padding-left:20px;color:var(--ink-soft);font-size:14px;display:grid;gap:5px">
         <li><b>자체 웹사이트 ({noads_n}곳 광고 없음 · {ads_n}곳 일부 광고)</b>: 페이지에서 직접 광고 스크립트·배너 유무를 확인했습니다.</li>
         <li><b>추천 유튜브 채널 ({yt_n}곳)</b>: 영상 내용은 유용하지만 유튜브 플랫폼이 영상 앞뒤·중간에 일반 광고를 넣을 수 있어 '광고 없음'으로 표기하지 않았습니다. '<b>광고 없음만</b>' 필터를 켜면 유튜브 채널은 자동으로 빠집니다.</li>
-        <li>유튜브는 알고리즘 추천·쇼츠로 다른 영상이 이어질 수 있어 <b>재생목록 위주</b>로 보고, 저학년은 <b>부모와 함께</b> 보시길 권합니다.</li>
+        <li>유튜브는 광고·알고리즘 추천·쇼츠·댓글이 이어질 수 있고 정책도 달라질 수 있어, 아이에게 보여 주기 전에 <b>부모가 먼저 확인</b>하고 재생목록 위주로 함께 보시길 권합니다.</li>
       </ul>
     </div>
+  </div>
+</section>
+
+<section class="content-section" id="score">
+  <div class="wrap">
+    <div class="prose">
+      <h2>4. 과목별 먼저 볼 3곳은 어떻게 정하나요?</h2>
+      <p>나이·과목에 맞는 <b>학습 사이트</b>만 후보로 둡니다. 앱·프로그램·행사·부모용과 유튜브 채널은 추천에서 빼고, 점수가 높은 순서대로 3곳을 보여 줍니다. 점수는 아래 규칙 그대로 계산합니다.</p>
+    </div>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <table class="legend-table" style="min-width:640px">
+        <thead><tr><th>항목</th><th>점수</th></tr></thead>
+        <tbody>
+          <tr><td>가입 조건</td><td>무가입 바로 열기 +3 · 일부 로그인 +1 · 무료 가입 필요 0</td></tr>
+          <tr><td>광고</td><td>광고 없음 +3 · 일부 광고 +1 · 유튜브는 후보에서 제외</td></tr>
+          <tr><td>공식·공공</td><td>공식·공공이면 +3</td></tr>
+          <tr><td>지역</td><td>국내면 +2 (해외는 0)</td></tr>
+          <tr><td>요금</td><td>무료가 아니면(부분 유료 등) −2</td></tr>
+          <tr><td>나이 적합도</td><td>대상 나이 범위가 좁을수록 최대 +3 (중등 확장 태그는 세지 않음)</td></tr>
+          <tr><td>형식 다양성</td><td>영상·퀴즈·읽을거리·체험 중 갖춘 형식 수 × 0.1 (최대 +0.3)</td></tr>
+          <tr><td>예외 조정</td><td>유아 수학·영어, 초5~6 국어처럼 부모 눈에 어긋난 추천은 특정 사이트를 올리거나 내려 조정합니다. 예: 유아 수학은 수학 전용 놀이를 먼저, 초5~6 국어는 사전·기관보다 바로 읽을 수 있는 곳을 먼저 둡니다.</td></tr>
+          <tr><td>동점 처리</td><td>점수가 같으면 데이터에 먼저 실린 순서대로 둡니다. 인기순이 아닙니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:0">점수는 고르기 쉽게 줄 세운 기준일 뿐, 아이에게 맞는지는 카드 설명과 활용 팁을 보고 부모가 마지막으로 정해 주세요.</p>
   </div>
 </section>
 
 <section class="content-section" id="check">
   <div class="wrap">
     <div class="prose">
-      <h2>4. 어떻게 확인했나요?</h2>
+      <h2>5. 어떻게 확인했나요?</h2>
       <p>{esc(site["last_verified"])} 기준으로 {total}개 사이트 주소를 하나씩 실제로 접속해 확인했습니다. 일부 해외 사이트는 자동 요청을 차단해 브라우저(Playwright)로 직접 열어 제목·본문·광고 요청을 확인했습니다.</p>
     </div>
     <ol class="steps-list">
@@ -1085,7 +1118,7 @@ def build_criteria(data):
       <li><span class="n">2</span><span><b>실제 접속 확인</b><span>모든 주소를 HTTP로 열어 응답 코드와 최종 도착 주소를 확인하고, 깨진 링크·종료된 서비스·불안정한 주소는 뺐습니다.</span></span></li>
       <li><span class="n">3</span><span><b>페이지 내용 확인</b><span>로그인 필요 여부, 요금 안내, 광고 스크립트 유무를 페이지에서 직접 확인해 배지에 반영했습니다. 동적 페이지는 브라우저로 열어 확인했습니다.</span></span></li>
       <li><span class="n">4</span><span><b>설명·팁 직접 작성</b><span>소개문과 '부모님 활용 팁'은 어느 사이트에서도 복사하지 않고 직접 썼으며, 로고·스크린샷 없이 직접 만든 아이콘만 사용합니다.</span></span></li>
-      <li><span class="n">5</span><span><b>매주 링크 점검</b><span>매주 링크를 다시 확인합니다.</span></span></li>
+      <li><span class="n">5</span><span><b>점검 주기 분리</b><span>자동 점검은 매주 링크 응답만 확인합니다. 요금·광고·로그인 정책은 자동 점검으로 알 수 없어, 제보가 있거나 확인일이 오래됐을 때 사람이 다시 확인합니다.</span></span></li>
     </ol>
   </div>
 </section>
@@ -1093,8 +1126,9 @@ def build_criteria(data):
 <section class="content-section" id="automation">
   <div class="wrap">
     <div class="prose">
-      <h2>5. 매주 링크 점검</h2>
-      <p>매주 링크를 다시 확인합니다.</p>
+      <h2>6. 점검 주기 — 자동과 수동을 나눕니다</h2>
+      <p><b>자동 링크 점검(매주)</b>은 주소가 열리는지(응답 코드·최종 도착 주소)만 확인합니다. 무료 범위·광고·로그인 정책까지 매주 자동으로 검증하는 것은 아닙니다.<br>
+      <b>수동 재확인</b>은 요금·광고·로그인 표시를 사람이 페이지에서 다시 보는 일로, 정보 제보가 들어오거나 마지막 확인일이 120일을 넘으면 우선합니다. 표시가 실제와 다르면 카드의 제보 링크로 알려 주세요.</p>
     </div>
     <div class="note-box">
       
@@ -1113,14 +1147,14 @@ def build_criteria(data):
 <section class="content-section" id="contact">
   <div class="wrap">
     <div class="prose">
-      <h2>6. 정정 요청과 책임 고지</h2>
+      <h2>7. 정정 요청과 책임 고지</h2>
       <p>잘못된 정보나 깨진 링크, 새로 추천할 사이트가 있다면 <a href="{esc(site["repo_url"])}/issues" target="_blank" rel="noopener noreferrer">GitHub 저장소의 Issues</a>로 알려 주세요. 확인 후 다음 갱신에 반영합니다.</p>
       <h3>운영 원칙</h3>
       <ul>
         <li>배움지도는 어떤 학습 사이트와도 제휴·광고·후원 관계가 없습니다. 수록 사이트로 이동해도 배움지도가 수수료를 받지 않습니다.</li>
-        <li>'우리 아이 저장함'은 서버가 아니라 지금 쓰는 브라우저의 저장소(localStorage)에만 보관되며, 어디에도 전송되지 않습니다.</li>
+        <li>'우리 아이 저장함'은 서버가 아니라 지금 쓰는 브라우저의 저장소(localStorage)에만 보관되며, 어디에도 전송되지 않습니다. 다만 공유 링크를 복사하면 저장한 사이트 목록이 주소(URL)에 담기므로, 보내기 전에 목록을 확인하고 아이 이름·학교 같은 개인정보는 저장함에 적지 마세요.</li>
         <li>외부 사이트의 내용·요금·로그인 정책은 예고 없이 바뀔 수 있습니다. 카드의 마지막 확인일을 참고하고, 결제·가입 전에는 해당 사이트에서 한 번 더 확인해 주세요.</li>
-        <li>어린이의 개인정보 보호를 위해 저학년은 부모와 함께, 모든 사이트는 이용 시간을 정해 두고 쓰게 해 주세요.</li>
+        <li>외부 서비스의 광고·추천·댓글·결제 안내는 확인 뒤에도 달라질 수 있습니다. 처음 여는 사이트와 유튜브 채널은 부모가 먼저 확인하고, 저학년은 함께, 모든 사이트는 이용 시간을 정해 두고 쓰게 해 주세요.</li>
       </ul>
       <h3>라이선스</h3>
       <ul>
@@ -1177,7 +1211,7 @@ def build_404(data):
 <section class="content-section"><div class="wrap"><div class="related-grid">{links}</div></div></section>'''
     graph = {"@context": "https://schema.org", "@type": "WebPage", "name": "페이지를 찾을 수 없어요",
              "description": "요청한 페이지를 찾을 수 없습니다.", "inLanguage": "ko-KR"}
-    html_doc = page_shell(data, "", "페이지를 찾을 수 없어요 | 배움지도", "요청한 페이지를 찾을 수 없습니다. 배움지도 홈에서 유아·초등 무료 학습 사이트를 찾아보세요.",
+    html_doc = page_shell(data, "", "페이지를 찾을 수 없어요 | 배움지도", "요청한 페이지를 찾을 수 없습니다. 배움지도 홈에서 유아·초등 중심 학습 사이트를 찾아보세요.",
                           data["site"]["base_url"] + "404.html", graph, body, "404")
     return html_doc.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">')
 
