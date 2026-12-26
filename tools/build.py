@@ -148,10 +148,8 @@ def card_html(s, cats_by_id):
 
 def header_html(active: str, data, categories):
     base = data["site"]["base_url"]
-    links = []
-    for c in categories:
-        cur = ' aria-current="page"' if active == c["id"] else ""
-        links.append(f'<a href="{c["page"]}"{cur}>{esc(c["name"])}</a>')
+    # 첫 화면 결정은 나이 하나 — 헤더는 전체 목록·선별 기준만 (과목은 본문·푸터에서)
+    links = ['<a href="index.html#browse">전체 목록</a>']
     cur = ' aria-current="page"' if active == "criteria" else ""
     links.append(f'<a href="criteria.html"{cur}>선별 기준</a>')
 
@@ -185,7 +183,7 @@ def footer_html(data, categories):
       <div>
         <div class="footer-brand"><span class="brand-mark">{icon("map", "")}</span><b>{esc(data["site"]["name"])}</b></div>
         <p>부모가 고른 유아·초등 무료 학습 사이트. 무가입·광고 여부와 국내·해외 구분을 확인한 공공·검증 사이트를 학년과 목적으로 정리합니다.</p>
-        <p>마지막 확인: {esc(last)} · 수록 {total}곳(국내 {kr} · 해외 {gl}) · 회원가입 없이 무료</p>
+        <p>마지막 확인: {esc(last)} · 회원가입 없이 무료</p>
       </div>
       <div>
         <h3>과목별 지도</h3>
@@ -244,10 +242,14 @@ def drawer_html(data):
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로">{icon("arrow-up")}</button>
 <script type="application/json" id="siteData">{payload_json}</script>
-<script src="assets/app.js?v=20261226-3" defer></script>'''
+<script src="assets/app.js?v=20261226-4" defer></script>'''
 
 
 GRADE_ORDER = ["유아 3~4세", "유아 5~7세", "초1~2", "초3~4", "초5~6", "중등 확장"]
+# 내부 키(URL·저장값)는 그대로 두고, 화면 표기만 만 나이로 보여 준다 (초1과 겹치지 않게)
+GRADE_LABEL = {"유아 3~4세": "유아 만 3~4세", "유아 5~7세": "유아 만 5~7세"}
+def grade_label(g):
+    return GRADE_LABEL.get(g, g)
 FORMAT_ORDER = ["영상", "퀴즈·실습", "읽을거리", "체험·게임"]
 REGION_ORDER = ["국내", "해외"]
 
@@ -270,7 +272,7 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
     grade_chips = ['<button class="chip" type="button" data-grade="all" aria-pressed="true">전체</button>']
     for g in GRADE_ORDER:
         if any(g in s["grades"] for s in source_sites):
-            grade_chips.append(f'<button class="chip" type="button" data-grade="{esc(g)}" aria-pressed="false">{esc(g)}</button>')
+            grade_chips.append(f'<button class="chip" type="button" data-grade="{esc(g)}" aria-pressed="false">{esc(grade_label(g))}</button>')
 
     format_chips = ['<button class="chip" type="button" data-format="all" aria-pressed="true">전체</button>']
     for f in FORMAT_ORDER:
@@ -436,7 +438,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{esc(base)}assets/og-image.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=20261226-3">
+<link rel="stylesheet" href="assets/style.css?v=20261226-4">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body data-page="{esc(page_kind)}" data-page-cat="{esc(cat_id)}">
@@ -507,10 +509,6 @@ def first3_section(data):
     cats = data["categories"]
     sites = data["sites"]
     grades = GRADE_ORDER
-    tabs = "".join(
-        f'<button class="chip first3-tab" type="button" data-first3-grade="{esc(g)}" '
-        f'aria-pressed="false">{esc(g)}</button>' for g in grades
-    )
     panels = []
     for g in grades:
         # 유아는 영어·수학·국어·예술·EBS만, 3곳이 안 되는 과목은 보여 주지 않는다
@@ -536,7 +534,7 @@ def first3_section(data):
             first = not rows
             subj_chips.append(
                 f'<button class="chip first3-subj" type="button" data-first3-subj="{esc(c["id"])}" '
-                f'aria-pressed="{"true" if first else "false"}">{esc(c["name"])}</button>')
+                f'aria-pressed="false">{esc(c["name"])}</button>')
             rows.append(
                 f'<article class="first3-card" data-first3-cat="{esc(c["id"])}"><h3>{icon(c["icon"])}{esc(c["name"])} 첫 {len(top)}곳</h3>'
                 f'<ol>{"".join(items)}</ol>'
@@ -545,22 +543,21 @@ def first3_section(data):
         hidden = " hidden"
         panels.append(
             f'<div class="first3-panel" data-first3-panel="{esc(g)}"{hidden}>'
-            f'<div class="chip-group first3-subjs" role="group" aria-label="{esc(g)} 과목 선택">{"".join(subj_chips)}'
-            f'<button class="chip first3-all" type="button" data-first3-all aria-pressed="false">전 과목 한 번에 보기</button></div>'
+            f'<div class="chip-group first3-subjs" role="group" aria-label="{esc(grade_label(g))} 과목 선택">{"".join(subj_chips)}'
+            f'<button class="chip first3-all" type="button" data-first3-all aria-pressed="true">전 과목 한 번에 보기</button></div>'
             f'<div class="first3-grid">{"".join(rows)}</div></div>')
     return f'''<section class="section first3" id="first3" aria-labelledby="first3Heading">
   <div class="wrap">
     <div class="section-head">
       <div>
         <span class="kicker">고민 없이 시작하기</span>
-        <h2 id="first3Heading"><span id="first3GradeLabel">우리 아이 나이</span> 추천, 과목별 첫 3곳</h2>
-        <p class="section-desc">위에서 나이를 고르면 그 나이 추천이 바로 여기에 나옵니다. 과목 칩을 눌러 한 과목씩 보세요. 나이 적합·공공 여부·광고·가입 조건을 함께 점수화해 골랐고, 로그인 필요한 곳은 그대로 표시했습니다.</p>
+        <h2 id="first3Heading">나이를 고르면 과목별 첫 3곳</h2>
+        <p class="section-desc">나이 적합·공공 여부·광고·가입 조건을 함께 점수화해 골랐고, 로그인 필요한 곳은 그대로 표시했습니다.</p>
       </div>
     </div>
+    <p class="first3-empty" id="first3Empty">위에서 아이 나이를 고르면 여기에 오늘의 추천과 과목별 첫 3곳이 나옵니다.</p>
     <div class="today-pick" id="todayPick" hidden></div>
-    <div class="first3-empty" id="first3Empty"><p><strong>나이를 먼저 고르세요.</strong> 위 나이 카드나 아래 나이·학년 탭을 누르면 그 나이에 맞는 과목별 첫 3곳과 오늘의 추천이 여기에 나옵니다.</p></div>
-    <div class="first3-bar">
-      <div class="chip-group first3-tabs" role="group" aria-label="나이·학년 선택">{tabs}</div>
+    <div class="first3-bar" id="first3Bar" hidden>
       <button class="btn btn-ghost btn-sm" type="button" id="printChecklist">이번 주 체크리스트 인쇄</button>
     </div>
     {"".join(panels)}
@@ -594,9 +591,9 @@ def purpose_section(data):
     return f"""<section class="section purpose fold-wrap" id="purpose" aria-labelledby="purposeHeading">
   <div class="wrap">
     <details class="fold-section">
-      <summary><span><span class="kicker">상황으로 바로 찾기</span><span class="fold-title" id="purposeHeading">지금 필요한 것부터 고르세요</span><span class="fold-sub">숙제 자료 · 주말·방학 · 예습·복습 · 기초 · 흥미 탐색 — 고른 나이에 맞춰 추천이 바뀝니다. 눌러서 펼치기</span></span></summary>
+      <summary><span><span class="kicker">상황으로 바로 찾기</span><span class="fold-title" id="purposeHeading">지금 필요한 것부터 고르세요</span><span class="fold-sub">숙제 자료 · 주말·방학 · 예습·복습 · 기초 · 흥미 탐색 — 눌러서 펼치기</span></span></summary>
       <div class="fold-body">
-        <p class="purpose-grade" id="purposeGrade">나이를 고르면 그 나이에 맞는 상황별 추천이 나옵니다.</p>
+        <p class="purpose-grade" id="purposeGrade"></p>
         <div class="chip-group purpose-chips" role="group" aria-label="목적 선택">{chips}</div>
         <div id="purposePanel"></div>
         <noscript><p>상황별 추천은 자바스크립트가 켜져 있을 때 나이별로 표시됩니다.</p></noscript>
@@ -652,13 +649,12 @@ def build_home(data):
     hero = f'''<section class="hero hero-compact">
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow"><span class="dot"></span>부모가 읽고 고르는 학습 지도 · {esc(site["last_verified"])} 기준 {len(sites)}곳 확인</span>
+      <span class="eyebrow"><span class="dot"></span>부모가 읽고 고르는 학습 지도 · {esc(site["last_verified"])} 확인</span>
       <h1>부모가 고른 <em>유아·초등 무료 학습 사이트</em>, 한 장의 지도로</h1>
-      <p class="hero-lead">무가입·광고 여부를 확인한 사이트 {len(sites)}곳(국내 {kr_count}·해외 {gl_count}). 아래에서 아이 나이부터 고르면 추천 3곳이 바로 나옵니다.</p>
+      <p class="hero-lead">무가입·광고 여부를 확인한 무료 학습 사이트를 모았습니다. 아이 나이부터 고르면 과목별 추천 3곳이 바로 나옵니다.</p>
       <div class="hero-actions">
-        <a class="btn btn-jump" href="#browse" id="jumpToBrowse">{icon("arrow-down")} 바로 목록 보기</a>
-        <a class="btn btn-ghost" href="#grade-picker">나이로 찾기</a>
-        <a class="btn btn-ghost" href="#ebs-hub">{icon("tv")} EBS 전용관</a>
+        <a class="btn btn-jump" href="#grade-picker">{icon("arrow-down")} 아이 나이 고르기</a>
+        <a class="section-link" href="#browse">전체 목록 보기</a>
       </div>
       <ul class="hero-points">
         <li>{icon("check")} 무가입 바로 열기 {open_count}곳</li>
@@ -686,7 +682,7 @@ def build_home(data):
   <span class="grade-chip">{esc(g["label"])}</span>
   <strong>{esc(g["title"])}</strong>
   <span class="grade-desc">{esc(g["desc"])}</span>
-  <span class="grade-count">{gcnt}곳 바로 보기 {icon("arrow-down")}</span>
+  <span class="grade-count">추천 3곳 보기 · 전체 {gcnt}곳 {icon("arrow-down")}</span>
 </a>''')
     grade_section = f'''<section class="grade-picker" id="grade-picker" aria-labelledby="gradeHeading">
   <div class="wrap">
@@ -695,7 +691,7 @@ def build_home(data):
         <span class="kicker">나이로 바로 찾기 · 고르면 바로 아래에 추천이 나와요</span>
         <h2 id="gradeHeading">우리 아이 나이부터 고르세요</h2>
       </div>
-      <a class="section-link" href="#browse">전체 {len(sites)}곳 목록 보기 ↓</a>
+      <a class="section-link" href="#browse">전체 목록 보기 ↓</a>
     </div>
     <div class="grade-grid grade-grid-6">{"".join(grade_cards)}</div>
   </div>
@@ -734,7 +730,7 @@ def build_home(data):
   <div class="wrap">
     <div class="section-head browse-head">
       <div>
-        <span class="kicker">전체 학습 사이트 {len(sites)}곳 · 국내 {kr_count} · 해외 {gl_count}</span>
+        <span class="kicker">전체 학습 사이트</span>
         <h2 id="browseHeading">나이·지역·조건으로 골라 보는 학습 지도</h2>
         <p class="section-desc">검색어, 나이·학년, 지역(국내·해외), 유형, 스킬, 무가입·광고 없음·공공·공식 여부를 함께 걸러 볼 수 있습니다. 스킬을 고르면 바로 아래 목록이 자동으로 좁혀집니다. 카드의 [저장]을 누르면 '우리 아이 저장함'에 모여요. EBS 전용관은 이 목록 아래에 따로 정리했습니다.</p>
       </div>
@@ -977,7 +973,7 @@ def build_criteria(data):
             ("공식·공공 중심", f"정부·공공기관, EBS, 공공 도서관·박물관, 비영리 교육단체와 NASA·ESA·BBC·PBS 같은 해외 공공·비영리 기관을 우선했습니다. ({official_n}곳)"),
             ("온라인에서 바로 쓰는 곳", "관람 예약·오시는 길 안내만 있는 박물관·과학관 누리집은 넣지 않고, 집에서 유물·영상·활동 자료를 직접 볼 수 있는 곳만 담았습니다."),
             ("앱·행사는 따로 표시", "앱으로만 쓰는 곳은 '앱', 신청·행사 일정이 중심인 곳은 '프로그램·행사', 학부모 포털처럼 부모가 쓰는 곳은 '부모용' 배지로 분리했습니다. 학년·과목별 첫 3곳 추천에서는 빼고, 필터의 '학습 자료만'을 켜면 목록에서도 빠집니다."),
-            ("나이·학년 연결", "유아 3~4세, 유아 5~7세, 초1~2, 초3~4, 초5~6, 중등 확장 태그로 아이 나이에 맞는 곳을 고를 수 있게 했습니다."),
+            ("나이·학년 연결", "유아 만 3~4세, 유아 만 5~7세, 초1~2, 초3~4, 초5~6, 중등 확장 태그로 아이 나이에 맞는 곳을 고를 수 있게 했습니다."),
             ("무가입 바로 열기 우선", f"로그인 없이 핵심 콘텐츠를 볼 수 있는 곳을 우선했고, {open_n}곳이 해당합니다. 로그인이 필요한 곳은 이유를 배지로 밝힙니다."),
             ("국내·해외 구분", f"운영 주체가 국내 기관이면 '국내'({kr_n}곳), 해외 기관·단체이면 '해외'({gl_n}곳) 배지를 붙여 첫 화면과 과목 페이지의 지역 필터로 고를 수 있게 했습니다."),
             ("직접 쓴 설명과 팁", "사이트 소개와 활용 팁은 원문을 복사하지 않고 직접 썼습니다. 로고·스크린샷은 사용하지 않았습니다."),
