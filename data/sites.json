@@ -2,7 +2,7 @@
   "site": {
     "name": "배움지도",
     "tagline": "부모가 고른 초등 무료 학습 사이트",
-    "description": "초등 무료 학습 사이트 114곳(무가입 90곳·광고 없음 79곳)을 학년·과목·국내외로 정리한 부모용 지도.",
+    "description": "초등 무료 학습 사이트 155곳(무가입 115곳·광고 없음 113곳)을 학년·과목·국내외로 정리한 부모용 지도.",
     "base_url": "https://doowoki1.github.io/baeum-map/",
     "repo_url": "https://github.com/doowoki1/baeum-map",
     "last_verified": "2026-12-26",
@@ -46,9 +46,9 @@
       "h1": "EBS 초등·수학·영어·교양 한눈에",
       "nav_title": "EBS 전용관",
       "seo_title": "EBS 전용관 초등·수학·영어·교양 | 배움지도",
-      "meta_description": "EBS 전용관 15곳(무가입 6곳·광고 없음 11곳)을 학년·로그인·요금별로 정리했습니다.",
+      "meta_description": "EBS 전용관 17곳(무가입 6곳·광고 없음 12곳)을 학년·로그인·요금별로 정리했습니다.",
       "lead": "EBS 초등·수학·영어·AI·교양 프로그램과 공식 유튜브 채널을 학년·목적·로그인 여부로 한눈에 비교합니다.",
-      "home_intro": "EBS는 초등·수학·영어·AI·교양·어린이 철학이 각각 다른 사이트로 나뉘어 있어 처음에는 어디서 시작할지 헷갈리기 쉽습니다. 그중 초등 가정에 실제로 쓸모 있는 무료 서비스·프로그램·공식 유튜브 채널 15곳만 골라 학년과 로그인 여부를 정리했습니다.",
+      "home_intro": "EBS는 초등·수학·영어·AI·교양·어린이 철학이 각각 다른 사이트로 나뉘어 있어 처음에는 어디서 시작할지 헷갈리기 쉽습니다. 그중 초등 가정에 실제로 쓸모 있는 무료 서비스·프로그램·공식 유튜브 채널 17곳만 골라 학년과 로그인 여부를 정리했습니다.",
       "intro": [
         "EBS는 한 곳이 아니라 초등·수학·영어·AI·교양·어린이 철학·한국사 강좌가 각각 다른 사이트로 나뉘어 있어, 처음 찾는 부모님은 어디서 시작해야 할지 헷갈리기 쉽습니다. 이 페이지는 그중 초등 가정에 실제로 쓸모 있는 무료 서비스·프로그램·공식 유튜브 채널을 학년과 목적, 로그인 필요 여부를 한눈에 비교할 수 있게 정리했습니다.",
         "EBS 초등·EBSMath·EBSe·AI이솦과 초등 스토리 한국사·천하무적 한자 900은 강좌를 끝까지 듣고 학습 기록을 남기려면 무료 EBS 계정이 필요하지만, 지식채널e·다큐프라임·어린 철학자 같은 방송 프로그램은 로그인 없이도 목록을 볼 수 있습니다. 카드의 '무가입 바로 열기'와 '일부 로그인' 배지를 보고 오늘 목적에 맞는 곳부터 열어 보세요. 공식 유튜브 채널 4곳(EBS 키즈·EBS 다큐·EBS Learning·EBSMath 유튜브)은 '유튜브 · 일반 광고 가능' 배지로 구분했습니다."
@@ -123,7 +123,7 @@
       "h1": "초등 역사·사회, 온라인으로 믿고 볼 수 있는 곳",
       "nav_title": "역사·사회",
       "seo_title": "역사·사회 초등 무료 학습 사이트 모음 | 배움지도",
-      "meta_description": "역사·사회 무료 학습 사이트 24곳(무가입 20곳·광고 없음 18곳)을 학년·유형별로 정리했습니다.",
+      "meta_description": "역사·사회 무료 학습 사이트 36곳(무가입 28곳·광고 없음 29곳)을 학년·유형별로 정리했습니다.",
       "lead": "역사 자료부터 지리·경제·법·통계·기록까지 — 집에서 온라인으로 직접 쓰는 국내외 사이트를 모았습니다. 유튜브 채널은 '유튜브 · 일반 광고 가능' 배지로 웹사이트와 구분해 표시합니다.",
       "home_intro": "우리역사넷·e뮤지엄·국가유산포털 같은 역사 자료와 지리·경제·법·통계 사이트까지, 온라인에서 바로 쓰는 역사·사회 사이트를 모았습니다.",
       "intro": [
@@ -188,7 +188,7 @@
       "h1": "초등 과학·자연·우주, 호기심을 키우는 무료 사이트",
       "nav_title": "과학·자연·우주",
       "seo_title": "과학·자연·우주 초등 무료 학습 사이트 | 배움지도",
-      "meta_description": "과학·자연·우주 무료 학습 사이트 30곳(무가입 28곳·광고 없음 14곳)을 학년·유형별로 정리했습니다.",
+      "meta_description": "과학·자연·우주 무료 학습 사이트 38곳(무가입 34곳·광고 없음 21곳)을 학년·유형별로 정리했습니다.",
       "lead": "공공 연구기관 콘텐츠와 NASA·ESA·PhET 등 집에서 직접 실험하고 탐구하는 온라인 자료를 골고루 담았습니다. 유튜브 채널은 '유튜브 · 일반 광고 가능' 배지로 웹사이트와 구분해 표시합니다.",
       "home_intro": "사이언스올, 천문우주지식정보, NASA Space Place, PhET 시뮬레이션 등 초등 과학 질문을 해결해 줄 무료 사이트입니다.",
       "intro": [
@@ -253,7 +253,7 @@
       "h1": "초등 수학·사고력, 개념과 퍼즐을 함께",
       "nav_title": "수학·사고력",
       "seo_title": "수학·사고력 초등 무료 학습 사이트 | 배움지도",
-      "meta_description": "수학·사고력 무료 학습 사이트 18곳(무가입 13곳·광고 없음 13곳)을 학년·유형별로 정리했습니다.",
+      "meta_description": "수학·사고력 무료 학습 사이트 23곳(무가입 17곳·광고 없음 17곳)을 학년·유형별로 정리했습니다.",
       "lead": "개념 영상, 진단, 도형·그래프 도구, 퍼즐까지 — 아이 수준에 맞게 고르세요. 유튜브 채널은 '유튜브 · 일반 광고 가능' 배지로 웹사이트와 구분해 표시합니다.",
       "home_intro": "EBSMath, 칸아카데미 한국어, 알지오매스, AskMath, Desmos, Mathigon, NRICH 등 개념부터 사고력 퍼즐까지 초등 수학 무료 사이트입니다.",
       "intro": [
@@ -318,7 +318,7 @@
       "h1": "초등 국어·독서·문해력, 매일 15분의 습관",
       "nav_title": "국어·독서·문해력",
       "seo_title": "국어·독서·문해력 초등 무료 사이트 모음 | 배움지도",
-      "meta_description": "국어·독서·문해력 무료 학습 사이트 12곳(무가입 9곳·광고 없음 12곳)을 학년·유형별로 정리했습니다.",
+      "meta_description": "국어·독서·문해력 무료 학습 사이트 19곳(무가입 12곳·광고 없음 17곳)을 학년·유형별로 정리했습니다.",
       "lead": "도서관·사전·독후활동·책 추천·전자도서관까지, 매일 15분 독서 습관을 돕는 곳들입니다. 유튜브 채널은 '유튜브 · 일반 광고 가능' 배지로 웹사이트와 구분해 표시합니다.",
       "home_intro": "국립어린이청소년도서관, 표준국어대사전·우리말샘, 독서로, 어린이도서연구회 등 독서 습관과 문해력을 돕는 무료 사이트입니다.",
       "intro": [
@@ -382,7 +382,7 @@
       "h1": "초등 영어, 듣고 말하는 무료 사이트",
       "nav_title": "영어",
       "seo_title": "영어 초등 무료 학습 사이트 모음 | 배움지도",
-      "meta_description": "영어 무료 학습 사이트 11곳(무가입 8곳·광고 없음 9곳)을 학년·유형별로 정리했습니다.",
+      "meta_description": "영어 무료 학습 사이트 16곳(무가입 10곳·광고 없음 13곳)을 학년·유형별로 정리했습니다.",
       "lead": "교과 영어는 EBSe·AI 펭톡, 파닉스·그림책·듣기는 영국문화원·Storyline Online·PBS Kids로 나누어 쓰세요. 유튜브 채널은 '유튜브 · 일반 광고 가능' 배지로 웹사이트와 구분해 표시합니다.",
       "home_intro": "EBSe와 AI 펭톡 같은 교과 영어 서비스부터 영국문화원 LearnEnglish Kids, Storyline Online, Starfall까지 초등 영어 무료 사이트입니다.",
       "intro": [
@@ -446,7 +446,7 @@
       "h1": "초등 코딩·디지털·예술, 만들며 배우기",
       "nav_title": "코딩·디지털·예술",
       "seo_title": "코딩·디지털·예술 초등 무료 사이트 모음 | 배움지도",
-      "meta_description": "코딩·디지털·예술 무료 학습 사이트 17곳(무가입 11곳·광고 없음 12곳)을 학년·유형별로 정리했습니다.",
+      "meta_description": "코딩·디지털·예술 무료 학습 사이트 24곳(무가입 15곳·광고 없음 18곳)을 학년·유형별로 정리했습니다.",
       "lead": "블록 코딩·컴퓨팅 사고력부터 미술관 온라인 전시·음악 실험·예술교육까지, 직접 만들어 보는 곳들입니다. 유튜브 채널은 '유튜브 · 일반 광고 가능' 배지로 웹사이트와 구분해 표시합니다.",
       "home_intro": "엔트리·스크래치·에듀넷·Code.org·비버챌린지부터 국립현대미술관 디지털미술관·아르떼·Google Arts & Culture까지, 만들고 표현하는 무료 사이트입니다.",
       "intro": [
@@ -3372,6 +3372,1000 @@
       "ads": "유튜브 · 일반 광고 가능",
       "desc": "어린이 눈높이로 명화·클래식 음악·문학·자연과학을 소개하는 교육 유튜브 채널. 짧은 다큐형 영상으로 교양을 넓힐 수 있다. 영어로 되어 있고 유튜브 일반 광고가 붙을 수 있다.",
       "tip": "명화·동물·우주처럼 아이가 좋아하는 주제 1편을 고르고, 영상에 나온 영어 단어 2개를 함께 찾아보세요."
+    },
+    {
+      "id": "ebs-ai-plus",
+      "name": "EBS AI 단추 플러스",
+      "url": "https://ai-plus.ebs.co.kr",
+      "cats": [
+        "ebs",
+        "history"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "퀴즈·실습",
+        "영상"
+      ],
+      "cost": "무료",
+      "login": "무료 가입 필요",
+      "official": true,
+      "desc": "진단평가로 약한 단원을 찾아 맞춤 문제와 강좌를 추천하는 EBS AI 자기주도학습 서비스. 메인 화면은 가입 없이 열리지만 학습에는 무료 가입이 필요해요.",
+      "tip": "학기 초 사회 진단평가만 돌려 약한 단원을 확인하세요.",
+      "org": "EBS",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "ccourt-kids",
+      "name": "헌법재판소 어린이 홈페이지",
+      "url": "https://kids.ccourt.go.kr/",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상",
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "동영상·만화·게임으로 헌법과 기본권을 배우는 헌법재판소 공식 어린이 사이트.",
+      "tip": "5~6학년 헌법 단원 전에 기본권 영상 1편을 같이 보세요.",
+      "org": "헌법재판소",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "scourt-kids",
+      "name": "법원 어린이 홈페이지 – 법교육 애니메이션",
+      "url": "https://www.scourt.go.kr/kids/edu/ani/index.html",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "애니메이션으로 재판·삼권분립·3심제를 설명하는 법원 공식 어린이 법교육 페이지. 유튜브 영상이 섞여 광고가 나올 수 있어요.",
+      "tip": "법과 인권 단원이나 법원 견학 전후에 1~2화를 보세요.",
+      "org": "대법원",
+      "region": "국내",
+      "ads": "일부 광고"
+    },
+    {
+      "id": "gogung-digital",
+      "name": "국립고궁박물관 디지털고궁",
+      "url": "https://www.gogung.go.kr/digitalgogung/index.html",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "조선 27대 왕 유물 카드, 경복궁 VR, 어보 탐험 게임을 제공하는 국립고궁박물관 온라인 콘텐츠.",
+      "tip": "궁궐 나들이 전에 VR로 먼저 둘러보세요.",
+      "org": "국립고궁박물관",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "warmemo-kids",
+      "name": "전쟁기념관 어린이박물관 (교육예약)",
+      "url": "https://www.warmemo.or.kr:8443/Kids/K30000/K30200/programList?p_type=P2",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초1~2"
+      ],
+      "formats": [
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": true,
+      "desc": "무료 현장·온라인 역사 교육 프로그램 신청 페이지. 목록은 가입 없이 보고, 신청에는 SNS 로그인이 필요해요.",
+      "tip": "주말 체험 신청용으로, 방학 전 접수 일정을 확인하세요.",
+      "org": "전쟁기념관",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "ngii-child",
+      "name": "국토지리정보원 어린이지도여행",
+      "url": "https://www.ngii.go.kr/child/main.do",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "읽을거리",
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "지도백과·지도게임·백지도 내려받기를 제공하는 국토지리정보원 어린이 지도 사이트.",
+      "tip": "백지도를 출력해 가족 지도를 만들어 보세요.",
+      "org": "국토지리정보원",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "nts-kids",
+      "name": "어린이 국세청",
+      "url": "https://kids.nts.go.kr/",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상",
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "세금공부방·세금놀이터 만화·영상·게임으로 세금을 배우는 국세청 어린이 사이트. 저학년·고학년 영상이 나뉘어 있어요.",
+      "tip": "용돈·세금 이야기를 나눌 때 고학년 영상 1편을 보세요.",
+      "org": "국세청",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "fss-edu",
+      "name": "금융감독원 e-금융교육센터",
+      "url": "https://www.fss.or.kr/edu/fem/eduProgram/view.do?programSlno=1&menuNo=300020",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "무료 가입 필요",
+      "official": true,
+      "desc": "돈 관리·소비·저축을 배우는 금융감독원 공식 초등 금융교육 과정(초급 17차시). 수강에는 본인인증이 필요해요.",
+      "tip": "가입이 필요한 곳이라, 부모가 먼저 과정을 살펴본 뒤 시작하세요.",
+      "org": "금융감독원",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "isafe-kids",
+      "name": "한국소비자원 어린이안전넷",
+      "url": "http://www.isafe.go.kr",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "안전배움터·안전놀이터 게임·웹툰과 어린이 리콜 정보를 제공하는 한국소비자원 어린이 안전 사이트.",
+      "tip": "자전거·물놀이 전에 안전 웹툰 1편을 같이 보세요.",
+      "org": "한국소비자원",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "smithsonian-kids",
+      "name": "Smithsonian Kids",
+      "url": "https://www.si.edu/kids",
+      "cats": [
+        "history"
+      ],
+      "grades": [
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "스미소니언 박물관의 역사·문화 활동, 퍼즐, 소장품 탐험을 담은 영어 어린이 페이지. 고학년에게 권해요.",
+      "tip": "그림·퍼즐 위주로 짧게 둘러보세요.",
+      "org": "Smithsonian Institution",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "kma-kids",
+      "name": "어린이 기상교실 (기상청)",
+      "url": "https://www.kma.go.kr/kids/25.jsp",
+      "cats": [
+        "science"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "구름·비·태풍·일기도 등 날씨를 영상으로 배우는 기상청 어린이 기상교실.",
+      "tip": "비 오는 날 영상 하나를 보고 창밖 날씨와 연결해 보세요.",
+      "org": "기상청",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "merti-edu",
+      "name": "국가해양환경 온라인 교육센터",
+      "url": "https://edu.merti.or.kr",
+      "cats": [
+        "science"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": true,
+      "desc": "해양쓰레기·갯벌·해양보호생물 게임형 강좌와 자료실을 제공하는 해양환경 온라인 교육센터. 자료실은 가입 없이 보고, 강좌는 가입이 필요할 수 있어요.",
+      "tip": "자료실 영상부터 같이 보세요.",
+      "org": "해양환경공단",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "ilovesea",
+      "name": "해양교육포털 (바다사랑)",
+      "url": "https://www.ilovesea.or.kr/",
+      "cats": [
+        "science"
+      ],
+      "grades": [
+        "초3~4",
+        "초5~6",
+        "중등 확장"
+      ],
+      "formats": [
+        "읽을거리",
+        "영상"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": true,
+      "desc": "해양 교재·학습만화·워크북·영상을 모은 해양교육 포털. 교과 연계 자료가 많아요.",
+      "tip": "초등 학습만화·워크북을 출력해 써 보세요.",
+      "org": "해양수산부",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "ssec-stem",
+      "name": "Smithsonian Science Education Center",
+      "url": "https://ssec.si.edu/stemvisions-blog/use-our-free-stem-resources-your-classroom-school-year",
+      "cats": [
+        "science"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "게임·시뮬레이션·손활동 등 무료 과학 자료를 모은 스미소니언 과학교육센터 영어 자료실.",
+      "tip": "Game Center 게임부터 같이 시작해 보세요.",
+      "org": "Smithsonian Science Education Center",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "noaa-education",
+      "name": "NOAA Sea to Sky",
+      "url": "https://www.noaa.gov/education/resources",
+      "cats": [
+        "science"
+      ],
+      "grades": [
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상",
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "미국 해양대기청(NOAA) 교육 자료 검색 페이지. 학년 필터로 바다·날씨 영상을 고를 수 있어요.",
+      "tip": "부모가 학년 필터로 영상 1개를 골라 주세요.",
+      "org": "NOAA",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "science-buddies",
+      "name": "Science Buddies",
+      "url": "https://www.sciencebuddies.org/science-fair-projects/science-projects/home",
+      "cats": [
+        "science"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "읽을거리",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "집에 있는 재료로 하는 과학 실험 프로젝트 148개를 모은 영어 사이트. 광고가 나올 수 있어요.",
+      "tip": "주말에 간단한 실험부터 골라 해 보세요.",
+      "org": "Science Buddies",
+      "region": "해외",
+      "ads": "일부 광고"
+    },
+    {
+      "id": "usgs-kids",
+      "name": "USGS Earthquake Learning Links",
+      "url": "https://earthquake.usgs.gov/education/kidsLearningLinks.php",
+      "cats": [
+        "science"
+      ],
+      "grades": [
+        "초5~6"
+      ],
+      "formats": [
+        "읽을거리",
+        "영상"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "지진·판구조·쓰나미 어린이 학습 링크를 모은 미국 지질조사국 영어 페이지. 고학년에게 권해요.",
+      "tip": "외부 링크가 많아 부모가 먼저 골라 열어 주세요.",
+      "org": "USGS",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "dk-findout",
+      "name": "DK Find Out (활동지 내려받기)",
+      "url": "https://www.dkfindout.com",
+      "cats": [
+        "science",
+        "history",
+        "reading"
+      ],
+      "grades": [
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "어린이 백과에서 교육자용 활동지 다운로드 허브로 바뀐 영어 사이트. 아이가 직접 탐색하기보다 활동지를 내려받아 쓰는 용도예요.",
+      "tip": "부모가 활동지를 내려받아 출력해 주세요.",
+      "org": "DK",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "toctocmath",
+      "name": "똑똑! 수학탐험대",
+      "url": "https://www.toctocmath.kr",
+      "cats": [
+        "math"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "퀴즈·실습",
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "무료 가입 필요",
+      "official": true,
+      "desc": "교육부 AI 활용 초등 수학 서비스. 교과활동·탐험활동·디지털 교구를 전면 무료로 쓰며, 보호자 동의 가입이 필요해요.",
+      "tip": "부모가 계정을 만들고 진도 단원부터 10분씩 해 보세요.",
+      "org": "교육부",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "nolquiz",
+      "name": "놀퀴즈",
+      "url": "https://www.pinky-ne.com/about",
+      "cats": [
+        "math"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "현직 교사가 만든 연산 배틀 등 웹 학습 게임 모음. 광고 없이 무료로 쓸 수 있어요.",
+      "tip": "형제·부모와 2인 대결로 해 보세요. 개인 제작이라 운영 지속성은 지켜봐야 해요.",
+      "org": "놀퀴즈",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "mathhot",
+      "name": "Math Hot",
+      "url": "https://www.mathhot.com/ko/games",
+      "cats": [
+        "math"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "연산·분수·도형·논리 게임 87개를 한국어 페이지에서 무료·광고 없이 하는 수학 게임 사이트. 게임 이름은 영어가 많아요.",
+      "tip": "사고력 유형은 고학년 도전용으로 골라 주세요.",
+      "org": "Math Hot",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "math-playground",
+      "name": "Math Playground",
+      "url": "https://www.mathplayground.com",
+      "cats": [
+        "math"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "분수·도형·문장제·논리 퍼즐 게임을 모은 영어 수학 게임 사이트. 무료판에는 광고가 나와요.",
+      "tip": "광고와 게임 버튼을 구분하는 법을 먼저 알려 주세요.",
+      "org": "Math Playground",
+      "region": "해외",
+      "ads": "일부 광고"
+    },
+    {
+      "id": "bedtime-math",
+      "name": "Bedtime Math",
+      "url": "https://bedtimemath.org",
+      "cats": [
+        "math"
+      ],
+      "grades": [
+        "초1~2"
+      ],
+      "formats": [
+        "읽을거리",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "매일 이야기형 수학 문제 1개를 난이도별로 내는 비영리 영어 사이트. 저학년 중심이에요.",
+      "tip": "자기 전 5분, 읽어 주고 말로 풀게 해 보세요.",
+      "org": "Bedtime Math",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "hangeul-museum",
+      "name": "국립한글박물관",
+      "url": "https://www.hangeul.go.kr/",
+      "cats": [
+        "reading",
+        "history"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상",
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": true,
+      "desc": "한글 원리 애니메이션, 한글놀이터, 온라인 콘텐츠를 제공하는 국립한글박물관 누리집. 열람은 가입 없이 되고 교육 신청은 별도예요.",
+      "tip": "한글날·세종대왕 단원에서 영상 1편을 보세요. 건물 휴관 안내가 있어 온라인 콘텐츠를 먼저 확인하세요.",
+      "org": "국립한글박물관",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "ebs-literacy",
+      "name": "EBS 초등 문해력",
+      "url": "https://primary.ebs.co.kr/course/literacy",
+      "cats": [
+        "reading",
+        "ebs"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": true,
+      "desc": "어휘·독해·쓰기 학년별 강좌를 모은 EBS 초등 문해력 페이지. 교재 홍보 배너가 있고, 강좌 수강에는 로그인이 필요할 수 있어요.",
+      "tip": "한 단계 낮은 어휘 강좌부터, 무료 교재 PDF를 출력해 써 보세요.",
+      "org": "EBS",
+      "region": "국내",
+      "ads": "일부 광고"
+    },
+    {
+      "id": "readin",
+      "name": "독서IN",
+      "url": "https://www.readin.or.kr/",
+      "cats": [
+        "reading"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": true,
+      "desc": "추천도서·북스타트·독서 행사를 모은 독서 통합 포털. 부모가 읽을 책과 행사를 찾는 용도로 좋아요.",
+      "tip": "부모가 이번 달 읽을 책과 가까운 행사를 찾아보세요.",
+      "org": "한국출판문화산업진흥원",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "bookstart",
+      "name": "북스타트코리아",
+      "url": "https://bookstart.org/",
+      "cats": [
+        "reading"
+      ],
+      "grades": [
+        "초1~2"
+      ],
+      "formats": [
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": false,
+      "desc": "연령별 그림책 꾸러미와 추천 도서를 안내하는 북스타트코리아 사이트. 꾸러미는 지역 도서관에서 신청해요.",
+      "tip": "거주 지역 도서관의 꾸러미 신청을 확인해 보세요.",
+      "org": "북스타트코리아",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "eorini-book",
+      "name": "어린이책시민연대",
+      "url": "https://www.eorinibook.org/WORKING",
+      "cats": [
+        "reading"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "어린이책 읽기와 함께 읽는 책 활동을 소개하는 시민단체 사이트. 후원 안내가 있어요.",
+      "tip": "책 고르는 기준 자료로 부모가 먼저 읽어 보세요.",
+      "org": "어린이책시민연대",
+      "region": "국내",
+      "ads": "일부 광고"
+    },
+    {
+      "id": "korea-reading-festival",
+      "name": "대한민국 독서대전",
+      "url": "https://korearf.kpipa.or.kr/",
+      "cats": [
+        "reading"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": true,
+      "desc": "전국 독서문화축제 대한민국 독서대전 공식 사이트. 행사 신청은 사전신청이 필요할 수 있어요.",
+      "tip": "9월 행사 정보를 확인하는 용도로, 매년 일정이 바뀌니 최신 공지를 보세요.",
+      "org": "한국출판문화산업진흥원",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "khan-kids",
+      "name": "Khan Academy Kids (앱)",
+      "url": "https://play.google.com/store/apps/details?id=org.khankids.android",
+      "cats": [
+        "english"
+      ],
+      "grades": [
+        "초1~2"
+      ],
+      "formats": [
+        "체험·게임",
+        "영상"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": false,
+      "desc": "파닉스·읽기 게임·이야기책을 담은 무료 영어 앱(2~8세). 앱 설치가 필요해요.",
+      "tip": "하루 10~15분 읽기부터 시작해 보세요.",
+      "org": "Khan Academy",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "duolingo-abc",
+      "name": "Duolingo ABC (앱)",
+      "url": "https://apps.apple.com/us/app/learn-to-read-duolingo-abc/id1440502568",
+      "cats": [
+        "english"
+      ],
+      "grades": [
+        "초1~2"
+      ],
+      "formats": [
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": false,
+      "desc": "알파벳·파닉스·사이트워드를 게임으로 배우는 영어 읽기 앱. 앱 설치가 필요해요.",
+      "tip": "알파벳 소리 입문용으로 짧게 해 보세요.",
+      "org": "Duolingo",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "read-along",
+      "name": "Read Along by Google (앱)",
+      "url": "https://play.google.com/store/apps/details?id=com.google.android.apps.seekh",
+      "cats": [
+        "english"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4"
+      ],
+      "formats": [
+        "퀴즈·실습",
+        "영상"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "소리 내어 읽으면 도우미가 듣고 도와주는 구글 영어 읽기 앱. 개인정보 없이 쓸 수 있다고 안내돼요.",
+      "tip": "Android 중심이라 iPhone 사용 가능 여부를 먼저 확인하세요.",
+      "org": "Google",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "teach-monster",
+      "name": "Teach Your Monster to Read",
+      "url": "https://www.teachyourmonster.org/teach-your-monster-to-read-overview/",
+      "cats": [
+        "english"
+      ],
+      "grades": [
+        "초1~2"
+      ],
+      "formats": [
+        "체험·게임"
+      ],
+      "cost": "부분 유료",
+      "login": "무료 가입 필요",
+      "official": false,
+      "desc": "몬스터를 키우며 글자 소리와 단어 합치기를 배우는 영어 파닉스 게임. 컴퓨터 웹은 무료 계정으로 쓰고, 앱은 유료일 수 있어요.",
+      "tip": "컴퓨터 웹에서 무료 계정으로 시작하세요.",
+      "org": "Teach Your Monster",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "funbrain",
+      "name": "Funbrain",
+      "url": "https://www.funbrain.com/grade/3",
+      "cats": [
+        "english"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "학년별 영어 책·단어 게임·문법 게임을 모은 영어 사이트. 광고가 나와요.",
+      "tip": "광고와 게임 버튼을 구분해 보여 주세요.",
+      "org": "Funbrain",
+      "region": "해외",
+      "ads": "일부 광고"
+    },
+    {
+      "id": "digital-saessak",
+      "name": "디지털새싹",
+      "url": "https://newsac.kosac.re.kr/",
+      "cats": [
+        "creative"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": true,
+      "desc": "교육부 무료 AI·SW 캠프 신청 포털. 열람은 가입 없이 되고 신청에는 가입이 필요해요.",
+      "tip": "방학 전 모집 공지를 확인해 보세요.",
+      "org": "교육부·한국과학창의재단",
+      "region": "국내",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "typingclub",
+      "name": "TypingClub",
+      "url": "https://www.typingclub.com/",
+      "cats": [
+        "creative"
+      ],
+      "grades": [
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임",
+        "퀴즈·실습"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": false,
+      "desc": "영어 타자 연습 게임 사이트. 가입 없이 시작하고 진도 저장에는 계정이 필요하며, 무료판에는 광고가 나와요. 한글 타자가 아니에요.",
+      "tip": "영어 타자 연습용으로만 짧게 해 보세요.",
+      "org": "TypingClub",
+      "region": "해외",
+      "ads": "일부 광고"
+    },
+    {
+      "id": "lightbot",
+      "name": "Lightbot: Code Hour",
+      "url": "https://www.lightbot.com/",
+      "cats": [
+        "creative"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임"
+      ],
+      "cost": "부분 유료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "로봇에게 명령 순서를 짜 주는 코딩 퍼즐. 무료 Code Hour와 유료 확장판이 나뉘어 있어요.",
+      "tip": "무료 Code Hour부터 해 보고, 유료 확장판과 구분해 주세요.",
+      "org": "Lightbot",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "quickdraw",
+      "name": "Quick, Draw!",
+      "url": "https://quickdraw.withgoogle.com/",
+      "cats": [
+        "creative"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "20초 안에 그린 그림을 AI가 맞히는 구글 그림 게임.",
+      "tip": "개인정보가 담긴 그림은 그리지 않기로 약속하고 시작하세요.",
+      "org": "Google",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "autodraw",
+      "name": "AutoDraw",
+      "url": "https://www.autodraw.com/",
+      "cats": [
+        "creative"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "대충 그린 그림을 깔끔한 그림 후보로 제안해 주는 구글 AI 그림 도구.",
+      "tip": "독후감 표지·카드 만들기에 써 보세요.",
+      "org": "Google",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "beepbox",
+      "name": "BeepBox",
+      "url": "https://www.beepbox.co/",
+      "cats": [
+        "creative"
+      ],
+      "grades": [
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "체험·게임"
+      ],
+      "cost": "무료",
+      "login": "무가입 바로 열기",
+      "official": false,
+      "desc": "격자에 음표를 찍어 짧은 곡을 만드는 무료 음악 창작 도구.",
+      "tip": "만든 곡 링크를 복사해 저장해 두세요.",
+      "org": "BeepBox",
+      "region": "해외",
+      "ads": "광고 없음"
+    },
+    {
+      "id": "gugak-academy",
+      "name": "e국악아카데미",
+      "url": "https://academy.gugak.go.kr/",
+      "cats": [
+        "creative"
+      ],
+      "grades": [
+        "초1~2",
+        "초3~4",
+        "초5~6"
+      ],
+      "formats": [
+        "영상",
+        "읽을거리"
+      ],
+      "cost": "무료",
+      "login": "일부 로그인",
+      "official": true,
+      "desc": "국립국악원 국악 애니메이션·열린강좌를 제공하는 e국악아카데미. 열린강좌 일부는 신청 없이 보고, 온라인 강좌는 가입이 필요할 수 있어요.",
+      "tip": "국악 동화·전래동요부터 같이 보세요.",
+      "org": "국립국악원",
+      "region": "국내",
+      "ads": "광고 없음"
     }
   ]
 }
