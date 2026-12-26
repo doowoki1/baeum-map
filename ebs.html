@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://doowoki1.github.io/baeum-map/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="배움지도 — 부모가 고른 유아·초등 무료 학습 사이트">
+<meta property="og:image:alt" content="배움지도 — 유아·초등 중심(중등 일부 확장) 학습 사이트 지도">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="EBS 전용관 초등·수학·영어·교양 | 배움지도">
 <meta name="twitter:description" content="EBS 전용관 무료 학습 사이트 18곳(무가입 6곳·광고 없음 13곳)을 나이·학년·유형별로 정리했습니다.">
@@ -35,7 +35,7 @@
   <div class="wrap header-in">
     <a class="brand" href="index.html" aria-label="배움지도 홈">
       <span class="brand-mark"><svg class="" aria-hidden="true"><use href="#i-map"/></svg></span>
-      <span class="brand-text"><span class="brand-name">배움지도</span><span class="brand-sub">부모가 고른 유아·초등 무료 학습 사이트</span></span>
+      <span class="brand-text"><span class="brand-name">배움지도</span><span class="brand-sub">부모가 고른 유아·초등 중심 학습 사이트</span></span>
     </a>
     <nav class="main-nav" id="mainNav" aria-label="주요 메뉴"><a href="list.html">전체 목록</a><a href="criteria.html">선별 기준</a></nav>
     <div class="header-actions">
@@ -147,6 +147,7 @@
       <button class="chip toggle-chip" type="button" data-toggle="korean" aria-pressed="false">한글 지원만</button>
       <button class="chip toggle-chip" type="button" data-toggle="saved" aria-pressed="false">저장함만</button>
       <button class="chip toggle-chip" type="button" data-toggle="material" aria-pressed="false">학습 자료만 (앱·행사·부모용 제외)</button>
+      <button class="chip toggle-chip" type="button" data-toggle="parent" aria-pressed="false">부모용만</button>
       <button class="chip toggle-chip" type="button" data-toggle="youtube" aria-pressed="false" data-yt-count="4">유튜브 4곳 숨기기</button>
     </div>
     <label class="skill-label">스킬 <select id="skillSelect" aria-label="스킬 태그로 찾기"><option value="all">전체 스킬</option><option value="받아쓰기">받아쓰기 (2)</option><option value="구구단">구구단 (2)</option><option value="연산">연산 (2)</option><option value="분수">분수 (1)</option><option value="영어듣기">영어듣기 (2)</option><option value="한글">한글 (3)</option><option value="블록코딩">블록코딩 (1)</option><option value="역사인물">역사인물 (1)</option><option value="우주">우주 (1)</option></select></label>
@@ -154,14 +155,14 @@
     <button class="reset-btn" type="button" id="resetFilters">필터 초기화</button>
   </div>
   </div>
-  <p class="badge-legend">배지 뜻: <b>무가입 바로 열기</b> 로그인 없이 핵심 콘텐츠 · <b>일부 로그인</b> 일부 기능만 계정 필요 · <b>광고 없음/일부 광고</b> 배너 유무 · <b>부분 유료</b> 무료·유료 섞임 · <b>공식·공공</b> 공공기관·EBS 등 · <b>한글 지원</b> 한국어 화면 가능 · 유튜브는 <b>부모와 함께 시청</b>. <a href="criteria.html#badges">자세히</a></p>
+  <p class="badge-legend">배지 뜻: <b>무가입 바로 열기</b> 로그인 없이 핵심 콘텐츠 · <b>일부 로그인</b> 일부 기능만 계정 필요 · <b>광고 없음/일부 광고</b> 배너 유무 · <b>부분 유료</b> 무료·유료 섞임 · <b>공식·공공</b> 공공기관·EBS 등 · <b>한국어 지원/쉬운 영어/부모 도움 권장</b> 확인된 해외 사이트만 표시 · 유튜브는 <b>부모와 함께 시청</b>. 목록은 아이 학습 자료를 먼저 보여 줍니다. <a href="criteria.html#badges">자세히</a></p>
 </div>
     <p class="filter-note">사이트 이름을 누르면 새 창으로 열립니다. ※ 자체 웹사이트는 '광고 없음'과 '일부 광고'로, 유튜브 추천 채널은 '유튜브 · 일반 광고 가능'으로 따로 표시합니다. '광고 없음만' 필터는 광고 없는 자체 웹사이트만 보여 줍니다.</p>
     <div class="cards" id="categoryGrid"><article class="card" id="site-ebs-primary" data-id="ebs-primary"
   data-cats="ebs" data-grades="초1~2|초3~4|초5~6"
   data-formats="영상|읽을거리|퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="받아쓰기|한글"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="받아쓰기|한글"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -185,7 +186,7 @@
   data-cats="ebs math" data-grades="초3~4|초5~6"
   data-formats="영상|체험·게임|퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="구구단|연산|분수"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="구구단|연산|분수"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -209,7 +210,7 @@
   data-cats="ebs english" data-grades="유아 5~7세|초3~4|초5~6|중등 확장"
   data-formats="영상|퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="영어듣기"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="영어듣기"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -233,7 +234,7 @@
   data-cats="ebs english" data-grades="초3~4|초5~6"
   data-formats="퀴즈·실습|체험·게임" data-region="국내"
   data-cost="무료" data-login="무료 가입 필요" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="영어듣기"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="영어듣기"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -257,7 +258,7 @@
   data-cats="ebs creative" data-grades="초3~4|초5~6|중등 확장"
   data-formats="영상|퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="블록코딩"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -281,7 +282,7 @@
   data-cats="ebs" data-grades="초5~6|중등 확장"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -305,7 +306,7 @@
   data-cats="ebs" data-grades="초5~6|중등 확장"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -329,7 +330,7 @@
   data-cats="ebs" data-grades="중등 확장"
   data-formats="영상" data-region="국내"
   data-cost="부분 유료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -353,7 +354,7 @@
   data-cats="ebs" data-grades="초3~4|초5~6"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -377,7 +378,7 @@
   data-cats="ebs history" data-grades="초5~6"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="역사인물"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="역사인물"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -401,7 +402,7 @@
   data-cats="ebs" data-grades="초5~6|중등 확장"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -425,7 +426,7 @@
   data-cats="ebs" data-grades="유아 3~4세|유아 5~7세|초1~2|초3~4"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="유튜브 · 일반 광고 가능"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -449,7 +450,7 @@
   data-cats="ebs" data-grades="초5~6|중등 확장"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="유튜브 · 일반 광고 가능"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="우주"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="우주"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -473,7 +474,7 @@
   data-cats="ebs" data-grades="초1~2|초3~4|초5~6"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="유튜브 · 일반 광고 가능"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -497,7 +498,7 @@
   data-cats="ebs math" data-grades="초1~2|초3~4|초5~6"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="유튜브 · 일반 광고 가능"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="구구단|연산"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="구구단|연산"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -521,7 +522,7 @@
   data-cats="ebs history" data-grades="초3~4|초5~6"
   data-formats="퀴즈·실습|영상" data-region="국내"
   data-cost="무료" data-login="무료 가입 필요" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -545,7 +546,7 @@
   data-cats="reading ebs" data-grades="초1~2|초3~4|초5~6"
   data-formats="영상|퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="일부 광고"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="받아쓰기|한글"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="받아쓰기|한글"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>국어·독서·문해력</span>
@@ -569,7 +570,7 @@
   data-cats="ebs reading" data-grades="유아 3~4세|유아 5~7세|초1~2"
   data-formats="영상" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="한글"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="한글"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -620,8 +621,8 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand"><span class="brand-mark"><svg class="" aria-hidden="true"><use href="#i-map"/></svg></span><b>배움지도</b></div>
-        <p>부모가 고른 유아·초등 무료 학습 사이트. 무가입·광고 여부와 국내·해외 구분을 확인한 공공·검증 사이트를 학년과 목적으로 정리합니다.</p>
-        <p>마지막 확인: 2026-12-26 · 회원가입 없이 무료</p>
+        <p>유아·초등 중심(중등 일부 확장) 무료 핵심 콘텐츠 사이트를 나이·과목으로 정리한 부모용 지도입니다. 일부 유료·가입·앱이 필요한 곳은 카드에 표시했습니다.</p>
+        <p>마지막 확인: 2026-12-26 · 배움지도는 회원가입 없이 무료</p>
       </div>
       <div>
         <h3>과목별 지도</h3>
@@ -641,7 +642,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 배움지도 · 부모가 고른 유아·초등 무료 학습 사이트</span>
+      <span>© 2026 배움지도 · 부모가 고른 유아·초등 중심 학습 사이트</span>
       <span>외부 사이트의 내용·정책은 변경될 수 있습니다. 어린이는 부모와 함께 이용해 주세요.</span>
     </div>
   </div>
@@ -657,7 +658,7 @@
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot">
-    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크를 복사하면 다른 기기에서 같은 목록을 열 수 있습니다.
+    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크에는 저장한 사이트 목록이 주소(URL)에 담기므로, 보내기 전에 목록을 확인해 주세요. 아이 이름·학교 같은 개인정보는 저장함에 적지 마세요.
     <p class="drawer-warn" id="drawerWarn" hidden>이 브라우저에서는 저장함이 유지되지 않을 수 있어요(시크릿 모드 등). 공유 링크나 내보내기로 목록을 옮겨 주세요.</p><div class="drawer-actions"><button type="button" id="copySaved">목록 복사</button><button type="button" id="shareSaved">공유 링크 복사</button><button type="button" id="exportSaved">내보내기</button><button type="button" id="importSaved">가져오기</button><button type="button" id="printSaved">인쇄</button><button type="button" id="clearSaved" hidden>저장함 비우기</button></div><input type="file" id="importSavedFile" accept=".json,.txt,application/json,text/plain" hidden>
   </div>
 </aside>
