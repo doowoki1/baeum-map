@@ -27,7 +27,8 @@
     openOnly: false,
     noadsOnly: false,
     officialOnly: false,
-    savedOnly: false
+    savedOnly: false,
+    materialOnly: false
   };
 
   function safeReadSaved() {
@@ -51,6 +52,7 @@
   var emptyReset = document.getElementById('emptyReset');
   var resetBtn = document.getElementById('resetFilters');
   var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  cards.forEach(function (card, i) { card.setAttribute('data-order', String(i)); });
   var saveButtons = Array.prototype.slice.call(document.querySelectorAll('[data-save]'));
   var gradeChips = Array.prototype.slice.call(document.querySelectorAll('button[data-grade]'));
   var formatChips = Array.prototype.slice.call(document.querySelectorAll('button[data-format]'));
@@ -100,6 +102,7 @@
       if (show && state.noadsOnly && d.ads !== '광고 없음') show = false;
       if (show && state.officialOnly && d.official !== '1') show = false;
       if (show && state.savedOnly && !saved.has(d.id)) show = false;
+      if (show && state.materialOnly && d.kind && d.kind !== '학습 사이트') show = false;
       var score = 0;
       if (show && qTokens.length) {
         for (var i = 0; i < qTokens.length; i++) {
@@ -112,7 +115,7 @@
       card.setAttribute('data-score', String(score));
       if (show) visible++;
     });
-    if (qTokens.length) {
+    if (true) {
       var grids = {};
       cards.forEach(function (card) {
         var parent = card.parentNode;
@@ -122,13 +125,22 @@
       Object.keys(grids).forEach(function (k) {
         var g = grids[k];
         g.items.sort(function (a, b) {
-          return Number(b.getAttribute('data-score') || 0) - Number(a.getAttribute('data-score') || 0);
+          if (qTokens.length) {
+            var diff = Number(b.getAttribute('data-score') || 0) - Number(a.getAttribute('data-score') || 0);
+            if (diff) return diff;
+          }
+          return Number(a.getAttribute('data-order') || 0) - Number(b.getAttribute('data-order') || 0);
         });
         g.items.forEach(function (card) { g.el.appendChild(card); });
       });
     }
 
     if (isHome) {
+      var ebsGrid = document.getElementById('ebsHubGrid');
+      var ebsBanner = document.getElementById('ebsBannerCount');
+      if (ebsGrid && ebsBanner) {
+        ebsBanner.textContent = String(ebsGrid.querySelectorAll('.card:not([hidden])').length);
+      }
       toggleSection('ebs-hub', 'ebsHubGrid', true);
       toggleSection('allSites', 'allGrid', true);
     }
@@ -183,6 +195,7 @@
     if (state.noadsOnly) p.set('ad_free', '1');
     if (state.officialOnly) p.set('official', '1');
     if (state.savedOnly) p.set('saved', '1');
+    if (state.materialOnly) p.set('material', '1');
     var qs = p.toString();
     var url = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
     if (push && window.history.pushState) window.history.pushState(null, '', url);
@@ -193,7 +206,7 @@
     var params = new URLSearchParams(window.location.search);
     state.q = ''; if (isHome) state.cat = 'all';
     state.grade = 'all'; state.format = 'all'; state.region = 'all';
-    state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = false;
+    state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = state.materialOnly = false;
     if (searchInput) searchInput.value = '';
     if (!params.toString()) return;
     var q = params.get('q');
@@ -212,6 +225,7 @@
     state.noadsOnly = params.get('ad_free') === '1';
     state.officialOnly = params.get('official') === '1';
     state.savedOnly = params.get('saved') === '1';
+    state.materialOnly = params.get('material') === '1';
     if (searchInput && state.q) searchInput.value = state.q;
   }
 
@@ -242,7 +256,8 @@
       var on = (k === 'open' && state.openOnly) ||
                (k === 'noads' && state.noadsOnly) ||
                (k === 'official' && state.officialOnly) ||
-               (k === 'saved' && state.savedOnly);
+               (k === 'saved' && state.savedOnly) ||
+               (k === 'material' && state.materialOnly);
       b.setAttribute('aria-pressed', String(!!on));
     });
   }
@@ -253,7 +268,7 @@
     state.grade = 'all';
     state.format = 'all';
     state.region = 'all';
-    state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = false;
+    state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = state.materialOnly = false;
     if (searchInput) searchInput.value = '';
     syncChips();
     applyFilters({ push: true });
@@ -326,6 +341,7 @@
       if (k === 'noads') state.noadsOnly = !state.noadsOnly;
       if (k === 'official') state.officialOnly = !state.officialOnly;
       if (k === 'saved') state.savedOnly = !state.savedOnly;
+      if (k === 'material') state.materialOnly = !state.materialOnly;
       syncChips(); applyFilters({ push: true });
     });
   });
@@ -580,9 +596,76 @@
     setTimeout(function () { document.body.classList.remove('printing-saved'); }, 500);
   });
 
+
+  /* ---------- 학년x과목 첫 3곳 탭 ---------- */
+  var first3Tabs = Array.prototype.slice.call(document.querySelectorAll('[data-first3-grade]'));
+  function selectFirst3(grade) {
+    first3Tabs.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-first3-grade') === grade));
+    });
+    document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-first3-panel') !== grade;
+    });
+  }
+  first3Tabs.forEach(function (b) {
+    b.addEventListener('click', function () { selectFirst3(b.getAttribute('data-first3-grade')); });
+  });
+
+  /* ---------- 오늘의 추천 (날짜 기준, 광고·앱·행사 제외) ---------- */
+  var todayPick = document.getElementById('todayPick');
+  if (todayPick && DATA.sites.length) {
+    var pool = DATA.sites.filter(function (s) {
+      return s.kind === '학습 사이트' && s.ads === '광고 없음' && s.login === '무가입 바로 열기';
+    });
+    if (pool.length) {
+      var now = new Date();
+      var seed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+      var pick = pool[seed % pool.length];
+      todayPick.hidden = false;
+      todayPick.textContent = '';
+      var label = document.createElement('span'); label.className = 'today-label';
+      label.textContent = '오늘의 추천';
+      var link = document.createElement('a');
+      link.href = pick.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.textContent = pick.name;
+      var why = document.createElement('span'); why.className = 'today-why';
+      why.textContent = pick.why || '';
+      var saveBtn = document.createElement('button');
+      saveBtn.type = 'button'; saveBtn.className = 'save-btn save-btn-sm';
+      saveBtn.setAttribute('data-save', pick.id);
+      saveBtn.setAttribute('aria-pressed', String(saved.has(pick.id)));
+      saveBtn.setAttribute('aria-label', '우리 아이 저장함에 담기: ' + pick.name);
+      saveBtn.innerHTML = '<span class="save-label">' + (saved.has(pick.id) ? '저장됨' : '저장') + '</span>';
+      saveBtn.addEventListener('click', function () { toggleSave(pick.id); });
+      todayPick.appendChild(label); todayPick.appendChild(link);
+      todayPick.appendChild(why); todayPick.appendChild(saveBtn);
+      saveButtons.push(saveBtn);
+    }
+  }
+
+  /* ---------- 체크리스트 인쇄 ---------- */
+  var printChecklistBtn = document.getElementById('printChecklist');
+  if (printChecklistBtn) printChecklistBtn.addEventListener('click', function () {
+    document.body.classList.add('printing-checklist');
+    window.print();
+    setTimeout(function () { document.body.classList.remove('printing-checklist'); }, 500);
+  });
+
+  /* ---------- 모바일 필터 접기 ---------- */
+  var filterToggle = document.getElementById('filterToggle');
+  var filterPanel = document.getElementById('filterPanel');
+  if (filterToggle && filterPanel) {
+    filterToggle.addEventListener('click', function () {
+      var open = filterPanel.classList.toggle('open');
+      filterToggle.setAttribute('aria-expanded', String(open));
+      filterToggle.textContent = open ? '필터 닫기' : '필터 열기';
+    });
+  }
+
   /* ---------- init ---------- */
   importSharedSaved();
   readUrl();
+  if (state.grade && state.grade !== 'all') selectFirst3(state.grade);
   syncChips();
   syncSaveUI();
   renderDrawer();
