@@ -36,7 +36,7 @@
       <span class="brand-mark"><svg class="" aria-hidden="true"><use href="#i-map"/></svg></span>
       <span class="brand-text"><span class="brand-name">배움지도</span><span class="brand-sub">부모가 고른 초등 무료 학습 사이트</span></span>
     </a>
-    <nav class="main-nav" aria-label="주요 메뉴"><a href="ebs.html">EBS 전용관</a><a href="history.html">역사·사회</a><a href="science.html">과학·자연·우주</a><a href="math.html">수학·사고력</a><a href="reading.html">국어·독서·문해력</a><a href="english.html">영어</a><a href="creative.html">코딩·디지털·예술</a><a href="criteria.html">선별 기준</a></nav>
+    <nav class="main-nav" id="mainNav" aria-label="주요 메뉴"><a href="ebs.html">EBS 전용관</a><a href="history.html">역사·사회</a><a href="science.html">과학·자연·우주</a><a href="math.html">수학·사고력</a><a href="reading.html">국어·독서·문해력</a><a href="english.html">영어</a><a href="creative.html">코딩·디지털·예술</a><a href="criteria.html">선별 기준</a></nav>
     <div class="header-actions">
       <button class="saved-btn" type="button" id="openSaved" aria-haspopup="dialog" aria-controls="savedDrawer" aria-label="우리 아이 저장함 열기">
         <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span class="saved-label">우리 아이 저장함</span><span class="saved-count" data-saved-count data-zero="true">0</span>
@@ -46,6 +46,7 @@
   </div>
 </header>
 <main id="main">
+<noscript><div class="noscript-note" role="note">자바스크립트가 꺼져 있어 검색·필터·저장함은 동작하지 않지만, 아래 목록은 그대로 볼 수 있습니다. 학년 카드 링크를 누르면 해당 학년 주소로 이동합니다.</div></noscript>
 <section class="page-hero">
   <div class="wrap">
     <span class="eyebrow"><span class="dot"></span>404 · 길을 잃었어요</span>
@@ -97,8 +98,8 @@
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot">
-    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다.
-    <button type="button" id="clearSaved" hidden>저장함 비우기</button>
+    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크를 복사하면 다른 기기에서 같은 목록을 열 수 있습니다.
+    <div class="drawer-actions"><button type="button" id="copySaved">목록 복사</button><button type="button" id="shareSaved">공유 링크 복사</button><button type="button" id="printSaved">인쇄</button><button type="button" id="clearSaved" hidden>저장함 비우기</button></div>
   </div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
