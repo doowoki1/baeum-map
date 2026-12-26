@@ -700,3 +700,43 @@ button { font: inherit; color: inherit; cursor: pointer; }
   body.printing-saved .drawer-remove { display: none !important; }
   a { color: #000; text-decoration: none; }
 }
+
+/* ---------- v4: 첫 3곳·왜 좋은지·오늘의 추천·모바일 필터 ---------- */
+.why { margin: 6px 0 8px; font-size: 13px; line-height: 1.55; color: #33544a; background: #eef5f0; border-radius: 9px; padding: 8px 10px; }
+.why strong { color: var(--forest); }
+.tip-line { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 2px; font-size: 12.5px; color: #3a4c45; line-height: 1.5; }
+.tip-line .icon { flex: 0 0 auto; width: 13px; height: 13px; margin-top: 3px; color: var(--sage-ink); }
+.tip-line span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.b-kind { background: #fdf0dc; color: #7a5210; border: 1px solid #ecd9ae; }
+.chip-note { margin: 6px 2px 0; font-size: 12px; color: var(--muted); }
+.first3-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 14px 0; }
+.first3-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.first3-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.first3-card h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 16px; color: var(--forest); }
+.first3-card ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.first3-card li { display: flex; align-items: center; gap: 9px; }
+.first3-card .num { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.first3-item { flex: 1; min-width: 0; display: grid; }
+.first3-item a { font-weight: 700; color: var(--ink); text-decoration: none; }
+.first3-item a:hover { text-decoration: underline; }
+.first3-item small { color: var(--muted); font-size: 11.5px; }
+.first3-more { display: inline-flex; gap: 5px; align-items: center; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--forest-3); text-decoration: none; }
+.save-btn-sm { padding: 5px 9px; font-size: 12px; }
+.today-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #eef5f0; border: 1px solid #cfe0d5; border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+.today-label { font-size: 12px; font-weight: 800; color: var(--forest); background: #fff; border: 1px solid #cfe0d5; border-radius: 999px; padding: 3px 9px; }
+.today-pick > a { font-weight: 800; color: var(--forest); }
+.today-why { flex: 1 1 260px; font-size: 13px; color: #33544a; }
+.filter-toggle { display: none; }
+@media (max-width: 640px) {
+  .toolbar { position: static; max-height: none; overflow: visible; }
+  .filter-toggle { display: block; width: 100%; min-height: 44px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; font-weight: 800; color: var(--forest); }
+  .filter-panel { display: none; }
+  .filter-panel.open { display: block; margin-top: 10px; }
+}
+@media print {
+  body.printing-checklist main > section:not(.first3):not(#routines),
+  body.printing-checklist .first3-bar, body.printing-checklist .today-pick,
+  body.printing-checklist .save-btn, body.printing-checklist .first3-more { display: none !important; }
+  body.printing-checklist .first3-panel[hidden] { display: none !important; }
+  body.printing-checklist .first3-card li::after { content: "☐"; margin-left: auto; font-size: 16px; }
+}
