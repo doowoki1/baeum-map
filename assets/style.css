@@ -800,3 +800,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero-actions { align-items: center; }
 .hero-actions .section-link { font-weight: 700; color: var(--forest-3); }
 .first3-bar { justify-content: flex-end; margin: 10px 0; }
+
+/* v8: 나이 전환·첫 3곳 설명/스킬 태그 */
+.grade-card[aria-current="true"] { border-color: var(--forest); box-shadow: 0 0 0 2px var(--forest) inset, var(--shadow); }
+.age-switch { position: relative; flex: none; }
+.age-switch[hidden] { display: none; }
+.age-switch-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; min-width: 170px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; }
+.age-switch-menu[hidden] { display: none; }
+.age-switch-menu button { text-align: left; padding: 10px 12px; border: 0; background: none; border-radius: 8px; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; min-height: 44px; }
+.age-switch-menu button:hover, .age-switch-menu button:focus-visible { background: #eef5f0; }
+.first3-card li { align-items: flex-start; }
+.first3-item .first3-desc { color: #3a4c45; font-size: 12.5px; line-height: 1.5; margin: 2px 0; }
+.skill-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
+.skill-tags:empty { display: none; }
+.skill-tag { font-size: 11px; font-weight: 700; color: var(--forest); background: #eef5f0; border: 1px solid #cfe0d5; border-radius: 999px; padding: 1px 7px; }
+@media print { .age-switch { display: none !important; } }
