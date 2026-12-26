@@ -1,0 +1,50 @@
+name: Quarterly link check
+
+on:
+  schedule:
+    # 매 분기 첫날 00:00 UTC (한국 시간 오전 9시) — 1·4·7·10월 1일
+    - cron: '0 0 1 1,4,7,10 *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quarterly-link-check
+  cancel-in-progress: false
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify every curated URL in data/sites.json
+        run: python3 tools/check_links.py --report link-check-report.md --json link-check-results.json
+
+      - name: Upload link check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: link-check-report
+          path: |
+            link-check-report.md
+            link-check-results.json
+          if-no-files-found: warn
+
+      - name: Explain failure in the job summary
+        if: failure()
+        run: |
+          {
+            echo "## 깨진 링크가 발견되었습니다"
+            echo ""
+            echo "위 \`link-check-report.md\` artifact의 '깨진 링크' 표를 확인한 뒤,"
+            echo "\`data/sites.json\`에서 해당 주소를 고치거나 빼고 \`python3 tools/build.py\`로 다시 생성해 주세요."
+          } >> "$GITHUB_STEP_SUMMARY"

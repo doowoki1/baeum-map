@@ -117,6 +117,8 @@ python3 tools/check_links.py --report docs/link-verification-YYYY-MM-DD.md --jso
 - 보고서를 `link-check-report` artifact 로 업로드, 깨진 링크가 있으면 워크플로 실패로 알림
 - 2026-12-26 기준 실행 결과: **정상 55 · 수동 확인 2(British Council 403 자동 차단, 웹 fetch 로 내용 확인) · 깨진 링크 0** → [`docs/link-verification-2026-12-26.md`](docs/link-verification-2026-12-26.md)
 
+> **워크플로 파일 등록 안내** — GitHub App 토큰에는 `workflows` 권한이 없어 `.github/workflows/check-links.yml` 은 자동 push 되지 않았습니다. 저장소 웹 화면에서 **Add file → Create new file** 로 `.github/workflows/check-links.yml` 을 만들고, 같은 내용이 들어 있는 [`docs/check-links.workflow.yml`](docs/check-links.workflow.yml) 을 붙여 넣어 commit 하면 됩니다. (Actions 탭에서 `Quarterly link check` → Run workflow 로 바로 한 번 시험 실행할 수 있습니다.)
+
 ## 검증 기록
 
 - `docs/link-verification-2026-12-26.md` / `.json` — 57개 URL HTTP 점검 원본
@@ -144,10 +146,10 @@ python3 tools/check_links.py --report docs/link-verification-YYYY-MM-DD.md --jso
 
 ## GitHub Pages 배포
 
-1. 저장소 `main` 브랜치 루트에 이 폴더 내용이 push 되어 있어야 합니다.
+1. 저장소 `main` 브랜치 루트에 이 폴더 내용이 push 되어 있습니다(commit `ee6d8c7` 이후).
 2. GitHub → **Settings → Pages → Build and deployment** 에서
    **Source: Deploy from a branch**, **Branch: `main` / `/ (root)`** 선택 → Save
-   (또는 Pages API: `gh api -X POST repos/doowoki1/baeum-map/pages -f 'source[branch]=main' -f 'source[path]=/'`)
+   (Pickle 의 GitHub App 토큰에는 Pages 설정 권한이 없어 `POST /pages` API 는 403 을 반환하므로, 이 한 번의 설정은 저장소 소유자가 웹에서 해 주어야 합니다.)
 3. 1~2분 뒤 <https://doowoki1.github.io/baeum-map/> 에서 확인합니다. `.nojekyll` 파일이 있어 Jekyll 처리 없이 그대로 배포됩니다.
 4. 배포 후 Google Search Console·네이버 서치어드바이저에 `sitemap.xml` 을 제출하면 됩니다.
 
