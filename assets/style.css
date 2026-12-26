@@ -953,3 +953,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .nav-toggle { width: 38px; height: 38px; }
   .chip { font-size: 13px; padding: 8px 9px; }
 }
+
+/* 2026-12-26 흐름·검색·접근성 다듬기 */
+.search-block { margin-bottom: 12px; }
+.search-block .search-row { align-items: center; }
+.result-top { border-color: #9dbfab; background: #f4faf5; }
+.result-rank { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 999px; background: #1e3a34; color: #fff; font-size: 12px; font-weight: 800; }
+.result-rank[hidden] { display: none; }
+.report-line { text-align: right; }
+.report-line a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 640px) {
+  .chip { min-height: 44px; }
+  .reset-btn { min-height: 44px; }
+}
