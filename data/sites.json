@@ -734,6 +734,26 @@
           "text": "사고력 문제 1개를 풀어 봅니다."
         }
       ]
+    },
+    {
+      "id": "routine-middle",
+      "title": "중등 확장 탐구 코스",
+      "subtitle": "강좌 1편 + 개념 연습 + 만들기",
+      "target": "중등 확장",
+      "steps": [
+        {
+          "site_id": "ebs-mid",
+          "text": "EBS 중학에서 이번 주 단원 강좌 1편을 봅니다. (일부 유료 강좌가 섞여 있어요)"
+        },
+        {
+          "site_id": "khan-ko",
+          "text": "같은 단원 연습문제를 풀어 봅니다."
+        },
+        {
+          "site_id": "scratch",
+          "text": "프로젝트 하나를 열어 바꿔 보며 마무리합니다."
+        }
+      ]
     }
   ],
   "home_faqs": [
