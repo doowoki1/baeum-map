@@ -979,3 +979,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media print {
   body.printing-checklist .age-change-chip, body.printing-checklist .age-change-menu { display: none !important; }
 }
+
+/* v15: 글자 단락 복원 — v14 overflow-wrap:anywhere가 한글 단어를 중간에서 끊던 문제 수정 */
+.site-name > span:last-child,
+.card h3, .result-main, .drawer-item-info,
+.age-btn strong {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.desc, .desc-full, .result-desc, .result-why, .result-meta,
+.why, .tip p, .tip-line, .safety-line, .hero-lead, .section-desc,
+.routine li, .routine-alt, .first3-desc, .grade-desc, .age-btn span,
+.badge-legend, .level-note, .chip-note, .purpose-desc {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.host { overflow-wrap: anywhere; word-break: break-all; }
+.result-main .site-name { line-height: 1.35; }
+.result-desc { margin: 6px 0 4px; }
+.result-why { margin: 6px 0 4px; }
