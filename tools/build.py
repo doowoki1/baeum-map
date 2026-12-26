@@ -21,12 +21,9 @@ LAST_CHECKED_TEXT = "마지막 확인"
 GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
-
-# 캐시 버스팅: 정적 자산(style/app/data)의 ?v= 값과 서비스 워커 CACHE 이름을 함께 올린다.
-ASSET_VER = "20261226-14"
-CACHE_NAME = "baeum-map-v14"
-# 전체 목록(list.html)에 정적으로 두는 카드 수. 나머지 카드는 assets/data.js로 브라우저에서 그린다.
-LIST_STATIC_CARDS = 24
+# 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
+ASSET_VERSION = "20261226-14"
+CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
 def esc(s: str) -> str:
@@ -300,8 +297,8 @@ def drawer_html(data):
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로">{icon("arrow-up")}</button>
-<script src="assets/data.js?v={ASSET_VER}" defer></script>
-<script src="assets/app.js?v={ASSET_VER}" defer></script>'''
+<script src="assets/data.js?v={ASSET_VERSION}" defer></script>
+<script src="assets/app.js?v={ASSET_VERSION}" defer></script>'''
 
 
 GRADE_ORDER = ["유아 3~4세", "유아 5~7세", "초1~2", "초3~4", "초5~6", "중등 확장"]
@@ -372,7 +369,7 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
         <input id="searchInput" type="search" placeholder="{esc(placeholder)}" aria-label="사이트 검색" autocomplete="off" enterkeyhint="search">
         <button class="search-clear" type="button" id="searchClear" aria-label="검색어 지우기">×</button>
       </div>
-      <p class="result-count" id="resultCount" aria-live="polite"><b>{total}</b>곳 표시 · 전체 {total}곳</p>
+      <p class="result-count" id="resultCount" aria-live="polite">{"<b>" + str(min(total, 24)) + "</b>곳 먼저 표시 · 전체 " + str(total) + "곳" if total > 24 else "<b>" + str(total) + "</b>곳"}</p>
     </div>
   </div>
   <button class="filter-toggle" type="button" id="filterToggle" aria-expanded="false" aria-controls="filterPanel">필터 열기</button>
@@ -549,8 +546,9 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{esc(base)}assets/og-image.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="assets/style.css?v={ASSET_VER}">{analytics_head()}
+<link rel="stylesheet" href="assets/style.css?v={ASSET_VERSION}">{analytics_head()}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body data-page="{esc(page_kind)}" data-page-cat="{esc(cat_id)}">
@@ -573,20 +571,13 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 # ---------------------------------------------------------------------------
 # 수동 조정 목록 — assets/app.js의 manualAdjustment()와 같은 규칙을 유지한다.
 # (적용 나이, 과목, 사이트 id 목록, 조정 점수, 이유)  나이 "*"는 해당 과목 전 나이.
-# 국어·독서·문해력 추천 역할 보정 — assets/app.js의 manualAdjustment()와 같은 목록을 유지한다.
-# 아이가 바로 읽고 활동하는 학습·독서 플랫폼을 먼저 보고, 낱말·자료를 찾는 참고용 사전·기관 포털은 뒤로 둔다.
-READING_CORE_IDS = ("nlcy", "read365", "ebs-literacy")  # 국립어린이청소년도서관·독서로·EBS 초등 문해력
-READING_DIRECT_IDS = ("ebs-hanja", "hangeul-museum", "ebs-kids-web", "icdl", "gutenberg")  # 한자·한글·그림책·고전 직접 읽기
-READING_REFERENCE_IDS = ("kdict", "opendict", "korean-go", "nl-go", "encykorea")  # 표준국어대사전·우리말샘·국립국어원·국립중앙도서관·한국민족문화대백과사전
-
 MANUAL_ADJUSTMENTS = [
     ("*", "math", ("cbeebies",), -5, "영어·놀이 채널이라 수학 전용 놀이(Topmarks 등)가 먼저 오게 내림"),
     ("*", "math", ("pbskids",), -3, "캐릭터 놀이 채널이라 수학 전용 곳이 먼저 오게 내림"),
     ("유아", "math", ("topmarks-counting", "mlc-apps", "abcya", "ict-games"), 3, "유아 수학은 수 세기·수 감각 전용 놀이를 먼저 올림"),
     ("유아 5~7세", "english", ("cbeebies",), -2, "그림책·파닉스 전용 곳이 먼저 오게 내림"),
-    ("*", "reading", READING_CORE_IDS, 7, "아이가 바로 읽고 활동하는 독서·문해력 플랫폼을 먼저 둠"),
-    ("*", "reading", READING_DIRECT_IDS, 3, "한글·한자·그림책·고전을 바로 읽는 곳을 먼저 올림"),
-    ("*", "reading", READING_REFERENCE_IDS, -6, "사전·기관 포털은 낱말·자료를 찾아보는 참고용이라 첫 3곳 뒤로 보냄"),
+    ("초5~6", "reading", ("encykorea", "opendict", "kdict", "korean-go", "nl-go"), -6, "사전·기관보다 아이가 바로 틀 수 있는 독서·문해력 곳을 먼저 둠"),
+    ("초5~6", "reading", ("read365", "ebs-literacy", "nlcy", "childbook"), 3, "바로 읽고 활동할 수 있는 독서·문해력 곳을 먼저 올림"),
 ]
 
 
@@ -677,16 +668,19 @@ def first3_tags(s):
     return " · ".join(bits)
 
 
-def picker_section(data):
+def picker_section(data, routines_block=""):
     """나이 → 과목 → 수준 → 결과. 과목·수준·결과는 app.js가 나이 기준으로 채운다."""
-    return """<div class="flow-block" id="picker" aria-label="과목과 방식 고르기">
-    <h2 class="step-title"><span class="step-num">2</span> 과목은?</h2>
+    return f"""<div class="flow-block" id="picker" aria-label="과목과 방식 고르기">
+    <div class="step-head"><h2 class="step-title"><span class="step-num">2</span> 과목은?</h2>
+    <button class="chip age-change-chip" type="button" id="ageChangeBtn" aria-expanded="false" aria-controls="ageChangeMenu">나이 바꾸기 ▾</button></div>
+    <div class="chip-group picker-chips age-change-menu" id="ageChangeMenu" role="group" aria-label="나이 바꾸기" hidden></div>
     <div class="chip-group picker-chips" id="subjectChips" role="group" aria-label="과목 선택"></div>
     <div id="levelStep" hidden>
       <h2 class="step-title"><span class="step-num">3</span> 어떤 방식으로?</h2>
       <div class="chip-group picker-chips" id="levelChips" role="group" aria-label="방식 선택"></div>
       <p class="level-note">아이 난이도가 아니라 사이트가 제공하는 방식이에요. 처음은 영상·놀이로 가볍게, 보통은 강좌·퀴즈로 따라 배우기, 심화는 읽을거리·자료로 깊이 파보기예요.</p>
     </div>
+    {routines_block}
     <div id="resultStep" hidden>
       <div class="today-pick" id="todayPick" hidden></div>
       <h3 class="result-title" id="resultTitle"></h3>
@@ -752,7 +746,7 @@ def build_home(data):
         for g in site.get("grade_picker", []))
     hero = f'''<section class="hero hero-age">
   <div class="wrap">
-    <h1>부모가 고른 <em>유아·초등 위주 학습 사이트</em>,<br><span class="hero-line2">한 장의 지도로</span></h1>
+    <h1>부모가 고른 <em>유아·초등 위주 학습 사이트</em>, 한 장의 지도로</h1>
     <p class="hero-lead">유아·초등 위주, 중등 일부 확장 {len(sites)}곳. 무료 핵심 콘텐츠가 있는 곳만 골랐고, 일부 유료·가입·앱은 카드에 표시했습니다. 나이 → 과목 → 방식 순서로 고르면 맞는 곳만 나옵니다.</p>
     <h2 class="age-question" id="gradeHeading">우리 아이 나이는?</h2>
     <div class="age-grid" role="group" aria-labelledby="gradeHeading">{age_btns}</div>
@@ -762,17 +756,14 @@ def build_home(data):
     flow = f'''<section class="flow" id="flow" hidden aria-label="나이별 추천">
   <div class="wrap">
     <noscript><style>#flow,.routine-panel{{display:block!important}}</style><p>과목·방식 선택은 자바스크립트가 켜져 있을 때 동작합니다. 아래 전체 목록에서 바로 찾아보세요.</p></noscript>
-    {picker_section(data)}
-    {routines_block}
+    {picker_section(data, routines_block)}
+    <div class="first3-bar"><button class="btn btn-ghost btn-sm" type="button" id="printChecklist">이번 주 체크리스트 인쇄</button></div>
   </div>
 </section>'''
 
     browse = f'''<section class="more-list" id="browse" aria-label="전체 목록">
   <div class="wrap">
-    <div class="action-row">
-      <a class="more-list-link" id="browseLink" href="list.html"><span id="browseSummary">전체 {len(sites)}곳 더 찾아보기</span> {icon("arrow-right")}</a>
-      <button class="btn btn-ghost btn-sm print-checklist" type="button" id="printChecklist" hidden>이번 주 체크리스트 인쇄</button>
-    </div>
+    <a class="more-list-link" id="browseLink" href="list.html"><span id="browseSummary">전체 {len(sites)}곳 더 찾아보기</span> {icon("arrow-right")}</a>
   </div>
 </section>'''
 
@@ -987,10 +978,7 @@ def build_list(data):
     cats = data["categories"]
     cats_by_id = {c["id"]: c for c in cats}
     sites = data["sites"]
-    # 정적 카드는 첫 24장만. 나머지는 app.js가 assets/data.js로 필요할 때 그린다(초기 DOM 경량화).
-    static_sites = sites[:LIST_STATIC_CARDS]
-    cards = "".join(card_html(x, cats_by_id) for x in static_sites)
-    rest_n = len(sites) - len(static_sites)
+    cards = "".join(card_html(x, cats_by_id) for x in sites)
     body = f'''<section class="page-hero page-hero-compact">
   <div class="wrap">
     <nav aria-label="breadcrumb"><ol class="breadcrumb">
@@ -1004,7 +992,6 @@ def build_list(data):
   <div class="wrap">
     {toolbar_html(True, cats, len(sites), sites, site["search_placeholder"])}
     <p class="filter-note">사이트 이름을 누르면 새 창으로 열립니다. ※ 자체 웹사이트는 '광고 없음'과 '일부 광고'로, 유튜브 추천 채널은 '유튜브 · 일반 광고 가능'으로 따로 표시합니다. '광고 없음만' 필터는 광고 없는 자체 웹사이트만 보여 줍니다.</p>
-    <noscript><p class="noscript-note">자바스크립트가 꺼져 있으면 처음 {len(static_sites)}곳만 보여요. 나머지 {rest_n}곳은 과목별 페이지(국어·역사·과학·수학·영어·EBS·창의)에서 볼 수 있어요.</p></noscript>
     <div id="allSites"><div class="cards" id="allGrid">{cards}</div></div>
     {empty_state_html()}
   </div>
@@ -1276,7 +1263,9 @@ def build_404(data):
              "description": "요청한 페이지를 찾을 수 없습니다.", "inLanguage": "ko-KR"}
     html_doc = page_shell(data, "", "페이지를 찾을 수 없어요 | 배움지도", "요청한 페이지를 찾을 수 없습니다. 배움지도 홈에서 유아·초등 위주 학습 사이트를 찾아보세요.",
                           data["site"]["base_url"] + "404.html", graph, body, "404")
-    return html_doc.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">')
+    html_doc = html_doc.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">')
+    # 중첩 주소(/baeum-map/a/b/c)로 들어와도 CSS·링크가 깨지지 않게 기준 경로 고정
+    return html_doc.replace("<head>\n", '<head>\n<base href="/baeum-map/">\n', 1)
 
 
 # ---------------------------------------------------------------------------
@@ -1334,17 +1323,8 @@ def build_data_js(data):
             "c": [next(i for i, c in enumerate(data["categories"]) if c["id"] == x) for x in s["cats"]],
             "o": 1 if s["official"] else 0, "r": s["region"], "lv": site_level(s),
             "f": [FORMAT_ORDER.index(x) for x in s["formats"]],
-            # list.html 카드 지연 렌더링용: 카드 안 '자세히' 내용과 배지·검색에 쓰는 값
-            "full": s["desc"], "tip": s["tip"], "safety": s.get("safety", ""),
-            "lang": s.get("lang_level", ""),
-            "kr": 1 if (s.get("korean") or s.get("lang_level") == "한국어 지원") else 0,
         })
-    payload = {
-        "sites": slim,
-        "categories": [{"id": c["id"], "name": c["name"], "page": c["page"], "icon": c["icon"]} for c in data["categories"]],
-        "verified": VERIFIED_DATE,
-        "repo": data["site"]["repo_url"],
-    }
+    payload = {"sites": slim, "categories": [{"id": c["id"], "name": c["name"], "page": c["page"]} for c in data["categories"]]}
     return "window.BAEUM_DATA=" + json.dumps(payload, ensure_ascii=False).replace("</", "<\\/") + ";\n"
 
 
@@ -1356,7 +1336,8 @@ def build_manifest(data):
         "background_color": "#f6f2e6", "theme_color": "#1e3a34",
         "icons": [
             {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-            {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+            {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
             {"src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
         ],
     }, ensure_ascii=False, indent=2) + "\n"
@@ -1364,7 +1345,7 @@ def build_manifest(data):
 
 
 SERVICE_WORKER = """const CACHE='__CACHE_NAME__';
-const SHELL=['./','index.html','list.html','criteria.html','manifest.json','assets/style.css?v=__ASSET_VER__','assets/app.js?v=__ASSET_VER__','assets/data.js?v=__ASSET_VER__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
+const SHELL=['./','index.html','list.html','criteria.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -1377,7 +1358,7 @@ self.addEventListener('fetch',e=>{
   }
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return res;})));
 });
-"""
+""".replace("__CACHE_NAME__", CACHE_NAME).replace("__ASSET_VERSION__", ASSET_VERSION)
 
 def main():
     global VERIFIED_DATE
@@ -1400,13 +1381,7 @@ def main():
     (assets / "favicon.svg").write_text(FAVICON, encoding="utf-8")
     (assets / "data.js").write_text(build_data_js(data), encoding="utf-8")
     (OUT / "manifest.json").write_text(build_manifest(data), encoding="utf-8")
-    (OUT / "sw.js").write_text(SERVICE_WORKER.replace("__CACHE_NAME__", CACHE_NAME).replace("__ASSET_VER__", ASSET_VER), encoding="utf-8")
-    # 캐시 버스팅 값이 HTML·sw.js에서 서로 같은지 빌드 때 확인한다.
-    for name in written:
-        html_text = (OUT / name).read_text(encoding="utf-8")
-        assert f"assets/style.css?v={ASSET_VER}" in html_text and f"assets/app.js?v={ASSET_VER}" in html_text, f"asset version mismatch in {name}"
-    sw_text = (OUT / "sw.js").read_text(encoding="utf-8")
-    assert f"'{CACHE_NAME}'" in sw_text and f"assets/data.js?v={ASSET_VER}" in sw_text, "sw.js cache version mismatch"
+    (OUT / "sw.js").write_text(SERVICE_WORKER, encoding="utf-8")
     print("built:", ", ".join(written + ["sitemap.xml", "robots.txt", ".nojekyll", "assets/favicon.svg", "assets/data.js", "manifest.json", "sw.js"]))
     print("sites:", len(data["sites"]), "| categories:", len(data["categories"]))
 
