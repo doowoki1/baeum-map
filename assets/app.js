@@ -57,7 +57,6 @@
   var regionChips = Array.prototype.slice.call(document.querySelectorAll('button[data-region]'));
   var catChips = Array.prototype.slice.call(document.querySelectorAll('button[data-cat]'));
   var toggleChips = Array.prototype.slice.call(document.querySelectorAll('button[data-toggle]'));
-  var pickGradeCards = Array.prototype.slice.call(document.querySelectorAll('[data-pick-grade]'));
   var emptyTitle = document.getElementById('emptyTitle');
   var emptyDesc = document.getElementById('emptyDesc');
   var emptyOpenSaved = document.getElementById('emptyOpenSaved');
@@ -77,7 +76,7 @@
     return q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   }
 
-  function applyFilters() {
+  function applyFilters(opts) {
     var qTokens = tokens(state.q);
     var visible = 0;
     cards.forEach(function (card) {
@@ -101,18 +100,37 @@
       if (show && state.noadsOnly && d.ads !== '광고 없음') show = false;
       if (show && state.officialOnly && d.official !== '1') show = false;
       if (show && state.savedOnly && !saved.has(d.id)) show = false;
+      var score = 0;
       if (show && qTokens.length) {
         for (var i = 0; i < qTokens.length; i++) {
-          if (d.search.indexOf(qTokens[i]) === -1) { show = false; break; }
+          if (d.search.indexOf(qTokens[i]) !== -1) { score += 2; }
+          else if ((d.searchTip || '').indexOf(qTokens[i]) !== -1) { score += 1; }
+          else { show = false; break; }
         }
       }
       card.hidden = !show;
+      card.setAttribute('data-score', String(score));
       if (show) visible++;
     });
+    if (qTokens.length) {
+      var grids = {};
+      cards.forEach(function (card) {
+        var parent = card.parentNode;
+        if (!parent) return;
+        (grids[parent.id || 'grid'] = grids[parent.id || 'grid'] || { el: parent, items: [] }).items.push(card);
+      });
+      Object.keys(grids).forEach(function (k) {
+        var g = grids[k];
+        g.items.sort(function (a, b) {
+          return Number(b.getAttribute('data-score') || 0) - Number(a.getAttribute('data-score') || 0);
+        });
+        g.items.forEach(function (card) { g.el.appendChild(card); });
+      });
+    }
 
     if (isHome) {
-      toggleSection('ebs-hub', 'ebsHubGrid', state.cat === 'all' || state.cat === 'ebs');
-      toggleSection('allSites', 'allGrid', state.cat === 'all' || state.cat !== 'ebs');
+      toggleSection('ebs-hub', 'ebsHubGrid', true);
+      toggleSection('allSites', 'allGrid', true);
     }
 
     if (resultCount) {
@@ -120,7 +138,7 @@
     }
     updateEmptyState(visible);
     if (searchClear) searchClear.classList.toggle('show', state.q.length > 0);
-    syncUrl();
+    syncUrl(!!(opts && opts.push));
   }
 
   /* ---------- empty state (저장함 빈 안내 포함) ---------- */
@@ -153,7 +171,7 @@
   function availableValues(chips, attr) {
     return chips.map(function (b) { return b.getAttribute(attr); });
   }
-  function syncUrl() {
+  function syncUrl(push) {
     if (!window.history || !window.history.replaceState) return;
     var p = new URLSearchParams();
     if (state.q.trim()) p.set('q', state.q.trim());
@@ -167,11 +185,16 @@
     if (state.savedOnly) p.set('saved', '1');
     var qs = p.toString();
     var url = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
-    window.history.replaceState(null, '', url);
+    if (push && window.history.pushState) window.history.pushState(null, '', url);
+    else window.history.replaceState(null, '', url);
   }
   function readUrl() {
     if (!window.URLSearchParams) return;
     var params = new URLSearchParams(window.location.search);
+    state.q = ''; if (isHome) state.cat = 'all';
+    state.grade = 'all'; state.format = 'all'; state.region = 'all';
+    state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = false;
+    if (searchInput) searchInput.value = '';
     if (!params.toString()) return;
     var q = params.get('q');
     if (q) state.q = q;
@@ -233,7 +256,7 @@
     state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = false;
     if (searchInput) searchInput.value = '';
     syncChips();
-    applyFilters();
+    applyFilters({ push: true });
   }
 
   /* ---------- search ---------- */
@@ -267,44 +290,26 @@
   gradeChips.forEach(function (b) {
     b.addEventListener('click', function () {
       state.grade = b.getAttribute('data-grade');
-      syncChips(); applyFilters();
+      syncChips(); applyFilters({ push: true });
     });
   });
   formatChips.forEach(function (b) {
     b.addEventListener('click', function () {
       state.format = b.getAttribute('data-format');
-      syncChips(); applyFilters();
+      syncChips(); applyFilters({ push: true });
     });
   });
   regionChips.forEach(function (b) {
     b.addEventListener('click', function () {
       state.region = b.getAttribute('data-region');
-      syncChips(); applyFilters();
-    });
-  });
-  pickGradeCards.forEach(function (card) {
-    card.addEventListener('click', function (e) {
-      e.preventDefault();
-      var g = card.getAttribute('data-pick-grade');
-      state.q = '';
-      if (searchInput) searchInput.value = '';
-      if (isHome) state.cat = 'all';
-      state.format = 'all';
-      state.region = 'all';
-      state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = false;
-      state.grade = g;
-      syncChips();
-      applyFilters();
-      var br = document.getElementById('browse');
-      if (br) br.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      toast('학년 필터: ' + g);
+      syncChips(); applyFilters({ push: true });
     });
   });
   catChips.forEach(function (b) {
     b.addEventListener('click', function () {
       var prev = state.cat;
       state.cat = b.getAttribute('data-cat');
-      syncChips(); applyFilters();
+      syncChips(); applyFilters({ push: true });
       if (state.cat === 'ebs' && prev !== 'ebs') {
         var hub = document.getElementById('ebs-hub');
         if (hub) hub.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -321,7 +326,7 @@
       if (k === 'noads') state.noadsOnly = !state.noadsOnly;
       if (k === 'official') state.officialOnly = !state.officialOnly;
       if (k === 'saved') state.savedOnly = !state.savedOnly;
-      syncChips(); applyFilters();
+      syncChips(); applyFilters({ push: true });
     });
   });
   if (resetBtn) resetBtn.addEventListener('click', resetFilters);
@@ -514,7 +519,69 @@
     });
   }
 
+  window.addEventListener('popstate', function () {
+    readUrl();
+    syncChips();
+    applyFilters();
+  });
+
+  /* ---------- 저장함 공유 링크 / 복사 / 인쇄 ---------- */
+  function savedListText() {
+    return Array.from(saved).map(function (id) {
+      var s = siteIndex[id];
+      return s ? s.name + ' - ' + s.url : '';
+    }).filter(Boolean).join('\n');
+  }
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+  function importSharedSaved() {
+    if (!window.URLSearchParams) return;
+    var list = new URLSearchParams(window.location.search).get('savedList');
+    if (!list) return;
+    var added = 0;
+    list.split(',').forEach(function (id) {
+      id = id.trim();
+      if (id && siteIndex[id] && !saved.has(id)) { saved.add(id); added++; }
+    });
+    if (added) {
+      safeWriteSaved();
+      setTimeout(function () { toast('공유받은 저장 목록 ' + added + '곳을 저장함에 담았어요'); }, 300);
+    }
+  }
+  var copySavedBtn = document.getElementById('copySaved');
+  if (copySavedBtn) copySavedBtn.addEventListener('click', function () {
+    if (saved.size === 0) { toast('아직 저장한 사이트가 없어요'); return; }
+    copyText(savedListText(), '저장 목록을 복사했어요');
+  });
+  var shareSavedBtn = document.getElementById('shareSaved');
+  if (shareSavedBtn) shareSavedBtn.addEventListener('click', function () {
+    if (saved.size === 0) { toast('아직 저장한 사이트가 없어요'); return; }
+    var url = window.location.origin + window.location.pathname +
+      '?savedList=' + Array.from(saved).join(',');
+    copyText(url, '공유 링크를 복사했어요. 다른 기기에서 열면 같은 목록이 담겨요');
+  });
+  var printSavedBtn = document.getElementById('printSaved');
+  if (printSavedBtn) printSavedBtn.addEventListener('click', function () {
+    if (saved.size === 0) { toast('아직 저장한 사이트가 없어요'); return; }
+    document.body.classList.add('printing-saved');
+    window.print();
+    setTimeout(function () { document.body.classList.remove('printing-saved'); }, 500);
+  });
+
   /* ---------- init ---------- */
+  importSharedSaved();
   readUrl();
   syncChips();
   syncSaveUI();
