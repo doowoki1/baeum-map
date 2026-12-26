@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "배움지도",
-    "tagline": "부모가 고른 유아·초등 중심 학습 사이트",
-    "description": "유아·초등 중심(중등 일부 확장) 무료 핵심 콘텐츠 사이트 163곳을 나이·과목으로 정리한 부모용 지도.",
+    "tagline": "부모가 고른 유아·초등 위주 학습 사이트",
+    "description": "유아·초등 위주(중등 일부 확장) 무료 핵심 콘텐츠 사이트 163곳을 나이·과목으로 정리한 부모용 지도.",
     "base_url": "https://doowoki1.github.io/baeum-map/",
     "repo_url": "https://github.com/doowoki1/baeum-map",
     "last_verified": "2026-12-26",
