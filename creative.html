@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://doowoki1.github.io/baeum-map/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="배움지도 — 부모가 고른 유아·초등 무료 학습 사이트">
+<meta property="og:image:alt" content="배움지도 — 유아·초등 중심(중등 일부 확장) 학습 사이트 지도">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="코딩·디지털·예술 초등 무료 사이트 모음 | 배움지도">
 <meta name="twitter:description" content="코딩·디지털·예술 무료 학습 사이트 26곳(무가입 16곳·광고 없음 19곳)을 나이·학년·유형별로 정리했습니다.">
@@ -35,7 +35,7 @@
   <div class="wrap header-in">
     <a class="brand" href="index.html" aria-label="배움지도 홈">
       <span class="brand-mark"><svg class="" aria-hidden="true"><use href="#i-map"/></svg></span>
-      <span class="brand-text"><span class="brand-name">배움지도</span><span class="brand-sub">부모가 고른 유아·초등 무료 학습 사이트</span></span>
+      <span class="brand-text"><span class="brand-name">배움지도</span><span class="brand-sub">부모가 고른 유아·초등 중심 학습 사이트</span></span>
     </a>
     <nav class="main-nav" id="mainNav" aria-label="주요 메뉴"><a href="list.html">전체 목록</a><a href="criteria.html">선별 기준</a></nav>
     <div class="header-actions">
@@ -128,6 +128,7 @@
       <button class="chip toggle-chip" type="button" data-toggle="korean" aria-pressed="false">한글 지원만</button>
       <button class="chip toggle-chip" type="button" data-toggle="saved" aria-pressed="false">저장함만</button>
       <button class="chip toggle-chip" type="button" data-toggle="material" aria-pressed="false">학습 자료만 (앱·행사·부모용 제외)</button>
+      <button class="chip toggle-chip" type="button" data-toggle="parent" aria-pressed="false">부모용만</button>
       <button class="chip toggle-chip" type="button" data-toggle="youtube" aria-pressed="false" data-yt-count="4">유튜브 4곳 숨기기</button>
     </div>
     <label class="skill-label">스킬 <select id="skillSelect" aria-label="스킬 태그로 찾기"><option value="all">전체 스킬</option><option value="받아쓰기">받아쓰기 (1)</option><option value="파닉스">파닉스 (1)</option><option value="영어듣기">영어듣기 (1)</option><option value="한글">한글 (2)</option><option value="타자">타자 (2)</option><option value="블록코딩">블록코딩 (8)</option><option value="명화">명화 (7)</option><option value="악기">악기 (4)</option><option value="체험학습">체험학습 (1)</option></select></label>
@@ -135,14 +136,14 @@
     <button class="reset-btn" type="button" id="resetFilters">필터 초기화</button>
   </div>
   </div>
-  <p class="badge-legend">배지 뜻: <b>무가입 바로 열기</b> 로그인 없이 핵심 콘텐츠 · <b>일부 로그인</b> 일부 기능만 계정 필요 · <b>광고 없음/일부 광고</b> 배너 유무 · <b>부분 유료</b> 무료·유료 섞임 · <b>공식·공공</b> 공공기관·EBS 등 · <b>한글 지원</b> 한국어 화면 가능 · 유튜브는 <b>부모와 함께 시청</b>. <a href="criteria.html#badges">자세히</a></p>
+  <p class="badge-legend">배지 뜻: <b>무가입 바로 열기</b> 로그인 없이 핵심 콘텐츠 · <b>일부 로그인</b> 일부 기능만 계정 필요 · <b>광고 없음/일부 광고</b> 배너 유무 · <b>부분 유료</b> 무료·유료 섞임 · <b>공식·공공</b> 공공기관·EBS 등 · <b>한국어 지원/쉬운 영어/부모 도움 권장</b> 확인된 해외 사이트만 표시 · 유튜브는 <b>부모와 함께 시청</b>. 목록은 아이 학습 자료를 먼저 보여 줍니다. <a href="criteria.html#badges">자세히</a></p>
 </div>
     <p class="filter-note">사이트 이름을 누르면 새 창으로 열립니다. ※ 자체 웹사이트는 '광고 없음'과 '일부 광고'로, 유튜브 추천 채널은 '유튜브 · 일반 광고 가능'으로 따로 표시합니다. '광고 없음만' 필터는 광고 없는 자체 웹사이트만 보여 줍니다.</p>
     <div class="cards" id="categoryGrid"><article class="card" id="site-ebs-ebsai" data-id="ebs-ebsai"
   data-cats="ebs creative" data-grades="초3~4|초5~6|중등 확장"
   data-formats="영상|퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="블록코딩"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg>EBS 전용관</span>
@@ -166,7 +167,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="퀴즈·실습|체험·게임" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="블록코딩"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -190,7 +191,7 @@
   data-cats="creative" data-grades="초3~4|초5~6|중등 확장"
   data-formats="퀴즈·실습|체험·게임" data-region="해외"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="1" data-kind="학습 사이트" data-skills="블록코딩"
+  data-official="1" data-korean="1" data-lang="한국어 지원" data-kind="학습 사이트" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -202,7 +203,7 @@
   <h3><a class="site-name" href="https://scratch.mit.edu/" target="_blank" rel="noopener noreferrer" aria-label="스크래치 (새 창에서 열기)"><span class="site-icon c-creative" aria-hidden="true">스<img src="https://scratch.mit.edu/favicon.ico" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><span>스크래치</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></h3>
   <p class="host">scratch.mit.edu</p>
   <p class="desc">MIT 미디어랩이 만든 블록 코딩으로 세계 친구들의 작품을 보고 공유해요.</p>
-  <div class="badges"><span class="badge b-korean" title="한국어 화면·콘텐츠를 지원해요">한글 지원</span></div>
+  <div class="badges"><span class="badge b-korean" title="한국어 화면·콘텐츠를 지원해요">한국어 지원</span></div>
   <details class="card-more"><summary>자세히</summary>
     <p class="desc-full">MIT 미디어랩이 만든 세계적인 블록 코딩 플랫폼. 전 세계 친구들의 프로젝트를 보고 내 작품을 만들어 공유할 수 있다.</p>
     <p class="tip-line"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span>프로젝트 하나를 골라 &#x27;리믹스(Remix)&#x27;로 색이나 속도만 바꿔 보게 하세요. 내 작품 저장·공유에는 무료 가입이 필요해요.</span></p>
@@ -214,7 +215,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="영상|읽을거리" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="받아쓰기|한글|타자"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="받아쓰기|한글|타자"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -238,7 +239,7 @@
   data-cats="creative" data-grades="유아 5~7세|초1~2|초3~4|초5~6"
   data-formats="영상|퀴즈·실습" data-region="해외"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="1" data-kind="학습 사이트" data-skills="블록코딩"
+  data-official="1" data-korean="1" data-lang="한국어 지원" data-kind="학습 사이트" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -250,7 +251,7 @@
   <h3><a class="site-name" href="https://code.org/ko" target="_blank" rel="noopener noreferrer" aria-label="Code.org (새 창에서 열기)"><span class="site-icon c-creative" aria-hidden="true">C</span><span>Code.org</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></h3>
   <p class="host">code.org</p>
   <p class="desc">비영리 무료 코딩 사이트에서 한국어로 한 시간의 코딩부터 단계별로 배워요.</p>
-  <div class="badges"><span class="badge b-korean" title="한국어 화면·콘텐츠를 지원해요">한글 지원</span></div>
+  <div class="badges"><span class="badge b-korean" title="한국어 화면·콘텐츠를 지원해요">한국어 지원</span></div>
   <details class="card-more"><summary>자세히</summary>
     <p class="desc-full">누구나 코딩을 배울 수 있게 만든 비영리 무료 코딩 교육 사이트. 한국어로 초등용 &#x27;한 시간의 코딩&#x27;과 단계별 과정을 제공한다.</p>
     <p class="tip-line"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span>주말에 &#x27;한 시간의 코딩&#x27; 중 아이가 좋아할 주제(예: 스타워즈, 마인크래프트)를 골라 15분씩 나눠 해 보세요.</span></p>
@@ -262,7 +263,7 @@
   data-cats="creative" data-grades="초3~4|초5~6"
   data-formats="퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="블록코딩"
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -286,7 +287,7 @@
   data-cats="creative" data-grades="초3~4|초5~6"
   data-formats="읽을거리|영상" data-region="국내"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="명화"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="명화"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -310,7 +311,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="읽을거리|영상|퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="명화|악기"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="명화|악기"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -334,7 +335,7 @@
   data-cats="creative" data-grades="초3~4|초5~6|중등 확장"
   data-formats="읽을거리|체험·게임" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="0" data-korean="1" data-kind="학습 사이트" data-skills="명화"
+  data-official="0" data-korean="1" data-lang="한국어 지원" data-kind="학습 사이트" data-skills="명화"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -346,7 +347,7 @@
   <h3><a class="site-name" href="https://artsandculture.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google Arts &amp; Culture (새 창에서 열기)"><span class="site-icon c-creative" aria-hidden="true">G</span><span>Google Arts &amp; Culture</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></h3>
   <p class="host">artsandculture.google.com</p>
   <p class="desc">세계 미술관·박물관의 명화와 유물을 고해상도로 보고 가상 투어를 해요.</p>
-  <div class="badges"><span class="badge b-korean" title="한국어 화면·콘텐츠를 지원해요">한글 지원</span></div>
+  <div class="badges"><span class="badge b-korean" title="한국어 화면·콘텐츠를 지원해요">한국어 지원</span></div>
   <details class="card-more"><summary>자세히</summary>
     <p class="desc-full">전 세계 미술관·박물관의 명화와 유물을 고해상도로 감상하는 무료 플랫폼. 가상 투어와 온라인 전시가 많다.</p>
     <p class="tip-line"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span>주제(예: 인상주의)를 골라 작품 3점을 5분씩 보며 &#x27;이 그림에서 무슨 소리가 들릴까?&#x27;를 이야기해 보세요.</span></p>
@@ -358,7 +359,7 @@
   data-cats="creative" data-grades="유아 3~4세|유아 5~7세|초1~2|초3~4|초5~6"
   data-formats="체험·게임" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="악기"
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="악기"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -382,7 +383,7 @@
   data-cats="creative" data-grades="유아 5~7세|초1~2|초3~4|초5~6"
   data-formats="체험·게임|읽을거리|영상" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="일부 광고"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="명화"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="명화"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -406,7 +407,7 @@
   data-cats="creative" data-grades="유아 5~7세|초1~2"
   data-formats="체험·게임|퀴즈·실습" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="0" data-korean="0" data-kind="앱" data-skills="블록코딩"
+  data-official="0" data-korean="0" data-lang="" data-kind="앱" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -430,7 +431,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="체험·게임|퀴즈·실습" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="0" data-korean="1" data-kind="학습 사이트" data-skills="블록코딩"
+  data-official="0" data-korean="1" data-lang="한국어 지원" data-kind="학습 사이트" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -442,7 +443,7 @@
   <h3><a class="site-name" href="https://blockly.games/" target="_blank" rel="noopener noreferrer" aria-label="Blockly Games (새 창에서 열기)"><span class="site-icon c-creative" aria-hidden="true">B<img src="https://blockly.games/favicon.ico" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><span>Blockly Games</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></h3>
   <p class="host">blockly.games</p>
   <p class="desc">블록을 이어 붙여 미로와 거북이 퍼즐을 풀며 코딩 순서 감각을 익히는 무료 퍼즐이에요.</p>
-  <div class="badges"><span class="badge b-korean" title="한국어 화면·콘텐츠를 지원해요">한글 지원</span></div>
+  <div class="badges"><span class="badge b-korean" title="한국어 화면·콘텐츠를 지원해요">한국어 지원</span></div>
   <details class="card-more"><summary>자세히</summary>
     <p class="desc-full">블록을 이어 붙여 게임을 풀며 프로그래밍과 알고리즘의 기본을 익히는 무료 퍼즐. 퍼즐·미로·거북이 그림 등 단계별 8개 게임으로 코딩의 원리를 배운다.</p>
     <p class="tip-line"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span>저학년은 &#x27;Puzzle&#x27; 1~4단계를, 고학년은 &#x27;Maze&#x27;나 &#x27;Bird&#x27;를 15분 도전해 보세요. 로그인 없이 바로 할 수 있어요.</span></p>
@@ -454,7 +455,7 @@
   data-cats="science creative" data-grades="초3~4|초5~6"
   data-formats="영상" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="유튜브 · 일반 광고 가능"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg>과학·자연·우주</span>
@@ -478,7 +479,7 @@
   data-cats="creative" data-grades="초5~6|중등 확장"
   data-formats="영상" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="유튜브 · 일반 광고 가능"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -502,7 +503,7 @@
   data-cats="science creative" data-grades="초3~4|초5~6"
   data-formats="영상" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="유튜브 · 일반 광고 가능"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills=""
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg>과학·자연·우주</span>
@@ -526,7 +527,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="영상" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="유튜브 · 일반 광고 가능"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="명화"
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="명화"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -550,7 +551,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="체험·게임|퀴즈·실습" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="프로그램·행사" data-skills=""
+  data-official="1" data-korean="0" data-lang="" data-kind="프로그램·행사" data-skills=""
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -574,7 +575,7 @@
   data-cats="creative" data-grades="초3~4|초5~6"
   data-formats="체험·게임|퀴즈·실습" data-region="해외"
   data-cost="무료" data-login="일부 로그인" data-ads="일부 광고"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="타자"
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="타자"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -598,7 +599,7 @@
   data-cats="creative" data-grades="유아 5~7세|초1~2|초3~4|초5~6"
   data-formats="체험·게임" data-region="해외"
   data-cost="부분 유료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="블록코딩"
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="블록코딩"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -622,7 +623,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="체험·게임" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="명화"
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="명화"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -646,7 +647,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="체험·게임" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="명화"
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="명화"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -670,7 +671,7 @@
   data-cats="creative" data-grades="초3~4|초5~6"
   data-formats="체험·게임" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="광고 없음"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="악기"
+  data-official="0" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="악기"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -694,7 +695,7 @@
   data-cats="creative" data-grades="초1~2|초3~4|초5~6"
   data-formats="영상|읽을거리" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="학습 사이트" data-skills="악기"
+  data-official="1" data-korean="0" data-lang="" data-kind="학습 사이트" data-skills="악기"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>코딩·디지털·예술</span>
@@ -718,7 +719,7 @@
   data-cats="reading creative" data-grades="유아 3~4세|유아 5~7세"
   data-formats="읽을거리|체험·게임" data-region="국내"
   data-cost="무료" data-login="일부 로그인" data-ads="광고 없음"
-  data-official="1" data-korean="0" data-kind="부모용" data-skills="한글|체험학습"
+  data-official="1" data-korean="0" data-lang="" data-kind="부모용" data-skills="한글|체험학습"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>국어·독서·문해력</span>
@@ -742,7 +743,7 @@
   data-cats="english creative" data-grades="유아 3~4세|유아 5~7세"
   data-formats="체험·게임|영상" data-region="해외"
   data-cost="무료" data-login="무가입 바로 열기" data-ads="일부 광고"
-  data-official="0" data-korean="0" data-kind="학습 사이트" data-skills="파닉스|영어듣기"
+  data-official="0" data-korean="0" data-lang="부모 도움 권장" data-kind="학습 사이트" data-skills="파닉스|영어듣기"
 >
   <div class="card-top">
     <span class="cat-tag"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>영어</span>
@@ -754,7 +755,7 @@
   <h3><a class="site-name" href="https://www.sesamestreet.org/" target="_blank" rel="noopener noreferrer" aria-label="Sesame Street (새 창에서 열기)"><span class="site-icon c-english" aria-hidden="true">S<img src="https://www.sesamestreet.org/favicon.ico" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><span>Sesame Street</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></h3>
   <p class="host">www.sesamestreet.org</p>
   <p class="desc">엘모와 친구들과 알파벳·숫자·모양·감정을 짧은 놀이로 익혀요.</p>
-  
+  <div class="badges"><span class="badge b-korean" title="영어 안내가 있어 부모가 먼저 열어 보고 함께 쓰는 편이 좋아요">부모 도움 권장</span></div>
   <details class="card-more"><summary>자세히</summary>
     <p class="desc-full">엘모와 친구들이 나오는 유아 영어 게임·영상 사이트. 알파벳, 숫자, 모양, 감정을 짧은 놀이로 익힌다.</p>
     <p class="tip-line"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span>게임 하나를 10분만 골라 주고, 화면에 나오는 알파벳이나 숫자 하나를 같이 소리 내어 말해 보세요.</span></p>
@@ -793,8 +794,8 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand"><span class="brand-mark"><svg class="" aria-hidden="true"><use href="#i-map"/></svg></span><b>배움지도</b></div>
-        <p>부모가 고른 유아·초등 무료 학습 사이트. 무가입·광고 여부와 국내·해외 구분을 확인한 공공·검증 사이트를 학년과 목적으로 정리합니다.</p>
-        <p>마지막 확인: 2026-12-26 · 회원가입 없이 무료</p>
+        <p>유아·초등 중심(중등 일부 확장) 무료 핵심 콘텐츠 사이트를 나이·과목으로 정리한 부모용 지도입니다. 일부 유료·가입·앱이 필요한 곳은 카드에 표시했습니다.</p>
+        <p>마지막 확인: 2026-12-26 · 배움지도는 회원가입 없이 무료</p>
       </div>
       <div>
         <h3>과목별 지도</h3>
@@ -814,7 +815,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 배움지도 · 부모가 고른 유아·초등 무료 학습 사이트</span>
+      <span>© 2026 배움지도 · 부모가 고른 유아·초등 중심 학습 사이트</span>
       <span>외부 사이트의 내용·정책은 변경될 수 있습니다. 어린이는 부모와 함께 이용해 주세요.</span>
     </div>
   </div>
@@ -830,7 +831,7 @@
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot">
-    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크를 복사하면 다른 기기에서 같은 목록을 열 수 있습니다.
+    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크에는 저장한 사이트 목록이 주소(URL)에 담기므로, 보내기 전에 목록을 확인해 주세요. 아이 이름·학교 같은 개인정보는 저장함에 적지 마세요.
     <p class="drawer-warn" id="drawerWarn" hidden>이 브라우저에서는 저장함이 유지되지 않을 수 있어요(시크릿 모드 등). 공유 링크나 내보내기로 목록을 옮겨 주세요.</p><div class="drawer-actions"><button type="button" id="copySaved">목록 복사</button><button type="button" id="shareSaved">공유 링크 복사</button><button type="button" id="exportSaved">내보내기</button><button type="button" id="importSaved">가져오기</button><button type="button" id="printSaved">인쇄</button><button type="button" id="clearSaved" hidden>저장함 비우기</button></div><input type="file" id="importSavedFile" accept=".json,.txt,application/json,text/plain" hidden>
   </div>
 </aside>
