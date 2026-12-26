@@ -2,11 +2,7 @@
 (function () {
   'use strict';
 
-  var dataEl = document.getElementById('siteData');
-  var DATA = { sites: [], categories: [] };
-  if (dataEl) {
-    try { DATA = JSON.parse(dataEl.textContent); } catch (e) { /* keep empty */ }
-  }
+  var DATA = window.BAEUM_DATA || { sites: [], categories: [] };
   var STORAGE_KEY = 'baeummap:saved:v1';
   var GRADE_KEY = 'baeummap:grade:v1';
   var siteIndex = {};
@@ -17,6 +13,7 @@
   function displayGrade(g) { return g.replace('유아 3~4세', '유아 만 3~4세').replace('유아 5~7세', '유아 만 5~7세'); }
   /* 이름 옆 아이콘: 로고 복사 없이 사이트 파비콘을 불러오고, 실패하면 과목 색 이니셜 */
   var GENERIC_HOSTS = { 'www.youtube.com': 1, 'youtube.com': 1, 'play.google.com': 1, 'apps.apple.com': 1 };
+  var NO_FAVICON_HOSTS = { 'artsandculture.google.com': 1, 'askmath.kosac.re.kr': 1, 'astro.kasi.re.kr': 1, 'bedtimemath.org': 1, 'bookstart.org': 1, 'code.org': 1, 'docuprime.ebs.co.kr': 1, 'i815.or.kr': 1, 'jisike.ebs.co.kr': 1, 'kdict.korean.go.kr': 1, 'korearf.kpipa.or.kr': 1, 'learnenglishkids.britishcouncil.org': 1, 'learnenglishteens.britishcouncil.org': 1, 'mmca.go.kr': 1, 'musiclab.chromeexperiments.com': 1, 'nrich.maths.org': 1, 'opendict.korean.go.kr': 1, 'pengtalk-student.ebse.co.kr': 1, 'quickdraw.withgoogle.com': 1, 'species.nibr.go.kr': 1, 'ssec.si.edu': 1, 'storylineonline.net': 1, 'tong.mods.go.kr': 1, 'www.archives.go.kr': 1, 'www.bebras.kr': 1, 'www.childbook.org': 1, 'www.ck12.org': 1, 'www.ducksters.com': 1, 'www.ebsai.co.kr': 1, 'www.emuseum.go.kr': 1, 'www.eorinibook.org': 1, 'www.gogung.go.kr': 1, 'www.ilovesea.or.kr': 1, 'www.isafe.go.kr': 1, 'www.keep.go.kr': 1, 'www.lightbot.com': 1, 'www.mathlearningcenter.org': 1, 'www.moleg.go.kr': 1, 'www.ngii.go.kr': 1, 'www.nie.re.kr': 1, 'www.nl.go.kr': 1, 'www.nlcy.go.kr': 1, 'www.noaa.gov': 1, 'www.scienceall.com': 1, 'www.sciencebuddies.org': 1, 'www.teachyourmonster.org': 1, 'www.warmemo.or.kr': 1, 'www.worldatlas.com': 1 };
   function siteIcon(s) {
     var wrap = document.createElement('span');
     wrap.className = 'site-icon c-' + ((s.cats || [])[0] || 'ebs');
@@ -24,7 +21,7 @@
     wrap.textContent = (s.name.match(/[0-9A-Za-z가-힣]/) || ['배'])[0];
     try {
       var u = new URL(s.url);
-      if (!GENERIC_HOSTS[u.hostname]) {
+      if (!GENERIC_HOSTS[u.hostname] && !NO_FAVICON_HOSTS[u.hostname]) {
         var img = document.createElement('img');
         img.src = u.protocol + '//' + u.host + '/favicon.ico';
         img.alt = ''; img.loading = 'lazy';
@@ -73,6 +70,7 @@
     openOnly: false,
     noadsOnly: false,
     officialOnly: false,
+    koreanOnly: false,
     savedOnly: false,
     materialOnly: false,
     hideYoutube: false,
@@ -87,9 +85,24 @@
       return new Set(arr.filter(function (x) { return typeof x === 'string' && siteIndex[x]; }));
     } catch (e) { return new Set(); }
   }
+  var storageOk = true;
   function safeWriteSaved() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(saved))); } catch (e) { /* private mode */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(saved))); }
+    catch (e) {
+      if (storageOk) toast('이 브라우저에서는 저장함이 유지되지 않아요. 공유 링크나 내보내기로 옮겨 주세요');
+      storageOk = false;
+      var w = document.getElementById('drawerWarn');
+      if (w) w.hidden = false;
+    }
   }
+  (function () {
+    try { localStorage.setItem('baeummap:probe', '1'); localStorage.removeItem('baeummap:probe'); }
+    catch (e) {
+      storageOk = false;
+      var w = document.getElementById('drawerWarn');
+      if (w) w.hidden = false;
+    }
+  })();
   var saved = safeReadSaved();
 
   /* ---------- elements ---------- */
@@ -170,6 +183,7 @@
       if (show && state.openOnly && d.login !== '무가입 바로 열기') show = false;
       if (show && state.noadsOnly && d.ads !== '광고 없음') show = false;
       if (show && state.officialOnly && d.official !== '1') show = false;
+      if (show && state.koreanOnly && d.korean !== '1') show = false;
       if (show && state.savedOnly && !saved.has(d.id)) show = false;
       if (show && state.materialOnly && d.kind && d.kind !== '학습 사이트') show = false;
       if (show && state.skill !== 'all') show = ('|' + (d.skills || '') + '|').indexOf('|' + state.skill + '|') !== -1;
@@ -287,6 +301,7 @@
     if (state.openOnly) p.set('no_login', '1');
     if (state.noadsOnly) p.set('ad_free', '1');
     if (state.officialOnly) p.set('official', '1');
+    if (state.koreanOnly) p.set('korean', '1');
     if (state.savedOnly) p.set('saved', '1');
     if (state.materialOnly) p.set('material', '1');
     if (state.hideYoutube) p.set('yt', '0');
@@ -301,7 +316,7 @@
     var params = new URLSearchParams(window.location.search);
     state.q = ''; if (isHome) state.cat = 'all';
     state.grade = 'all'; state.format = 'all'; state.region = 'all';
-    state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = state.materialOnly = false;
+    state.openOnly = state.noadsOnly = state.officialOnly = state.koreanOnly = state.savedOnly = state.materialOnly = false;
     state.hideYoutube = false;
     state.skill = 'all';
     if (searchInput) searchInput.value = '';
@@ -321,6 +336,7 @@
     state.openOnly = params.get('no_login') === '1';
     state.noadsOnly = params.get('ad_free') === '1';
     state.officialOnly = params.get('official') === '1';
+    state.koreanOnly = params.get('korean') === '1';
     state.savedOnly = params.get('saved') === '1';
     state.materialOnly = params.get('material') === '1';
     state.hideYoutube = params.get('yt') === '0';
@@ -357,6 +373,7 @@
       var on = (k === 'open' && state.openOnly) ||
                (k === 'noads' && state.noadsOnly) ||
                (k === 'official' && state.officialOnly) ||
+               (k === 'korean' && state.koreanOnly) ||
                (k === 'saved' && state.savedOnly) ||
                (k === 'material' && state.materialOnly) ||
                (k === 'youtube' && state.hideYoutube);
@@ -376,7 +393,7 @@
     state.grade = 'all';
     state.format = 'all';
     state.region = 'all';
-    state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = state.materialOnly = false;
+    state.openOnly = state.noadsOnly = state.officialOnly = state.koreanOnly = state.savedOnly = state.materialOnly = false;
     state.hideYoutube = false;
     state.skill = 'all';
     if (searchInput) searchInput.value = '';
@@ -486,6 +503,7 @@
       if (k === 'open') state.openOnly = !state.openOnly;
       if (k === 'noads') state.noadsOnly = !state.noadsOnly;
       if (k === 'official') state.officialOnly = !state.officialOnly;
+      if (k === 'korean') state.koreanOnly = !state.koreanOnly;
       if (k === 'saved') state.savedOnly = !state.savedOnly;
       if (k === 'material') state.materialOnly = !state.materialOnly;
       if (k === 'youtube') state.hideYoutube = !state.hideYoutube;
@@ -736,6 +754,48 @@
       '?savedList=' + Array.from(saved).join(',');
     copyText(url, '공유 링크를 복사했어요. 다른 기기에서 열면 같은 목록이 담겨요');
   });
+  var exportSavedBtn = document.getElementById('exportSaved');
+  if (exportSavedBtn) exportSavedBtn.addEventListener('click', function () {
+    if (saved.size === 0) { toast('아직 저장한 사이트가 없어요'); return; }
+    var payload = JSON.stringify({ app: 'baeum-map', saved: Array.from(saved) }, null, 2);
+    var blob = new Blob([payload], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'baeum-map-saved.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('저장 목록 파일을 내려받았어요');
+  });
+  var importSavedBtn = document.getElementById('importSaved');
+  var importSavedFile = document.getElementById('importSavedFile');
+  if (importSavedBtn && importSavedFile) {
+    importSavedBtn.addEventListener('click', function () { importSavedFile.click(); });
+    importSavedFile.addEventListener('change', function () {
+      var f = importSavedFile.files && importSavedFile.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var text = String(reader.result || '');
+        var ids = [];
+        try {
+          var parsed = JSON.parse(text);
+          ids = Array.isArray(parsed) ? parsed : (parsed.saved || []);
+        } catch (e) {
+          ids = text.split(/[\s,]+/);
+        }
+        var added = 0;
+        ids.forEach(function (id) {
+          id = String(id).trim();
+          if (id && siteIndex[id] && !saved.has(id)) { saved.add(id); added++; }
+        });
+        safeWriteSaved(); syncSaveUI(); renderDrawer();
+        if (state.savedOnly) applyFilters();
+        toast(added ? '저장 목록 ' + added + '곳을 가져왔어요' : '가져올 새 목록이 없어요');
+        importSavedFile.value = '';
+      };
+      reader.readAsText(f);
+    });
+  }
   var printSavedBtn = document.getElementById('printSaved');
   if (printSavedBtn) printSavedBtn.addEventListener('click', function () {
     if (saved.size === 0) { toast('아직 저장한 사이트가 없어요'); return; }
