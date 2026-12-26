@@ -16,6 +16,11 @@
   var GRADE_NAMES = ['유아 3~4세', '유아 5~7세', '초1~2', '초3~4', '초5~6', '중등 확장'];
   function displayGrade(g) { return g.replace('유아 3~4세', '유아 만 3~4세').replace('유아 5~7세', '유아 만 5~7세'); }
   var FORMAT_NAMES = ['영상', '퀴즈·실습', '읽을거리', '체험·게임'];
+  /* 방문 분석: GA 측정 ID가 비어 있으면 gtag 자체가 없어 아무것도 전송되지 않는다 */
+  function track(name, params) {
+    if (typeof window.gtag !== 'function') return;
+    try { window.gtag('event', name, params || {}); } catch (e) { /* ignore */ }
+  }
   DATA.sites.forEach(function (s) {
     s.grades = (s.g || []).map(function (i) { return GRADE_NAMES[i]; });
     s.cats = (s.c || []).map(function (i) { return DATA.categories[i] && DATA.categories[i].id; });
@@ -40,7 +45,7 @@
     officialOnly: false,
     savedOnly: false,
     materialOnly: false,
-    hideYoutube: true,
+    hideYoutube: false,
     skill: 'all'
   };
 
@@ -200,8 +205,9 @@
     }
 
     if (resultCount) {
+      var ytTotal = cards.filter(function (c) { return (c.dataset.ads || '').indexOf('유튜브') === 0; }).length;
       resultCount.innerHTML = '<b>' + visible + '</b>곳 표시 · 조건에 맞는 곳 ' + matching + '곳 · 전체 ' + pageTotal + '곳' +
-        (state.hideYoutube ? ' · 유튜브 채널 접힘' : '');
+        (state.hideYoutube ? ' · 유튜브 ' + ytTotal + '곳 숨김' : '');
     }
     updateEmptyState(matching);
     if (searchClear) searchClear.classList.toggle('show', state.q.length > 0);
@@ -230,7 +236,7 @@
     } else {
       emptyTitle.textContent = '조건에 맞는 사이트가 없어요';
       emptyDesc.textContent = state.hideYoutube
-        ? '검색어를 짧게 줄이거나 필터를 풀어 보세요. 유튜브 채널은 접혀 있으니, 채널을 찾으려면 위의 [유튜브 채널 접기]를 눌러 펼쳐 주세요.'
+        ? '검색어를 짧게 줄이거나 필터를 풀어 보세요. 유튜브 채널을 숨긴 상태이니, 채널을 찾으려면 위의 [유튜브 다시 보이기]를 눌러 주세요.'
         : '검색어를 짧게 줄이거나 필터를 풀어 다시 찾아보세요.';
       emptyOpenSaved.hidden = true;
     }
@@ -253,7 +259,7 @@
     if (state.officialOnly) p.set('official', '1');
     if (state.savedOnly) p.set('saved', '1');
     if (state.materialOnly) p.set('material', '1');
-    if (!state.hideYoutube) p.set('yt', '1');
+    if (state.hideYoutube) p.set('yt', '0');
     if (state.skill !== 'all') p.set('skill', state.skill);
     var qs = p.toString();
     var url = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
@@ -266,7 +272,7 @@
     state.q = ''; if (isHome) state.cat = 'all';
     state.grade = 'all'; state.format = 'all'; state.region = 'all';
     state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = state.materialOnly = false;
-    state.hideYoutube = true;
+    state.hideYoutube = false;
     state.skill = 'all';
     if (searchInput) searchInput.value = '';
     if (!params.toString()) return;
@@ -287,7 +293,7 @@
     state.officialOnly = params.get('official') === '1';
     state.savedOnly = params.get('saved') === '1';
     state.materialOnly = params.get('material') === '1';
-    state.hideYoutube = params.get('yt') !== '1';
+    state.hideYoutube = params.get('yt') === '0';
     var skill = params.get('skill');
     var skillSel = document.getElementById('skillSelect');
     if (skill && skillSel && Array.prototype.some.call(skillSel.options, function (o) { return o.value === skill; })) state.skill = skill;
@@ -325,6 +331,10 @@
                (k === 'material' && state.materialOnly) ||
                (k === 'youtube' && state.hideYoutube);
       b.setAttribute('aria-pressed', String(!!on));
+      if (k === 'youtube') {
+        var n = b.getAttribute('data-yt-count') || '';
+        b.textContent = state.hideYoutube ? '유튜브 ' + n + '곳 다시 보이기' : '유튜브 ' + n + '곳 숨기기';
+      }
     });
     var ss = document.getElementById('skillSelect');
     if (ss) ss.value = state.skill;
@@ -337,7 +347,7 @@
     state.format = 'all';
     state.region = 'all';
     state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = state.materialOnly = false;
-    state.hideYoutube = true;
+    state.hideYoutube = false;
     state.skill = 'all';
     if (searchInput) searchInput.value = '';
     syncChips();
@@ -379,7 +389,7 @@
     b.addEventListener('click', function () {
       state.grade = b.getAttribute('data-grade');
       rememberGrade(state.grade);
-      if (state.grade !== 'all') selectFirst3(state.grade);
+      if (state.grade !== 'all') selectFirst3(state.grade, 'grade_filter');
       syncChips(); applyFilters({ push: true });
     });
   });
@@ -398,7 +408,7 @@
   }
   /* 나이 카드: 새로고침 없이 바로 아래 추천(첫 3곳)을 바꾸고 그 자리로 이동 */
   document.querySelectorAll('[data-pick-grade]').forEach(function (a) {
-    a.setAttribute('aria-pressed', 'false');
+    a.removeAttribute('aria-pressed');
     a.addEventListener('click', function (e) {
       var g = a.getAttribute('data-pick-grade');
       var panel = document.querySelector('[data-first3-panel="' + g + '"]');
@@ -406,7 +416,7 @@
       e.preventDefault();
       rememberGrade(g);
       state.grade = g;
-      selectFirst3(g);
+      selectFirst3(g, 'age_card');
       syncChips();
       applyFilters({ push: true });
       var sec = document.getElementById('first3');
@@ -429,6 +439,7 @@
     b.addEventListener('click', function () {
       var prev = state.cat;
       state.cat = b.getAttribute('data-cat');
+      track('select_subject', { subject: state.cat, grade: selectedGrade, source: 'list_filter' });
       syncChips(); applyFilters({ push: true });
       if (state.cat === 'ebs' && prev !== 'ebs') {
         var hub = document.getElementById('ebs-hub');
@@ -487,6 +498,7 @@
       saved.add(id);
       toast('우리 아이 저장함에 담았어요: ' + name);
     }
+    track('save_site', { site_id: id, site_name: name, action: saved.has(id) ? 'save' : 'unsave', grade: selectedGrade });
     safeWriteSaved();
     syncSaveUI();
     renderDrawer();
@@ -690,6 +702,7 @@
   });
   var shareSavedBtn = document.getElementById('shareSaved');
   if (shareSavedBtn) shareSavedBtn.addEventListener('click', function () {
+    track('share', { method: 'saved_list', grade: selectedGrade });
     if (saved.size === 0) { toast('아직 저장한 사이트가 없어요'); return; }
     var url = window.location.origin + window.location.pathname +
       '?savedList=' + Array.from(saved).join(',');
@@ -707,6 +720,7 @@
   /* ---------- 이 화면 공유 (Web Share + 복사) ---------- */
   var sharePageBtn = document.getElementById('sharePage');
   if (sharePageBtn) sharePageBtn.addEventListener('click', function () {
+    track('share', { method: navigator.share ? 'web_share' : 'copy_link', grade: selectedGrade });
     syncUrl(false);
     var url = window.location.href;
     var title = document.title;
@@ -752,6 +766,7 @@
     if (gradeNote) gradeNote.textContent = displayGrade(selectedGrade) + ' 기준으로 골랐어요.';
     var pool = DATA.sites.filter(function (s) {
       return s.kind === '학습 사이트' && (s.ads || '').indexOf('유튜브') !== 0 &&
+        !(selectedGrade === '초1~2' && s.id === 'ebs-kids-web') &&
         s.grades && s.grades.indexOf(selectedGrade) !== -1;
     }).map(function (s) {
       var score = baseScore(s);
@@ -765,6 +780,9 @@
     panel.appendChild(desc);
     var card = document.createElement('article');
     card.className = 'first3-card purpose-card';
+    var cardTitle = document.createElement('h3');
+    cardTitle.textContent = '먼저 볼 ' + pool.length + '곳 (순서대로)';
+    card.appendChild(cardTitle);
     var ol = document.createElement('ol');
     pool.forEach(function (entry, i) {
       var s = entry.s;
@@ -773,10 +791,22 @@
       var item = document.createElement('span'); item.className = 'first3-item';
       var a = document.createElement('a');
       a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.name;
+      a.setAttribute('data-track-first3', '');
+      a.setAttribute('data-site-id', s.id); a.setAttribute('data-site-name', s.name);
+      a.setAttribute('data-cat', 'purpose:' + currentPurpose);
+      a.setAttribute('data-grade', selectedGrade); a.setAttribute('data-rank', String(i + 1));
+      var descEl = document.createElement('small'); descEl.className = 'first3-desc';
+      descEl.textContent = s.desc || '';
+      var skillWrap = document.createElement('span'); skillWrap.className = 'skill-tags';
+      (s.skills || []).slice(0, 3).forEach(function (k) {
+        var t = document.createElement('span'); t.className = 'skill-tag'; t.textContent = k;
+        skillWrap.appendChild(t);
+      });
       var tags = document.createElement('small');
-      tags.textContent = displayGrade(selectedGrade) + ' · ' + ((s.skills && s.skills.length) ? s.skills.slice(0, 3).join('·') + ' · ' : '') + (s.formats || []).slice(0, 2).join('·');
+      tags.textContent = displayGrade(selectedGrade) + ' · ' + (s.formats || []).slice(0, 2).join('·');
       var reason = document.createElement('small'); reason.textContent = reasonText(s);
-      item.appendChild(a); item.appendChild(tags); item.appendChild(reason);
+      item.appendChild(a); item.appendChild(descEl); item.appendChild(skillWrap);
+      item.appendChild(tags); item.appendChild(reason);
       var saveBtn = document.createElement('button');
       saveBtn.type = 'button'; saveBtn.className = 'save-btn save-btn-sm';
       saveBtn.setAttribute('data-save', s.id);
@@ -798,19 +828,26 @@
   purposeChips.forEach(function (b) {
     b.addEventListener('click', function () {
       currentPurpose = b.getAttribute('data-purpose');
+      track('select_purpose', { purpose: currentPurpose, grade: selectedGrade });
       purposeChips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       renderPurpose();
     });
   });
 
   /* ---------- 나이x과목 첫 3곳 (나이 선택은 위 카드 하나로) ---------- */
-  function selectFirst3(grade) {
+  function selectFirst3(grade, source) {
+    if (source) track('select_age', { grade: grade, source: source });
     document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
       panel.hidden = panel.getAttribute('data-first3-panel') !== grade;
     });
     document.querySelectorAll('[data-pick-grade]').forEach(function (a) {
-      a.setAttribute('aria-pressed', String(a.getAttribute('data-pick-grade') === grade));
+      if (a.getAttribute('data-pick-grade') === grade) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
     });
+    var ageSwitch = document.getElementById('ageSwitch');
+    var ageSwitchLabel = document.getElementById('ageSwitchLabel');
+    if (ageSwitch) ageSwitch.hidden = false;
+    if (ageSwitchLabel) ageSwitchLabel.textContent = displayGrade(grade);
     var heading = document.getElementById('first3Heading');
     if (heading) heading.textContent = displayGrade(grade) + ' 추천, 과목별 첫 3곳';
     selectedGrade = grade;
@@ -821,7 +858,37 @@
     renderToday(grade);
     renderPurpose();
   }
-  /* 첫 3곳은 전 과목을 한 번에 보여 주고, 과목 칩을 누르면 한 과목만 좁힌다 */
+  /* 나이 전환: 추천 화면 안에서 바로 바꾼다 */
+  var ageSwitchBtn = document.getElementById('ageSwitchBtn');
+  var ageSwitchMenu = document.getElementById('ageSwitchMenu');
+  function closeAgeMenu() {
+    if (ageSwitchMenu) ageSwitchMenu.hidden = true;
+    if (ageSwitchBtn) ageSwitchBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (ageSwitchBtn && ageSwitchMenu) {
+    ageSwitchBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = ageSwitchMenu.hidden;
+      ageSwitchMenu.hidden = !open;
+      ageSwitchBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function (e) {
+      if (!ageSwitchMenu.hidden && !ageSwitchMenu.contains(e.target)) closeAgeMenu();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAgeMenu(); });
+    ageSwitchMenu.querySelectorAll('[data-switch-grade]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var g = b.getAttribute('data-switch-grade');
+        closeAgeMenu();
+        rememberGrade(g);
+        state.grade = g;
+        selectFirst3(g, 'age_switch');
+        syncChips();
+        applyFilters({ push: true });
+      });
+    });
+  }
+  /* 첫 3곳은 한 과목씩이 기본, '전 과목 보기'를 누르면 모두 펼친다 */
   document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
     var grid = panel.querySelector('.first3-grid');
     var subjChips = Array.prototype.slice.call(panel.querySelectorAll('[data-first3-subj]'));
@@ -831,6 +898,7 @@
     function showSubj(cat) {
       grid.classList.add('single');
       subjChips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-first3-subj') === cat)); });
+      track('select_subject', { subject: cat, grade: selectedGrade, source: 'first3' });
       if (allBtn) allBtn.setAttribute('aria-pressed', 'false');
       cardsInPanel.forEach(function (card) { card.classList.toggle('active', card.getAttribute('data-first3-cat') === cat); });
     }
@@ -842,6 +910,16 @@
       subjChips.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
       cardsInPanel.forEach(function (card) { card.classList.remove('active'); });
       allBtn.setAttribute('aria-pressed', 'true');
+      track('select_subject', { subject: 'all', grade: selectedGrade, source: 'first3' });
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-track-first3]') : null;
+    if (!a) return;
+    track('click_first3', {
+      site_id: a.getAttribute('data-site-id'), site_name: a.getAttribute('data-site-name'),
+      subject: a.getAttribute('data-cat'), grade: a.getAttribute('data-grade'),
+      rank: Number(a.getAttribute('data-rank') || 0)
     });
   });
   /* ---------- 오늘의 추천 (고른 나이와 연동) ---------- */
@@ -850,6 +928,7 @@
     if (!todayPick || !DATA.sites.length || !grade) return;
     var pool = DATA.sites.filter(function (s) {
       return s.kind === '학습 사이트' && s.ads === '광고 없음' && s.login === '무가입 바로 열기' &&
+        !(grade === '초1~2' && s.id === 'ebs-kids-web') &&
         s.grades && s.grades.indexOf(grade) !== -1;
     });
     if (!pool.length) { todayPick.hidden = true; return; }
