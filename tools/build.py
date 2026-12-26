@@ -1,0 +1,959 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""배움지도 정적 사이트 빌더.
+
+data/sites.json 하나만 고치고 `python3 tools/build.py` 를 실행하면
+홈·EBS 전용관·과목 페이지 6종·선별 기준·404·sitemap.xml·robots.txt 가 모두 다시 생성된다.
+"""
+import html
+import json
+import re
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_PATH = ROOT / "data" / "sites.json"
+OUT = ROOT
+
+LAST_CHECKED_TEXT = "마지막 확인"
+VERIFIED_DATE = ""
+
+
+def esc(s: str) -> str:
+    return html.escape(str(s), quote=True)
+
+
+def load_data():
+    with open(DATA_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------------------
+# SVG sprite (custom, original icons — no third-party logos)
+# ---------------------------------------------------------------------------
+ICONS = {
+    "map": '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/><circle cx="12" cy="11" r="2.1"/><path d="m12 8.9.65 1.45L14.1 11l-1.45.65L12 13.1l-.65-1.45L9.9 11l1.45-.65L12 8.9Z" fill="currentColor" stroke="none"/>',
+    "search": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+    "star": '<path d="m12 3.6 2.6 5.3 5.8.85-4.2 4.1 1 5.75L12 16.9l-5.2 2.7 1-5.75-4.2-4.1 5.8-.85L12 3.6Z"/>',
+    "external": '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+    "calendar": '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+    "check": '<path d="m5 12.5 4.2 4.2L19 7"/>',
+    "tv": '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m9.5 3.5 2.5 2.5 2.5-2.5"/><path d="m10.5 10.3 4 2.2-4 2.2v-4.4Z" fill="currentColor" stroke="none"/>',
+    "landmark": '<path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/><path d="M12 4v6"/>',
+    "flask": '<path d="M9 3h6"/><path d="M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.5 15h9"/>',
+    "calculator": '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.8 12h.01M12 12h.01M15.2 12h.01M8.8 15.5h.01M12 15.5h.01M15.2 15.5h.01"/>',
+    "book": '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/><path d="M8 7.5h8M8 11h5"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/>',
+    "code": '<path d="m8.5 7-5 5 5 5"/><path d="m15.5 7 5 5-5 5"/><path d="m13.5 4-3 16"/>',
+    "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    "close": '<path d="m6 6 12 12M18 6 6 18"/>',
+    "arrow-up": '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
+    "arrow-right": '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    "shield": '<path d="M12 3 5 6v5.5c0 4.3 2.8 7.6 7 9.5 4.2-1.9 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+    "sparkle": '<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 1.9"/>',
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/>',
+}
+
+
+def sprite():
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">']
+    for name, body in ICONS.items():
+        parts.append(
+            f'<symbol id="i-{name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{body}</symbol>'
+        )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def icon(name: str, cls: str = "icon") -> str:
+    return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{name}"/></svg>'
+
+
+# ---------------------------------------------------------------------------
+# Shared slices
+# ---------------------------------------------------------------------------
+def site_host(url: str) -> str:
+    return urlparse(url).netloc.lower()
+
+
+def search_text(s, cats_by_id):
+    names = [cats_by_id[c]["name"] for c in s["cats"]]
+    pieces = [
+        s["name"], site_host(s["url"]), s["desc"], s["tip"], " ".join(names), " ".join(s["grades"]),
+        " ".join(s["formats"]), s["cost"], s["login"], "광고 없음", "공공 공식" if s["official"] else "",
+        "초등 학습 무료 사이트",
+    ]
+    return " ".join(pieces).lower()
+
+
+def card_html(s, cats_by_id):
+    primary = cats_by_id[s["cats"][0]]
+    login_cls = {"무가입 바로 열기": "b-open", "일부 로그인": "b-some", "무료 가입 필요": "b-needed"}[s["login"]]
+    cost_cls = "b-free" if s["cost"] == "무료" else "b-paid"
+    badges = [
+        f'<span class="badge {cost_cls}">{esc(s["cost"])}</span>',
+        f'<span class="badge {login_cls}">{esc(s["login"])}</span>',
+        '<span class="badge b-noads">광고 없음</span>',
+    ]
+    if s["official"]:
+        badges.append('<span class="badge b-official">공식·공공</span>')
+    badges.append(f'<span class="badge b-date">{icon("calendar")}{esc(LAST_CHECKED_TEXT)}: {esc(VERIFIED_DATE)}</span>')
+
+    tags = [f'<span class="tag grade">{esc(g)}</span>' for g in s["grades"]] + \
+           [f'<span class="tag format">{esc(f)}</span>' for f in s["formats"]]
+
+    return f'''<article class="card" id="site-{esc(s["id"])}" data-id="{esc(s["id"])}"
+  data-cats="{esc(" ".join(s["cats"]))}" data-grades="{esc("|".join(s["grades"]))}"
+  data-formats="{esc("|".join(s["formats"]))}" data-cost="{esc(s["cost"])}"
+  data-login="{esc(s["login"])}" data-ads="광고 없음" data-official="{"1" if s["official"] else "0"}"
+  data-search="{esc(search_text(s, cats_by_id))}">
+  <div class="card-top">
+    <span class="cat-tag">{icon(primary["icon"])}{esc(primary["name"])}</span>
+    <button class="save-btn" type="button" data-save="{esc(s["id"])}" aria-pressed="false"
+      aria-label="우리 아이 저장함에 담기: {esc(s["name"])}">
+      {icon("star")}<span class="save-label">저장</span>
+    </button>
+  </div>
+  <h3><a href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}{icon("external")}</a></h3>
+  <p class="host">{esc(site_host(s["url"]))}</p>
+  <p class="desc">{esc(s["desc"])}</p>
+  <div class="badges">{"".join(badges)}</div>
+  <div class="tags">{"".join(tags)}</div>
+  <div class="tip"><strong>{icon("sparkle")}부모님 활용 팁</strong><p>{esc(s["tip"])}</p></div>
+</article>'''
+
+
+def header_html(active: str, data, categories):
+    base = data["site"]["base_url"]
+    links = []
+    nav_labels = {
+        "ebs": "EBS 전용관", "history": "역사·사회", "science": "과학·우주", "math": "수학·사고력",
+        "reading": "국어·독서", "english": "영어", "creative": "코딩·예술",
+    }
+    for c in categories:
+        cur = ' aria-current="page"' if active == c["id"] else ""
+        links.append(f'<a href="{c["page"]}"{cur}>{esc(nav_labels.get(c["id"], c["name"]))}</a>')
+    cur = ' aria-current="page"' if active == "criteria" else ""
+    links.append(f'<a href="criteria.html"{cur}>선별 기준</a>')
+
+    home_cur = ' aria-current="page"' if active == "home" else ""
+    return f'''<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="index.html"{home_cur} aria-label="배움지도 홈">
+      <span class="brand-mark">{icon("map", "")}</span>
+      <span class="brand-text"><span class="brand-name">{esc(data["site"]["name"])}</span><span class="brand-sub">{esc(data["site"]["tagline"])}</span></span>
+    </a>
+    <nav class="main-nav" aria-label="주요 메뉴">{"".join(links)}</nav>
+    <div class="header-actions">
+      <button class="saved-btn" type="button" id="openSaved" aria-haspopup="dialog" aria-controls="savedDrawer" aria-label="우리 아이 저장함 열기">
+        {icon("star")}<span class="saved-label">우리 아이 저장함</span><span class="saved-count" data-saved-count data-zero="true">0</span>
+      </button>
+      <button class="nav-toggle" type="button" id="navToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mainNav">{icon("menu")}</button>
+    </div>
+  </div>
+</header>'''
+
+
+def footer_html(data, categories):
+    last = data["site"]["last_verified"]
+    total = len(data["sites"])
+    cat_links = "".join(f'<li><a href="{c["page"]}">{esc(c["name"])}</a></li>' for c in categories)
+    return f'''<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark">{icon("map", "")}</span><b>{esc(data["site"]["name"])}</b></div>
+        <p>부모가 고른 초등 무료 학습 사이트. 광고와 가입 장벽을 확인한 공공·공식 사이트를 학년과 목적으로 정리합니다.</p>
+        <p>마지막 확인: {esc(last)} · 수록 {total}곳 · 회원가입 없이 무료</p>
+      </div>
+      <div>
+        <h3>과목별 지도</h3>
+        <ul class="footer-links">{cat_links}</ul>
+      </div>
+      <div>
+        <h3>안내</h3>
+        <ul class="footer-links">
+          <li><a href="criteria.html">선별·확인 기준</a></li>
+          <li><a href="criteria.html#badges">배지 읽는 법</a></li>
+          <li><a href="criteria.html#check">링크 점검 방식</a></li>
+          <li><a href="criteria.html#contact">정정 요청</a></li>
+          <li><a href="{esc(data["site"]["repo_url"])}" target="_blank" rel="noopener noreferrer">GitHub 저장소</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 {esc(data["site"]["name"])} · {esc(data["site"]["tagline"])}</span>
+      <span>외부 사이트의 내용·정책은 변경될 수 있습니다. 어린이는 부모와 함께 이용해 주세요.</span>
+    </div>
+  </div>
+</footer>'''
+
+
+def drawer_html(data):
+    slim = []
+    for s in data["sites"]:
+        slim.append({
+            "id": s["id"], "name": s["name"], "url": s["url"],
+            "catNames": [c["name"] for c in data["categories"] if c["id"] in s["cats"]],
+            "cost": s["cost"], "login": s["login"],
+        })
+    payload = {"sites": slim, "categories": [{"id": c["id"], "name": c["name"], "page": c["page"]} for c in data["categories"]]}
+    payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    return f'''<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+<aside class="saved-drawer" id="savedDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawerTitle">우리 아이 저장함</h2>
+      <p>저장한 사이트 <span id="drawerCount">0</span>곳 · 이 브라우저에만 저장됩니다</p>
+    </div>
+    <button type="button" class="drawer-close" id="closeDrawer" aria-label="저장함 닫기">{icon("close")}</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다.
+    <button type="button" id="clearSaved" hidden>저장함 비우기</button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button type="button" class="to-top" id="toTop" aria-label="맨 위로">{icon("arrow-up")}</button>
+<script type="application/json" id="siteData">{payload_json}</script>
+<script src="assets/app.js" defer></script>'''
+
+
+def toolbar_html(show_categories: bool, categories, total: int) -> str:
+    cat_row = ""
+    if show_categories:
+        chips = ['<button class="chip" type="button" data-cat="all" aria-pressed="true">전체</button>']
+        short = {"ebs": "EBS 전용관", "history": "역사·사회", "science": "과학·자연·우주", "math": "수학·사고력",
+                 "reading": "국어·독서", "english": "영어", "creative": "코딩·디지털·예술"}
+        for c in categories:
+            chips.append(f'<button class="chip" type="button" data-cat="{c["id"]}" aria-pressed="false">{esc(short.get(c["id"], c["name"]))}</button>')
+        cat_row = f'<div class="category-chips" role="group" aria-label="과목 선택">{"".join(chips)}</div>'
+
+    grade_chips = ['<button class="chip" type="button" data-grade="all" aria-pressed="true">전체</button>']
+    for g in ["초1~2", "초3~4", "초5~6", "중등 확장"]:
+        grade_chips.append(f'<button class="chip" type="button" data-grade="{esc(g)}" aria-pressed="false">{esc(g)}</button>')
+
+    format_chips = ['<button class="chip" type="button" data-format="all" aria-pressed="true">전체</button>']
+    for f in ["영상", "퀴즈·실습", "읽을거리", "체험·게임"]:
+        format_chips.append(f'<button class="chip" type="button" data-format="{esc(f)}" aria-pressed="false">{esc(f)}</button>')
+
+    return f'''<div class="toolbar" role="search">
+  {cat_row}
+  <div class="search-row">
+    <label class="search-box" for="searchInput">
+      {icon("search")}
+      <input id="searchInput" type="search" placeholder="사이트 이름·과목·활용 팁으로 검색 (예: 분수, 역사, 주말)" autocomplete="off" enterkeyhint="search">
+      <button class="search-clear" type="button" id="searchClear" aria-label="검색어 지우기">×</button>
+    </label>
+    <p class="result-count" id="resultCount" aria-live="polite"><b>{total}</b>곳 표시 · 전체 {total}곳</p>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">학년</span><div class="chip-group" role="group" aria-label="학년 필터">{"".join(grade_chips)}</div>
+    <span class="filter-divider" aria-hidden="true"></span>
+    <span class="filter-label">유형</span><div class="chip-group" role="group" aria-label="유형 필터">{"".join(format_chips)}</div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">조건</span>
+    <div class="chip-group" role="group" aria-label="조건 필터">
+      <button class="chip toggle-chip" type="button" data-toggle="open" aria-pressed="false">무가입만</button>
+      <button class="chip toggle-chip" type="button" data-toggle="noads" aria-pressed="false">광고 없음만</button>
+      <button class="chip toggle-chip" type="button" data-toggle="official" aria-pressed="false">공공·공식만</button>
+      <button class="chip toggle-chip" type="button" data-toggle="saved" aria-pressed="false">저장함만</button>
+    </div>
+    <button class="reset-btn" type="button" id="resetFilters">필터 초기화</button>
+  </div>
+</div>'''
+
+
+def empty_state_html() -> str:
+    return '''<div class="empty-state" id="emptyState" hidden>
+  <strong>조건에 맞는 사이트가 없어요</strong>
+  <p>검색어를 짧게 줄이거나 필터를 풀어 다시 찾아보세요.</p>
+  <button type="button" class="btn btn-sm" id="emptyReset">필터 초기화</button>
+</div>'''
+
+
+def faq_html(faqs) -> str:
+    items = []
+    for f in faqs:
+        items.append(
+            f'<details class="faq-item"><summary>{esc(f["q"])}</summary>'
+            f'<div class="faq-a"><p>{esc(f["a"])}</p></div></details>'
+        )
+    return f'<div class="faq-list">{"".join(items)}</div>'
+
+
+def hero_map_svg() -> str:
+    nodes = [
+        (52, 206, "독서"), (120, 172, "EBS"), (196, 206, "역사"), (272, 146, "과학"),
+        (342, 158, "수학"), (410, 202, "영어"), (470, 128, "예술"),
+    ]
+    circles = "".join(
+        f'<g><circle cx="{x}" cy="{y}" r="8" fill="#ffffff" stroke="#2c554a" stroke-width="2"/>'
+        f'<circle cx="{x}" cy="{y}" r="3" fill="#2c554a"/>'
+        f'<text x="{x}" y="{y - 14}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a34">{label}</text></g>'
+        for x, y, label in nodes
+    )
+    return f'''<svg class="map-svg" viewBox="0 0 520 280" role="img" aria-label="EBS·역사·과학·수학·독서·영어·예술로 이어지는 배움지도 그림">
+  <defs>
+    <linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6faf6"/><stop offset="1" stop-color="#e9f2ec"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="280" fill="url(#mapBg)"/>
+  <g fill="none" stroke="#cfe0d5" stroke-width="1.2" opacity=".8">
+    <path d="M-20 60 C 90 20, 170 110, 300 64 S 470 30, 560 74"/>
+    <path d="M-20 104 C 80 66, 190 150, 310 108 S 470 76, 560 116"/>
+    <path d="M-20 246 C 110 214, 210 268, 330 232 S 480 206, 560 246"/>
+  </g>
+  <g fill="none" stroke="#b9d2c2" stroke-width="1" opacity=".6">
+    <circle cx="452" cy="52" r="34"/><circle cx="452" cy="52" r="22"/><circle cx="452" cy="52" r="10"/>
+  </g>
+  <path d="M52 206 C 86 182, 96 164, 120 172 S 168 214, 196 206 S 244 138, 272 146 S 314 168, 342 158 S 384 212, 410 202 S 444 140, 470 128"
+        fill="none" stroke="#3f6f61" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 9"/>
+  {circles}
+  <g transform="translate(446 34)">
+    <circle r="16" fill="#ffffff" stroke="#2c554a" stroke-width="1.4"/>
+    <path d="M0 -10 3 0 0 10 -3 0 Z" fill="#2c554a"/>
+    <text x="0" y="-22" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5d6b66">N</text>
+  </g>
+</svg>'''
+
+
+# ---------------------------------------------------------------------------
+# JSON-LD
+# ---------------------------------------------------------------------------
+def item_list(urls_names):
+    return {
+        "@type": "ItemList",
+        "numberOfItems": len(urls_names),
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "url": u}
+            for i, (u, n) in enumerate(urls_names)
+        ],
+    }
+
+
+def faq_ld(faqs):
+    return {
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
+            for f in faqs
+        ],
+    }
+
+
+def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kind, cat_id=""):
+    base = data["site"]["base_url"]
+    full_title = title
+    assert len(full_title) <= 40, f"title too long ({len(full_title)}): {full_title}"
+    assert len(desc) <= 80, f"meta description too long ({len(desc)}): {desc}"
+    ld = json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")
+    return f'''<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{esc(canonical)}">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#1e3a34">
+<meta name="author" content="배움지도">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="배움지도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(canonical)}">
+<meta property="og:image" content="{esc(base)}assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="배움지도 — 부모가 고른 초등 무료 학습 사이트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{esc(base)}assets/og-image.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">{ld}</script>
+</head>
+<body data-page="{esc(page_kind)}" data-page-cat="{esc(cat_id)}">
+<a class="skip-link" href="#main">본문 바로가기</a>
+{sprite()}
+{header_html(active, data, data["categories"])}
+<main id="main">
+{body_main}
+</main>
+{footer_html(data, data["categories"])}
+{drawer_html(data)}
+</body>
+</html>'''
+
+
+# ---------------------------------------------------------------------------
+# Home page
+# ---------------------------------------------------------------------------
+def build_home(data):
+    site = data["site"]
+    base = site["base_url"]
+    cats = data["categories"]
+    cats_by_id = {c["id"]: c for c in cats}
+    sites = data["sites"]
+    ebs_sites = [s for s in sites if "ebs" in s["cats"]]
+    subject_sites = [s for s in sites if "ebs" not in s["cats"]]
+    open_count = len([s for s in sites if s["login"] == "무가입 바로 열기"])
+
+    title = f'{site["name"]} | {site["tagline"]}'
+    desc = site["description"]
+    canonical = base
+
+    ebs_cat = cats_by_id["ebs"] if "ebs" in cats_by_id else [c for c in cats if c["id"] == "ebs"][0]
+    ebs_cards = "".join(card_html(s, cats_by_id) for s in ebs_sites)
+    all_cards = "".join(card_html(s, cats_by_id) for s in subject_sites)
+
+    def routine_html(r):
+        steps = []
+        idx = {s["id"]: s for s in sites}
+        for i, st in enumerate(r["steps"], 1):
+            s = idx[st["site_id"]]
+            steps.append(
+                f'<li><span class="num">{i}</span><span class="step-text">'
+                f'<a href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a> — {esc(st["text"])}</span></li>'
+            )
+        return f'''<article class="routine">
+  <div class="routine-top"><span class="routine-target">{esc(r["target"])}</span><span class="routine-time">{icon("clock")} 15~30분</span></div>
+  <h3>{esc(r["title"])}</h3>
+  <p class="routine-sub">{esc(r["subtitle"])}</p>
+  <ol>{"".join(steps)}</ol>
+</article>'''
+
+    routines = "".join(routine_html(r) for r in data["routines"])
+
+    hero = f'''<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>부모가 읽고 고르는 학습 지도 · {esc(site["last_verified"])} 기준 {len(sites)}곳 확인</span>
+      <h1>부모가 고른 <em>초등 무료 학습 사이트</em>, 한 장의 지도로</h1>
+      <p class="hero-lead">EBS 전용관부터 역사·과학·수학·독서·영어·코딩·예술까지 — 광고와 가입 장벽을 확인한 {len(sites)}곳을 학년과 유형으로 골라 보세요. 아이용 놀이터가 아니라, 부모님이 믿고 고르는 안내서입니다.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#ebs-hub">{icon("tv")} EBS 전용관 먼저 보기</a>
+        <a class="btn btn-ghost" href="#routines">주말 15분 코스 보기</a>
+      </div>
+      <ul class="hero-points">
+        <li>{icon("check")} 무가입 바로 열기 {open_count}곳</li>
+        <li>{icon("shield")} 광고 없음 · 공공·공식 중심</li>
+        <li>{icon("calendar")} 링크 하나하나 {esc(site["last_verified"])} 실제 확인</li>
+      </ul>
+    </div>
+    <div class="hero-art">
+      <div class="map-card">
+        <div class="map-card-head"><span class="map-card-title">배움지도 한눈에</span><span class="map-card-date">{esc(LAST_CHECKED_TEXT)} {esc(site["last_verified"])}</span></div>
+        {hero_map_svg()}
+        <div class="map-stats">
+          <div class="map-stat"><b>{len(sites)}</b><span>검증 사이트</span></div>
+          <div class="map-stat"><b>{len(ebs_sites)}</b><span>EBS 전용관</span></div>
+          <div class="map-stat"><b>{len(cats) - 1}</b><span>과목 분야</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>'''
+
+    ebs_hub = f'''<section class="ebs-hub" id="ebs-hub" aria-labelledby="ebsHeading">
+  <div class="wrap">
+    <div class="ebs-banner">
+      <div>
+        <span class="kicker">EBS 전용관 · {len(ebs_sites)}곳</span>
+        <h2 id="ebsHeading">EBS 초등·수학·영어·교양을 한눈에</h2>
+        <p>{esc(ebs_cat["home_intro"])}</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="ebs.html">{icon("arrow-right")} EBS 전용관 자세히</a>
+    </div>
+    <ol class="ebs-methods">
+      <li><b><span class="step-no">1</span>EBS 초등</b>아이 학년 강좌 1편을 15분만</li>
+      <li><b><span class="step-no">2</span>EBSMath</b>단원 영상 1편 + 게임 1판</li>
+      <li><b><span class="step-no">3</span>EBSe</b>학년 영어 강좌 1편 따라 말하기</li>
+      <li><b><span class="step-no">4</span>AI 펭톡</b>무료 가입 후 '토픽월드' 10분</li>
+    </ol>
+    <div class="cards" id="ebsHubGrid">{ebs_cards}</div>
+  </div>
+</section>'''
+
+    routines_section = f'''<section class="section" id="routines" aria-labelledby="routinesHeading">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="kicker">주말 15분 코스</span>
+        <h2 id="routinesHeading">학부모 추천 주말 15분 코스</h2>
+        <p class="section-desc">고민 없이 바로 시작할 수 있게, 학년별로 사이트 3곳과 순서를 묶었습니다. 15~30분이면 충분해요.</p>
+      </div>
+    </div>
+    <div class="routines">{routines}</div>
+  </div>
+</section>'''
+
+    browse = f'''<section class="section" id="browse" aria-labelledby="browseHeading">
+  <div class="wrap">
+    <div class="section-head browse-head">
+      <div>
+        <span class="kicker">과목별 사이트 {len(subject_sites)}곳</span>
+        <h2 id="browseHeading">학년과 조건으로 골라 보는 학습 지도</h2>
+        <p class="section-desc">검색어, 학년, 유형, 무가입·광고 없음·공공·공식 여부를 함께 걸러 볼 수 있습니다. 카드의 [저장]을 누르면 '우리 아이 저장함'에 모여요.</p>
+      </div>
+    </div>
+    {toolbar_html(True, cats, len(sites))}
+    <div id="allSites">
+      <div class="cards" id="allGrid">{all_cards}</div>
+    </div>
+    {empty_state_html()}
+  </div>
+</section>'''
+
+    criteria_cta = f'''<section class="section" id="criteriaTeaser" aria-labelledby="criteriaHeading">
+  <div class="wrap">
+    <div class="note-box criteria-cta">
+      <div>
+        <span class="kicker">선별·확인 기준</span>
+        <h2 id="criteriaHeading">어떻게 고르고, 무엇을 확인했나요?</h2>
+        <p>광고·가입·결제 여부를 페이지에서 직접 확인하고, {len(sites)}개 링크를 {esc(site["last_verified"])}에 하나씩 접속해 점검했습니다. 기준에 맞지 않는 곳은 넣지 않았고, 어떤 배지가 무슨 뜻인지 모두 공개합니다.</p>
+      </div>
+      <a class="btn btn-ghost" href="criteria.html">선별 기준 자세히 보기 {icon("arrow-right")}</a>
+    </div>
+  </div>
+</section>'''
+
+    faq_section = f'''<section class="section" id="faq" aria-labelledby="faqHeading">
+  <div class="wrap">
+    <div class="section-head"><div><span class="kicker">자주 묻는 질문</span><h2 id="faqHeading">부모님이 자주 묻는 것</h2></div></div>
+    {faq_html(data["home_faqs"])}
+  </div>
+</section>'''
+
+    body = hero + ebs_hub + routines_section + browse + criteria_cta + faq_section
+
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "@id": base + "#website", "name": site["name"], "url": base,
+             "description": desc, "inLanguage": "ko-KR"},
+            {"@type": "CollectionPage", "@id": base + "#webpage", "url": base, "name": title,
+             "description": desc, "inLanguage": "ko-KR", "isPartOf": {"@id": base + "#website"},
+             "about": {"@type": "Thing", "name": "초등 무료 학습 사이트"},
+             "mainEntity": item_list([(s["url"], s["name"]) for s in sites])},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "배움지도", "item": base}]},
+            faq_ld(data["home_faqs"]),
+        ],
+    }
+    return page_shell(data, "home", title, desc, canonical, graph, body, "home")
+
+
+# ---------------------------------------------------------------------------
+# Category pages
+# ---------------------------------------------------------------------------
+def build_category(data, cat):
+    site = data["site"]
+    base = site["base_url"]
+    cats = data["categories"]
+    cats_by_id = {c["id"]: c for c in cats}
+    sites = data["sites"]
+    page_url = base + cat["page"]
+    cat_sites = [s for s in sites if cat["id"] in s["cats"]]
+    n = len(cat_sites)
+    open_n = len([s for s in cat_sites if s["login"] == "무가입 바로 열기"])
+    title = cat["seo_title"]
+    desc = cat["meta_description"]
+
+    cat_nav = "".join(
+        f'<a href="{c["page"]}"{" aria-current=\"page\"" if c["id"] == cat["id"] else ""}>{esc(c["name"])}</a>'
+        for c in cats
+    )
+
+    intro_ps = "".join(f"<p>{esc(p)}</p>" for p in cat["intro"])
+    guide_cards = "".join(
+        f'<div class="guide-card"><span class="n">{i}</span><p>{esc(g)}</p></div>'
+        for i, g in enumerate(cat["guide"], 1)
+    )
+    tip_cards = "".join(
+        f'<article class="tip-card"><h3>{esc(t["title"])}</h3><p>{esc(t["body"])}</p></article>'
+        for t in cat["tips"]
+    )
+    cards = "".join(card_html(s, cats_by_id) for s in cat_sites)
+
+    extra = ""
+    if cat["id"] == "ebs":
+        rows = "".join(
+            f'<tr><td><a href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a></td>'
+            f'<td>{esc(", ".join(s["grades"]))}</td>'
+            f'<td>{esc(s["desc"])}</td>'
+            f'<td>{esc(s["login"])}</td>'
+            f'<td>{esc(s["cost"])}</td></tr>'
+            for s in cat_sites
+        )
+        extra += f'''<section class="content-section" id="ebs-compare" aria-labelledby="ebsCompareHeading">
+  <div class="wrap">
+    <div class="prose"><h2 id="ebsCompareHeading">EBS 서비스 한눈에 비교</h2>
+    <p>학년, 무엇을 배우는지, 로그인이 필요한지, 요금은 어떤지 표로 먼저 비교해 보세요. 표의 서비스 이름을 누르면 해당 EBS 사이트가 새 창에서 열립니다.</p></div>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead><tr><th>서비스</th><th>학년</th><th>무엇을</th><th>로그인</th><th>요금</th></tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+    </div>
+  </div>
+</section>'''
+
+    related_cards = "".join(
+        f'<a class="related-card" href="{cats_by_id[rid]["page"]}"><span>{esc(cats_by_id[rid]["name"])}<small>{esc(cats_by_id[rid]["lead"])}</small></span>{icon("arrow-right")}</a>'
+        for rid in cat["related"] if rid in cats_by_id
+    )
+
+    body = f'''<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li><a href="index.html">홈</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">{esc(cat["name"])}</li>
+    </ol></nav>
+    <span class="eyebrow"><span class="dot"></span>{esc(cat["name"])} · {n}곳 · {esc(site["last_verified"])} 확인</span>
+    <h1>{esc(cat["h1"])}</h1>
+    <p class="page-lead">{esc(cat["lead"])}</p>
+    <div class="page-meta">
+      <span class="pill">{icon("check")} 무가입 바로 열기 {open_n}곳</span>
+      <span class="pill">{icon("shield")} 광고 없음 {n}곳</span>
+      <span class="pill">{icon("calendar")} 마지막 확인 {esc(site["last_verified"])}</span>
+    </div>
+    <nav class="cat-nav" aria-label="과목별 페이지">{cat_nav}</nav>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="wrap"><div class="prose">{intro_ps}</div></div>
+</section>
+
+{extra}
+
+<section class="content-section" id="guide">
+  <div class="wrap">
+    <div class="prose"><h2>이 과목, 이렇게 고르세요</h2></div>
+    <div class="guide-grid">{guide_cards}</div>
+  </div>
+</section>
+
+<section class="content-section" id="tips">
+  <div class="wrap">
+    <div class="prose"><h2>부모님을 위한 15분 아이디어</h2></div>
+    <div class="tips-grid">{tip_cards}</div>
+  </div>
+</section>
+
+<section class="section" id="browse" aria-labelledby="browseHeading">
+  <div class="wrap">
+    <div class="section-head browse-head">
+      <div>
+        <span class="kicker">{esc(cat["name"])} 사이트 {n}곳</span>
+        <h2 id="browseHeading">{esc(cat["name"])} 무료 사이트 둘러보기</h2>
+        <p class="section-desc">검색어, 학년, 유형, 무가입·광고 없음·공공·공식 여부를 함께 걸러 볼 수 있습니다. 카드의 [저장]을 누르면 '우리 아이 저장함'에 모여요.</p>
+      </div>
+    </div>
+    {toolbar_html(False, cats, n)}
+    <div class="cards" id="categoryGrid">{cards}</div>
+    {empty_state_html()}
+  </div>
+</section>
+
+<section class="content-section" id="faq">
+  <div class="wrap">
+    <div class="prose"><h2>자주 묻는 질문</h2></div>
+    {faq_html(cat["faqs"])}
+  </div>
+</section>
+
+<section class="content-section" id="related">
+  <div class="wrap">
+    <div class="prose"><h2>다른 과목도 둘러보기</h2></div>
+    <div class="related-grid">{related_cards}</div>
+  </div>
+</section>'''
+
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": page_url + "#webpage", "url": page_url, "name": title,
+             "description": desc, "inLanguage": "ko-KR", "isPartOf": {"@id": base + "#website"},
+             "mainEntity": item_list([(s["url"], s["name"]) for s in cat_sites])},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "배움지도", "item": base},
+                {"@type": "ListItem", "position": 2, "name": cat["name"], "item": page_url}]},
+            faq_ld(cat["faqs"]),
+        ],
+    }
+    return page_shell(data, cat["id"], title, desc, page_url, graph, body, "category", cat["id"])
+
+
+# ---------------------------------------------------------------------------
+# Criteria page
+# ---------------------------------------------------------------------------
+def build_criteria(data):
+    site = data["site"]
+    base = site["base_url"]
+    cats = data["categories"]
+    total = len(data["sites"])
+    ebs_n = len([s for s in data["sites"] if "ebs" in s["cats"]])
+    open_n = len([s for s in data["sites"] if s["login"] == "무가입 바로 열기"])
+    official_n = len([s for s in data["sites"] if s["official"]])
+    canonical = base + "criteria.html"
+    title = "선별·확인 기준 | 배움지도"
+    desc = site["criteria_meta"]
+
+    crit_items = {
+        "in": [
+            ("무료 핵심 콘텐츠", "요금을 내지 않아도 핵심 학습 콘텐츠를 쓸 수 있는 곳. 무료와 유료가 섞여 있으면 카드에 '부분 유료'라고 표시합니다."),
+            ("광고 없음 우선", "배너·검색 광고로 시선을 끄는 곳보다 공공·공식·비영리·교육 기관의 깨끗한 페이지를 우선합니다."),
+            ("공식·공공 중심", f"정부·공공기관, EBS, 학교·도서관, 박물관·과학관, 비영리 교육단체가 직접 운영하는 곳을 우선했습니다. ({official_n}곳)"),
+            ("초등 학년 연결", "초1~2, 초3~4, 초5~6, 중등 확장 태그로 아이 학년에 맞는 곳을 고를 수 있게 했습니다."),
+            ("무가입 바로 열기 우선", f"로그인 없이 핵심 콘텐츠를 볼 수 있는 곳을 우선했고, {open_n}곳이 해당합니다. 로그인이 필요한 곳은 이유를 배지로 밝힙니다."),
+            ("직접 쓴 설명과 팁", "사이트 소개와 활용 팁은 원문을 복사하지 않고 직접 썼습니다. 로고·스크린샷은 사용하지 않았습니다."),
+        ],
+        "out": [
+            "결제나 상담을 유도하는 상업 학습지·학원 홍보 사이트",
+            "광고 배너·팝업이 많거나 도박성·성인 광고가 섞인 곳",
+            "회원가입·앱 설치 없이는 아무것도 볼 수 없는 곳",
+            "유아 전용이거나 초등 교육과 거리가 먼 사이트",
+            "공식성·안정성이 낮은 개인 블로그·링크 모음",
+            "서비스가 종료되었거나 접속되지 않는 주소 (예: e학습터는 2026년 2월 서비스 종료를 확인해 제외)",
+        ],
+    }
+    in_cards = "".join(
+        f'<div class="criteria-card"><h3>{icon("check")}{esc(t)}</h3><p>{esc(b)}</p></div>' for t, b in crit_items["in"]
+    )
+    out_list = "".join(f"<li>{esc(t)}</li>" for t in crit_items["out"])
+
+    body = f'''<section class="page-hero">
+  <div class="wrap">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li><a href="index.html">홈</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">선별·확인 기준</li>
+    </ol></nav>
+    <span class="eyebrow"><span class="dot"></span>투명한 선별 기준 · {esc(site["last_verified"])} 확인</span>
+    <h1>선별·확인 기준</h1>
+    <p class="page-lead">어떤 사이트를 왜 넣었고, 어떤 곳은 넣지 않았는지 투명하게 공개합니다. 배지의 뜻과 링크를 점검하는 방법도 함께 안내합니다.</p>
+    <div class="page-meta">
+      <span class="pill">{icon("check")} 수록 {total}곳 (EBS {ebs_n}곳)</span>
+      <span class="pill">{icon("calendar")} 마지막 확인 {esc(site["last_verified"])}</span>
+      <span class="pill">{icon("shield")} 광고·제휴 없음</span>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="include">
+  <div class="wrap">
+    <div class="prose">
+      <h2>1. 어떤 사이트를 넣나요?</h2>
+      <p>부모님이 아이 학습 사이트를 고를 때 가장 먼저 확인하고 싶은 것은 '정말 무료인지, 가입해야 하는지, 광고가 있는지'입니다. 배움지도는 이 세 가지를 페이지에서 직접 확인한 뒤, 아래 기준에 맞는 곳만 담았습니다.</p>
+    </div>
+    <div class="criteria-grid">{in_cards}</div>
+  </div>
+</section>
+
+<section class="content-section" id="exclude">
+  <div class="wrap">
+    <div class="prose"><h2>2. 어떤 사이트는 넣지 않았나요?</h2>
+    <p>목록의 양을 늘리기보다, 부모님이 안심하고 아이에게 열어 줄 수 있는 곳만 남기려고 다음 유형은 제외했습니다.</p></div>
+    <div class="note-box"><ul style="margin:0;padding-left:20px;color:var(--ink-soft);font-size:14.5px;display:grid;gap:6px">{out_list}</ul></div>
+  </div>
+</section>
+
+<section class="content-section" id="badges">
+  <div class="wrap">
+    <div class="prose">
+      <h2>3. 배지 읽는 법</h2>
+      <p>모든 카드에는 같은 순서로 배지가 붙습니다. 배지의 뜻은 아래와 같습니다.</p>
+    </div>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <table class="legend-table" style="min-width:640px">
+        <thead><tr><th>배지</th><th>뜻</th><th>확인 방법</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-free">무료</span></td><td>핵심 학습 콘텐츠를 요금 없이 이용할 수 있음</td><td>페이지의 요금·결제 안내 확인</td></tr>
+          <tr><td><span class="badge b-paid">부분 유료</span></td><td>무료 콘텐츠와 유료 강좌·회원이 섞여 있음</td><td>결제 전에 무료 범위 확인</td></tr>
+          <tr><td><span class="badge b-open">무가입 바로 열기</span></td><td>로그인 없이 핵심 콘텐츠를 볼 수 있음</td><td>로그아웃 상태에서 페이지 열람 확인</td></tr>
+          <tr><td><span class="badge b-some">일부 로그인</span></td><td>강좌 수강·진도 저장·예약 같은 일부 기능만 계정 필요</td><td>로그인 안내 문구 확인</td></tr>
+          <tr><td><span class="badge b-needed">무료 가입 필요</span></td><td>시작부터 무료 계정이 필요함</td><td>로그인 페이지·회원가입 안내 확인</td></tr>
+          <tr><td><span class="badge b-noads">광고 없음</span></td><td>배너·검색 광고 등 제3자 광고가 없음</td><td>페이지의 광고 스크립트·배너 확인</td></tr>
+          <tr><td><span class="badge b-official">공식·공공</span></td><td>정부·공공기관·학교·EBS·비영리 기관의 공식 사이트</td><td>기관·운영 주체 확인</td></tr>
+          <tr><td><span class="badge b-date">마지막 확인: {esc(site["last_verified"])}</span></td><td>그 날짜에 링크와 배지 내용을 실제로 확인함</td><td>분기별 자동 점검 + 변경 시 갱신</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:0">※ '일부 로그인'은 둘러보기·영상 시청은 로그인 없이 되지만, 강좌 수강·학습 기록·예약 등에 계정이 필요하다는 뜻입니다. 카드 설명과 활용 팁에 어디에서 로그인이 필요한지 적었습니다.</p>
+  </div>
+</section>
+
+<section class="content-section" id="check">
+  <div class="wrap">
+    <div class="prose">
+      <h2>4. 어떻게 확인했나요?</h2>
+      <p>{esc(site["last_verified"])} 기준으로 {total}개 사이트 주소를 하나씩 실제로 접속해 확인했습니다.</p>
+    </div>
+    <ol class="steps-list">
+      <li><span class="n">1</span><span><b>후보 고르기</b><span>학부모·교사가 자주 찾는 공공·공식 사이트와 무료 교육 서비스를 먼저 모았습니다.</span></span></li>
+      <li><span class="n">2</span><span><b>실제 접속 확인</b><span>모든 주소를 HTTP로 열어 응답 코드와 최종 도착 주소를 확인하고, 깨진 링크·종료된 서비스·불안정한 주소는 뺐습니다.</span></span></li>
+      <li><span class="n">3</span><span><b>페이지 내용 확인</b><span>로그인 필요 여부, 요금 안내, 광고 스크립트 유무를 페이지에서 직접 확인해 배지에 반영했습니다. 동적 페이지는 브라우저로 열어 확인했습니다.</span></span></li>
+      <li><span class="n">4</span><span><b>설명·팁 직접 작성</b><span>소개문과 '부모님 활용 팁'은 어느 사이트에서도 복사하지 않고 직접 썼으며, 로고·스크린샷 없이 직접 만든 아이콘만 사용합니다.</span></span></li>
+      <li><span class="n">5</span><span><b>분기별 자동 점검</b><span>GitHub Actions가 매 분기 첫날 링크를 다시 확인하고, 결과를 작업 요약에 남깁니다. 깨진 링크가 나오면 실패로 알려 줍니다.</span></span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="content-section" id="automation">
+  <div class="wrap">
+    <div class="prose">
+      <h2>5. 분기별 자동 링크 점검</h2>
+      <p>이 사이트의 원본 데이터는 <code>data/sites.json</code> 하나이고, 페이지는 <code>tools/build.py</code>가 만듭니다. 저장소의 <code>.github/workflows/check-links.yml</code>은 매 분기(1·4·7·10월 1일) 자동으로 <code>tools/check_links.py</code>를 실행해 수록된 모든 주소를 점검합니다.</p>
+    </div>
+    <div class="note-box">
+      <ul style="margin:0;padding-left:20px;color:var(--ink-soft);font-size:14.5px;display:grid;gap:6px">
+        <li><b>정상</b>: 200~399 응답(리다이렉트 포함)</li>
+        <li><b>수동 확인 필요</b>: 401·403·429 — 사이트가 자동 점검을 잠시 막은 경우로, 깨진 링크로 단정하지 않고 경고만 남깁니다.</li>
+        <li><b>깨진 링크</b>: 404·410·5xx·DNS 실패·시간 초과 — 재시도 후에도 실패하면 워크플로를 실패 처리해 알립니다.</li>
+        <li><b>오래된 확인일</b>: 마지막 확인일이 120일을 넘으면 '갱신 필요' 경고를 남깁니다.</li>
+        <li>결과는 Actions 작업 요약과 <code>link-check-report</code> artifact(Markdown)로 남습니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="contact">
+  <div class="wrap">
+    <div class="prose">
+      <h2>6. 정정 요청과 책임 고지</h2>
+      <p>잘못된 정보나 깨진 링크, 새로 추천할 사이트가 있다면 <a href="{esc(site["repo_url"])}/issues" target="_blank" rel="noopener noreferrer">GitHub 저장소의 Issues</a>로 알려 주세요. 확인 후 다음 갱신에 반영합니다.</p>
+      <h3>운영 원칙</h3>
+      <ul>
+        <li>배움지도는 어떤 학습 사이트와도 제휴·광고·후원 관계가 없습니다. 수록 사이트로 이동해도 배움지도가 수수료를 받지 않습니다.</li>
+        <li>'우리 아이 저장함'은 서버가 아니라 지금 쓰는 브라우저의 저장소(localStorage)에만 보관되며, 어디에도 전송되지 않습니다.</li>
+        <li>외부 사이트의 내용·요금·로그인 정책은 예고 없이 바뀔 수 있습니다. 카드의 마지막 확인일을 참고하고, 결제·가입 전에는 해당 사이트에서 한 번 더 확인해 주세요.</li>
+        <li>어린이의 개인정보 보호를 위해 저학년은 부모와 함께, 모든 사이트는 이용 시간을 정해 두고 쓰게 해 주세요.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="content-section" id="log">
+  <div class="wrap">
+    <div class="prose"><h2>업데이트 기록</h2></div>
+    <div class="table-wrap" style="max-width:780px">
+      <table class="log-table">
+        <thead><tr><th>날짜</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>{esc(site["last_verified"])}</td><td>최초 공개 — {total}곳 검증(EBS {ebs_n}곳 포함), 전 페이지 링크·배지 확인, 분기별 자동 링크 점검 워크플로 추가</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>'''
+
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebPage", "@id": canonical + "#webpage", "url": canonical, "name": title,
+             "description": desc, "inLanguage": "ko-KR", "isPartOf": {"@id": base + "#website"}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "배움지도", "item": base},
+                {"@type": "ListItem", "position": 2, "name": "선별·확인 기준", "item": canonical}]},
+        ],
+    }
+    return page_shell(data, "criteria", title, desc, canonical, graph, body, "criteria")
+
+
+# ---------------------------------------------------------------------------
+# 404 page
+# ---------------------------------------------------------------------------
+def build_404(data):
+    cats = data["categories"]
+    links = "".join(f'<a class="related-card" href="{c["page"]}"><span>{esc(c["name"])}</span>{icon("arrow-right")}</a>' for c in cats)
+    body = f'''<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>404 · 길을 잃었어요</span>
+    <h1>찾으시는 페이지가 없어요</h1>
+    <p class="page-lead">주소가 바뀌었거나 잘못 입력되었을 수 있습니다. 아래 과목 지도나 홈에서 다시 찾아보세요.</p>
+    <div class="hero-actions"><a class="btn" href="index.html">배움지도 홈으로</a><a class="btn btn-ghost" href="ebs.html">EBS 전용관 보기</a></div>
+  </div>
+</section>
+<section class="content-section"><div class="wrap"><div class="related-grid">{links}</div></div></section>'''
+    graph = {"@context": "https://schema.org", "@type": "WebPage", "name": "페이지를 찾을 수 없어요",
+             "description": "요청한 페이지를 찾을 수 없습니다.", "inLanguage": "ko-KR"}
+    html_doc = page_shell(data, "", "페이지를 찾을 수 없어요 | 배움지도", "요청한 페이지를 찾을 수 없습니다. 배움지도 홈에서 초등 무료 학습 사이트를 찾아보세요.",
+                          data["site"]["base_url"] + "404.html", graph, body, "404")
+    return html_doc.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">')
+
+
+# ---------------------------------------------------------------------------
+# sitemap / robots / extras
+# ---------------------------------------------------------------------------
+def build_sitemap(data):
+    base = data["site"]["base_url"]
+    last = data["site"]["last_verified"]
+    urls = [(base, "1.0", "weekly")]
+    for c in data["categories"]:
+        urls.append((base + c["page"], "0.8", "monthly"))
+    urls.append((base + "criteria.html", "0.4", "monthly"))
+    body = "\n".join(
+        f"  <url><loc>{esc(u)}</loc><lastmod>{last}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
+        for u, prio, freq in urls
+    )
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{body}
+</urlset>
+'''
+
+
+def build_robots(data):
+    base = data["site"]["base_url"]
+    return f"""User-agent: *
+Allow: /
+
+Sitemap: {base}sitemap.xml
+"""
+
+
+FAVICON = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#1e3a34"/>
+  <g fill="none" stroke="#f6f2e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 20 26 15l12 5 13-5v28l-13 5-12-5-13 5V20Z"/>
+    <path d="M26 15v28M38 20v28"/>
+  </g>
+  <circle cx="32" cy="30" r="5" fill="#f6f2e6"/>
+  <path d="m32 24 1.6 4.4L38 30l-4.4 1.6L32 36l-1.6-4.4L26 30l4.4-1.6L32 24Z" fill="#1e3a34"/>
+</svg>
+'''
+
+
+def main():
+    global VERIFIED_DATE
+    data = load_data()
+    VERIFIED_DATE = data["site"]["last_verified"]
+    written = []
+    pages = {"index.html": build_home(data)}
+    for c in data["categories"]:
+        pages[c["page"]] = build_category(data, c)
+    pages["criteria.html"] = build_criteria(data)
+    pages["404.html"] = build_404(data)
+    for name, content in pages.items():
+        (OUT / name).write_text(content, encoding="utf-8")
+        written.append(name)
+    (OUT / "sitemap.xml").write_text(build_sitemap(data), encoding="utf-8")
+    (OUT / "robots.txt").write_text(build_robots(data), encoding="utf-8")
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    assets = OUT / "assets"
+    assets.mkdir(exist_ok=True)
+    (assets / "favicon.svg").write_text(FAVICON, encoding="utf-8")
+    print("built:", ", ".join(written + ["sitemap.xml", "robots.txt", ".nojekyll", "assets/favicon.svg"]))
+    print("sites:", len(data["sites"]), "| categories:", len(data["categories"]))
+
+
+if __name__ == "__main__":
+    main()

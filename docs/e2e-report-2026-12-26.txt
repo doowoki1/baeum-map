@@ -1,0 +1,379 @@
+PASS 데이터: 수록 사이트 57곳 (실제 57)
+PASS 데이터: 사이트 id 중복 없음
+PASS 데이터: EBS 전용관 8곳 (실제 8)
+PASS 데이터: 모든 URL https
+PASS 데이터: ads 필드(선택)
+PASS 데이터: 요금 값 유효
+PASS 데이터: 로그인 값 유효
+PASS 데이터: verified(선택)
+PASS 데이터: 모든 카드에 직접 쓴 설명·활용 팁
+PASS 파일 존재: index.html
+PASS 파일 존재: ebs.html
+PASS 파일 존재: history.html
+PASS 파일 존재: science.html
+PASS 파일 존재: math.html
+PASS 파일 존재: reading.html
+PASS 파일 존재: english.html
+PASS 파일 존재: creative.html
+PASS 파일 존재: criteria.html
+PASS 파일 존재: 404.html
+PASS 파일 존재: sitemap.xml
+PASS 파일 존재: robots.txt
+PASS 파일 존재: assets/style.css
+PASS 파일 존재: assets/app.js
+PASS 파일 존재: assets/favicon.svg
+PASS 파일 존재: assets/og-image.png
+PASS 파일 존재: data/sites.json
+PASS 파일 존재: tools/build.py
+PASS 파일 존재: tools/check_links.py
+PASS 파일 존재: .github/workflows/check-links.yml
+PASS 파일 존재: README.md
+PASS index.html: title 일치 (배움지도 | 부모가 고른 초등 무료 학습 사이트)
+PASS index.html: title 40자 이하 (26)
+PASS index.html: meta description 80자 이하 (65)
+PASS index.html: canonical = https://doowoki1.github.io/baeum-map/
+PASS index.html: Open Graph / Twitter 카드
+PASS index.html: h1 정확히 1개
+PASS index.html: BreadcrumbList JSON-LD
+PASS index.html: CollectionPage JSON-LD
+PASS index.html: FAQPage JSON-LD
+PASS index.html: WebSite JSON-LD
+PASS index.html: 카드 57장 (실제 57)
+PASS index.html: 카드 id 중복 없음
+PASS index.html: 모든 카드 id가 데이터에 존재
+PASS index.html: 카드마다 '부모님 활용 팁'
+PASS index.html: 카드마다 '마지막 확인: 2026-12-26' 배지
+PASS index.html: 카드마다 저장 버튼
+PASS index.html: 카드마다 확인일 배지
+PASS index.html: 카드마다 '광고 없음' 배지
+PASS index.html: 외부 링크 70개 모두 target=_blank + noopener
+PASS index.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS ebs.html: title 일치 (EBS 초등·수학·영어·교양 한눈에 | 배움지도)
+PASS ebs.html: title 40자 이하 (26)
+PASS ebs.html: meta description 80자 이하 (75)
+PASS ebs.html: canonical = https://doowoki1.github.io/baeum-map/ebs.html
+PASS ebs.html: Open Graph / Twitter 카드
+PASS ebs.html: h1 정확히 1개
+PASS ebs.html: BreadcrumbList JSON-LD
+PASS ebs.html: CollectionPage JSON-LD
+PASS ebs.html: FAQPage JSON-LD
+PASS ebs.html: 카드 8장 (실제 8)
+PASS ebs.html: 카드 id 중복 없음
+PASS ebs.html: 모든 카드 id가 데이터에 존재
+PASS ebs.html: 카드마다 '부모님 활용 팁'
+PASS ebs.html: 카드마다 '마지막 확인: 2026-12-26' 배지
+PASS ebs.html: 카드마다 저장 버튼
+PASS ebs.html: 카드마다 확인일 배지
+PASS ebs.html: 카드마다 '광고 없음' 배지
+PASS ebs.html: 외부 링크 17개 모두 target=_blank + noopener
+PASS ebs.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS history.html: title 일치 (초등 역사·사회 무료 학습 사이트 모음 | 배움지도)
+PASS history.html: title 40자 이하 (28)
+PASS history.html: meta description 80자 이하 (75)
+PASS history.html: canonical = https://doowoki1.github.io/baeum-map/history.html
+PASS history.html: Open Graph / Twitter 카드
+PASS history.html: h1 정확히 1개
+PASS history.html: BreadcrumbList JSON-LD
+PASS history.html: CollectionPage JSON-LD
+PASS history.html: FAQPage JSON-LD
+PASS history.html: 카드 11장 (실제 11)
+PASS history.html: 카드 id 중복 없음
+PASS history.html: 모든 카드 id가 데이터에 존재
+PASS history.html: 카드마다 '부모님 활용 팁'
+PASS history.html: 카드마다 '마지막 확인: 2026-12-26' 배지
+PASS history.html: 카드마다 저장 버튼
+PASS history.html: 카드마다 확인일 배지
+PASS history.html: 카드마다 '광고 없음' 배지
+PASS history.html: 외부 링크 12개 모두 target=_blank + noopener
+PASS history.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS science.html: title 일치 (초등 과학·자연·우주 무료 학습 사이트 | 배움지도)
+PASS science.html: title 40자 이하 (28)
+PASS science.html: meta description 80자 이하 (72)
+PASS science.html: canonical = https://doowoki1.github.io/baeum-map/science.html
+PASS science.html: Open Graph / Twitter 카드
+PASS science.html: h1 정확히 1개
+PASS science.html: BreadcrumbList JSON-LD
+PASS science.html: CollectionPage JSON-LD
+PASS science.html: FAQPage JSON-LD
+PASS science.html: 카드 12장 (실제 12)
+PASS science.html: 카드 id 중복 없음
+PASS science.html: 모든 카드 id가 데이터에 존재
+PASS science.html: 카드마다 '부모님 활용 팁'
+PASS science.html: 카드마다 '마지막 확인: 2026-12-26' 배지
+PASS science.html: 카드마다 저장 버튼
+PASS science.html: 카드마다 확인일 배지
+PASS science.html: 카드마다 '광고 없음' 배지
+PASS science.html: 외부 링크 13개 모두 target=_blank + noopener
+PASS science.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS math.html: title 일치 (초등 수학·사고력 무료 학습 사이트 | 배움지도)
+PASS math.html: title 40자 이하 (26)
+PASS math.html: meta description 80자 이하 (73)
+PASS math.html: canonical = https://doowoki1.github.io/baeum-map/math.html
+PASS math.html: Open Graph / Twitter 카드
+PASS math.html: h1 정확히 1개
+PASS math.html: BreadcrumbList JSON-LD
+PASS math.html: CollectionPage JSON-LD
+PASS math.html: FAQPage JSON-LD
+PASS math.html: 카드 9장 (실제 9)
+PASS math.html: 카드 id 중복 없음
+PASS math.html: 모든 카드 id가 데이터에 존재
+PASS math.html: 카드마다 '부모님 활용 팁'
+PASS math.html: 카드마다 '마지막 확인: 2026-12-26' 배지
+PASS math.html: 카드마다 저장 버튼
+PASS math.html: 카드마다 확인일 배지
+PASS math.html: 카드마다 '광고 없음' 배지
+PASS math.html: 외부 링크 10개 모두 target=_blank + noopener
+PASS math.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS reading.html: title 일치 (초등 국어·독서·문해력 사이트 모음 | 배움지도)
+PASS reading.html: title 40자 이하 (26)
+PASS reading.html: meta description 80자 이하 (69)
+PASS reading.html: canonical = https://doowoki1.github.io/baeum-map/reading.html
+PASS reading.html: Open Graph / Twitter 카드
+PASS reading.html: h1 정확히 1개
+PASS reading.html: BreadcrumbList JSON-LD
+PASS reading.html: CollectionPage JSON-LD
+PASS reading.html: FAQPage JSON-LD
+PASS reading.html: 카드 8장 (실제 8)
+PASS reading.html: 카드 id 중복 없음
+PASS reading.html: 모든 카드 id가 데이터에 존재
+PASS reading.html: 카드마다 '부모님 활용 팁'
+PASS reading.html: 카드마다 '마지막 확인: 2026-12-26' 배지
+PASS reading.html: 카드마다 저장 버튼
+PASS reading.html: 카드마다 확인일 배지
+PASS reading.html: 카드마다 '광고 없음' 배지
+PASS reading.html: 외부 링크 9개 모두 target=_blank + noopener
+PASS reading.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS english.html: title 일치 (초등 영어 무료 학습 사이트 모음 | 배움지도)
+PASS english.html: title 40자 이하 (25)
+PASS english.html: meta description 80자 이하 (73)
+PASS english.html: canonical = https://doowoki1.github.io/baeum-map/english.html
+PASS english.html: Open Graph / Twitter 카드
+PASS english.html: h1 정확히 1개
+PASS english.html: BreadcrumbList JSON-LD
+PASS english.html: CollectionPage JSON-LD
+PASS english.html: FAQPage JSON-LD
+PASS english.html: 카드 6장 (실제 6)
+PASS english.html: 카드 id 중복 없음
+PASS english.html: 모든 카드 id가 데이터에 존재
+PASS english.html: 카드마다 '부모님 활용 팁'
+PASS english.html: 카드마다 '마지막 확인: 2026-12-26' 배지
+PASS english.html: 카드마다 저장 버튼
+PASS english.html: 카드마다 확인일 배지
+PASS english.html: 카드마다 '광고 없음' 배지
+PASS english.html: 외부 링크 7개 모두 target=_blank + noopener
+PASS english.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS creative.html: title 일치 (초등 코딩·디지털·예술 사이트 모음 | 배움지도)
+PASS creative.html: title 40자 이하 (26)
+PASS creative.html: meta description 80자 이하 (75)
+PASS creative.html: canonical = https://doowoki1.github.io/baeum-map/creative.html
+PASS creative.html: Open Graph / Twitter 카드
+PASS creative.html: h1 정확히 1개
+PASS creative.html: BreadcrumbList JSON-LD
+PASS creative.html: CollectionPage JSON-LD
+PASS creative.html: FAQPage JSON-LD
+PASS creative.html: 카드 10장 (실제 10)
+PASS creative.html: 카드 id 중복 없음
+PASS creative.html: 모든 카드 id가 데이터에 존재
+PASS creative.html: 카드마다 '부모님 활용 팁'
+PASS creative.html: 카드마다 '마지막 확인: 2026-12-26' 배지
+PASS creative.html: 카드마다 저장 버튼
+PASS creative.html: 카드마다 확인일 배지
+PASS creative.html: 카드마다 '광고 없음' 배지
+PASS creative.html: 외부 링크 11개 모두 target=_blank + noopener
+PASS creative.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS criteria.html: title 일치 (선별·확인 기준 | 배움지도)
+PASS criteria.html: title 40자 이하 (15)
+PASS criteria.html: meta description 80자 이하 (77)
+PASS criteria.html: canonical = https://doowoki1.github.io/baeum-map/criteria.html
+PASS criteria.html: Open Graph / Twitter 카드
+PASS criteria.html: h1 정확히 1개
+PASS criteria.html: BreadcrumbList JSON-LD
+PASS criteria.html: WebPage JSON-LD
+PASS criteria.html: 카드 0장 (실제 0)
+PASS criteria.html: 외부 링크 2개 모두 target=_blank + noopener
+PASS criteria.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS 404.html: title 일치 (페이지를 찾을 수 없어요 | 배움지도)
+PASS 404.html: title 40자 이하 (20)
+PASS 404.html: meta description 80자 이하 (49)
+PASS 404.html: canonical = https://doowoki1.github.io/baeum-map/404.html
+PASS 404.html: Open Graph / Twitter 카드
+PASS 404.html: h1 정확히 1개
+PASS 404.html: WebPage JSON-LD
+PASS 404.html: noindex
+PASS 404.html: 카드 0장 (실제 0)
+PASS 404.html: 외부 링크 1개 모두 target=_blank + noopener
+PASS 404.html: 외부 스크립트·이미지·폰트 없음 (자체 호스팅)
+PASS ebs.html: EBS 비교표 8행
+PASS ebs.html: 'EBS 서비스 한눈에 비교' 섹션
+PASS ebs.html: 핵심 EBS 서비스 포함
+PASS index.html: id="ebs-hub" 존재
+PASS index.html: id="routines" 존재
+PASS index.html: id="browse" 존재
+PASS index.html: id="faq" 존재
+PASS index.html: id="ebsHubGrid" 존재
+PASS index.html: id="allGrid" 존재
+PASS index.html: 주말 15분 코스 4개
+PASS index.html: '주말 15분 코스' 문구
+PASS index.html: 필터 '무가입만' 존재
+PASS index.html: 필터 '광고 없음만' 존재
+PASS index.html: 필터 '공공·공식만' 존재
+PASS index.html: 필터 '저장함만' 존재
+PASS criteria.html: id="badges" 존재
+PASS criteria.html: id="check" 존재
+PASS criteria.html: id="automation" 존재
+PASS criteria.html: id="contact" 존재
+PASS criteria.html: id="include" 존재
+PASS criteria.html: id="exclude" 존재
+PASS criteria.html: 자동 점검 방식 안내
+PASS 내부 링크·앵커·에셋 모두 존재 (문제 0: [])
+PASS sitemap.xml: URL 9개가 페이지와 일치
+PASS robots.txt: sitemap 주소
+PASS base_url 이 배움지도 GitHub Pages 주소
+PASS 링크 점검 로그: 57곳 · 깨진 링크 0 (broken=[])
+PASS [브라우저] index.html: title 로드
+PASS [브라우저] index.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] index.html: 카드 57장 표시 (실제 57)
+PASS [브라우저] index.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] index.html: 실패 요청 0 (실패: [])
+PASS [브라우저] index.html: 모든 리소스가 로컬
+PASS [브라우저] ebs.html: title 로드
+PASS [브라우저] ebs.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] ebs.html: 카드 8장 표시 (실제 8)
+PASS [브라우저] ebs.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] ebs.html: 실패 요청 0 (실패: [])
+PASS [브라우저] ebs.html: 모든 리소스가 로컬
+PASS [브라우저] history.html: title 로드
+PASS [브라우저] history.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] history.html: 카드 11장 표시 (실제 11)
+PASS [브라우저] history.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] history.html: 실패 요청 0 (실패: [])
+PASS [브라우저] history.html: 모든 리소스가 로컬
+PASS [브라우저] science.html: title 로드
+PASS [브라우저] science.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] science.html: 카드 12장 표시 (실제 12)
+PASS [브라우저] science.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] science.html: 실패 요청 0 (실패: [])
+PASS [브라우저] science.html: 모든 리소스가 로컬
+PASS [브라우저] math.html: title 로드
+PASS [브라우저] math.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] math.html: 카드 9장 표시 (실제 9)
+PASS [브라우저] math.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] math.html: 실패 요청 0 (실패: [])
+PASS [브라우저] math.html: 모든 리소스가 로컬
+PASS [브라우저] reading.html: title 로드
+PASS [브라우저] reading.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] reading.html: 카드 8장 표시 (실제 8)
+PASS [브라우저] reading.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] reading.html: 실패 요청 0 (실패: [])
+PASS [브라우저] reading.html: 모든 리소스가 로컬
+PASS [브라우저] english.html: title 로드
+PASS [브라우저] english.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] english.html: 카드 6장 표시 (실제 6)
+PASS [브라우저] english.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] english.html: 실패 요청 0 (실패: [])
+PASS [브라우저] english.html: 모든 리소스가 로컬
+PASS [브라우저] creative.html: title 로드
+PASS [브라우저] creative.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] creative.html: 카드 10장 표시 (실제 10)
+PASS [브라우저] creative.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] creative.html: 실패 요청 0 (실패: [])
+PASS [브라우저] creative.html: 모든 리소스가 로컬
+PASS [브라우저] criteria.html: title 로드
+PASS [브라우저] criteria.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] criteria.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] criteria.html: 실패 요청 0 (실패: [])
+PASS [브라우저] criteria.html: 모든 리소스가 로컬
+PASS [브라우저] 404.html: title 로드
+PASS [브라우저] 404.html: 1280px 가로 넘침 없음 (1280/1280)
+PASS [브라우저] 404.html: 콘솔 오류 0 (오류: [])
+PASS [브라우저] 404.html: 실패 요청 0 (실패: [])
+PASS [브라우저] 404.html: 모든 리소스가 로컬
+PASS 홈: EBS 전용관 그리드 8장
+PASS 홈: 과목별 그리드 49장
+PASS 홈: 결과 수 57곳 표시
+PASS 검색 '분수': 결과 있음 (2곳)
+PASS 검색 '분수': PhET·Mathigon 포함
+PASS 검색 '분수': 모든 결과에 검색어 포함
+PASS 검색 '분수': 결과 수 표시 일치 (2)
+PASS 검색 '약수': EBSMath 포함 (['ebsmath'])
+PASS 검색 '펭톡': AI 펭톡 1곳
+PASS 검색 '역사': 우리역사넷·국립중앙박물관 포함
+PASS 검색 '주말'(활용 팁 본문 검색): 11곳
+PASS 검색 결과 없음: 0곳
+PASS 검색 결과 없음: 빈 상태 안내 표시
+PASS 빈 상태 [필터 초기화]: 57곳 복귀
+PASS 초기화: 검색창 비움
+PASS 검색어 지우기 버튼: 57곳 복귀
+PASS 과목 필터 '역사·사회': EBS 섹션 숨김
+PASS 과목 필터 '역사·사회': 과목 그리드 표시
+PASS 다중 필터(역사·초5~6·무가입): 8곳
+PASS 다중 필터: 표시된 모든 카드가 세 조건을 모두 만족
+PASS 다중 필터: 결과 수 일치
+PASS 다중 필터+유형(영상): 5곳
+PASS 다중 필터+유형: 모든 카드에 '영상' 태그
+PASS 필터 초기화: 57곳·EBS 섹션 복귀
+PASS 과목 필터 'EBS 전용관': 과목 그리드 숨김
+PASS 과목 필터 'EBS 전용관': EBS 섹션 표시
+PASS 과목 필터 'EBS 전용관': 8곳 모두 EBS
+PASS 토글 '광고 없음만': 57곳 모두 광고 없음
+PASS 토글 '공공·공식만': 51곳 (실제 51)
+PASS 토글 '공공·공식만': 모든 카드 official
+PASS 토글 '저장함만'(비어 있음): 0곳 + 빈 상태
+PASS 저장: 헤더 저장함 개수 1
+PASS 저장: 버튼 aria-pressed=true
+PASS 저장: 토스트 안내
+PASS 저장: localStorage 값 (["ebs-primary"])
+PASS 저장 유지: 새로고침 후에도 1
+PASS 저장 유지: 카드 버튼 pressed 유지
+PASS 드로어: 열림
+PASS 드로어: 저장한 1곳 표시
+PASS 드로어: 'EBS 초등' 표시
+PASS 드로어: 슬라이드 패널
+PASS 드로어: ESC로 닫힘
+PASS 저장함만 필터: 저장한 1곳만 표시 (['ebs-primary'])
+PASS 저장 유지: 두 번째 새로고침에도 1
+PASS 저장함만 필터(새로고침 후): 1곳
+PASS 저장 취소: 헤더 0
+PASS 저장 취소: 저장함만 필터 빈 상태
+PASS 저장 취소 유지: 새로고침 후 0
+PASS 드로어: 빈 상태 안내
+PASS 홈 상호작용: 콘솔 오류 0 ([])
+PASS 홈 상호작용: 실패 요청 0 ([])
+PASS ebs.html: 카드 8장
+PASS ebs.html: 비교표 8행
+PASS ebs.html: FAQ 5개
+PASS ebs.html: h1 문구
+PASS ebs.html: '무가입만' 필터 → 지식채널e·다큐프라임 (['ebs-jisike', 'ebs-docuprime'])
+PASS ebs.html: 콘솔·요청 오류 0 ([], [])
+PASS history.html: 학년+무가입 필터 동작
+PASS criteria.html: 배지 표 8행
+PASS criteria.html: 콘솔·요청 오류 0
+PASS [모바일 390] index.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] index.html: 콘솔·요청 오류 0
+PASS [모바일 390] ebs.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] ebs.html: 콘솔·요청 오류 0
+PASS [모바일 390] history.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] history.html: 콘솔·요청 오류 0
+PASS [모바일 390] science.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] science.html: 콘솔·요청 오류 0
+PASS [모바일 390] math.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] math.html: 콘솔·요청 오류 0
+PASS [모바일 390] reading.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] reading.html: 콘솔·요청 오류 0
+PASS [모바일 390] english.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] english.html: 콘솔·요청 오류 0
+PASS [모바일 390] creative.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] creative.html: 콘솔·요청 오류 0
+PASS [모바일 390] criteria.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] criteria.html: 콘솔·요청 오류 0
+PASS [모바일 390] 404.html: 가로 넘침 없음 (390/390)
+PASS [모바일 390] 404.html: 콘솔·요청 오류 0
+PASS 모바일: 메뉴 토글 열림
+PASS 모바일: 메뉴 링크 표시
+PASS 모바일: 저장함 드로어가 화면 안에 ({'x': 0, 'y': 0, 'width': 390, 'height': 844})
+PASS 모바일: 드로어에 저장한 EBSMath 표시
+PASS 모바일 상호작용: 콘솔·요청 오류 0 ([], [])
+PASS 모바일 ebs.html: 콘솔·요청 오류 0
+PASS 스크린샷 19장 저장 완료 (누락 [])
+
+TOTAL: 377 passed, 0 failed
