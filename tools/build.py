@@ -89,7 +89,7 @@ def search_text(s, cats_by_id):
         "해외(영어) 영어" if s["region"] == "해외" else s["region"],
         s["cost"] if s["cost"] != "무료" else "", s["login"], s["ads"],
         "공식 공공" if s["official"] else "",
-        s.get("kind", ""), s.get("why", ""),
+        s.get("kind", ""), " ".join(s.get("skills", [])),
     ]
     return " ".join(pieces).lower()
 
@@ -118,13 +118,14 @@ def card_html(s, cats_by_id):
     rest_badges.append(f'<span class="badge b-date">{icon("calendar")}{esc(LAST_CHECKED_TEXT)}: {esc(VERIFIED_DATE)}</span>')
 
     tags = [f'<span class="tag grade">{esc(g)}</span>' for g in s["grades"]] + \
-           [f'<span class="tag format">{esc(f)}</span>' for f in s["formats"]]
+           [f'<span class="tag format">{esc(f)}</span>' for f in s["formats"]] + \
+           [f'<span class="tag skill">{esc(k)}</span>' for k in s.get("skills", [])]
 
     return f'''<article class="card" id="site-{esc(s["id"])}" data-id="{esc(s["id"])}"
   data-cats="{esc(" ".join(s["cats"]))}" data-grades="{esc("|".join(s["grades"]))}"
   data-formats="{esc("|".join(s["formats"]))}" data-region="{esc(s["region"])}"
   data-cost="{esc(s["cost"])}" data-login="{esc(s["login"])}" data-ads="{esc(s["ads"])}"
-  data-official="{"1" if s["official"] else "0"}" data-kind="{esc(s.get("kind", "학습 사이트"))}"
+  data-official="{"1" if s["official"] else "0"}" data-kind="{esc(s.get("kind", "학습 사이트"))}" data-skills="{esc("|".join(s.get("skills", [])))}"
   data-search="{esc(search_text(s, cats_by_id))}" data-search-tip="{esc(s["tip"].lower())}">
   <div class="card-top">
     <span class="cat-tag">{icon(primary["icon"])}{esc(primary["name"])}</span>
@@ -139,6 +140,7 @@ def card_html(s, cats_by_id):
   <p class="why"><strong>왜 좋은가요?</strong> {esc(s.get("why", ""))}</p>
   <div class="badges">{"".join(core_badges)}</div>
   <p class="tip-line">{icon("sparkle")}<span>{esc(s["tip"])}</span></p>
+  <p class="safety-line">{icon("shield")}<span>{esc(s.get("safety", ""))}</span></p>
   <details class="card-more"><summary>자세히 보기</summary><div class="badges">{"".join(rest_badges)}</div><div class="tags">{"".join(tags)}</div></details>
   <a class="card-open" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" aria-label="{esc(s["name"])} {open_label} (새 창)">{open_label}{icon("external")}</a>
 </article>'''
@@ -215,9 +217,8 @@ def drawer_html(data):
         slim.append({
             "id": s["id"], "name": s["name"], "url": s["url"],
             "catNames": [c["name"] for c in data["categories"] if c["id"] in s["cats"]],
-            "cost": s["cost"], "login": s["login"], "why": s.get("why", ""),
-            "kind": s.get("kind", "학습 사이트"), "grades": s["grades"], "ads": s["ads"],
-            "official": s["official"], "region": s["region"],
+            "cost": s["cost"], "login": s["login"], "skills": s.get("skills", []),
+            "kind": s.get("kind", "학습 사이트"), "ads": s["ads"],
         })
     payload = {"sites": slim, "categories": [{"id": c["id"], "name": c["name"], "page": c["page"]} for c in data["categories"]]}
     payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
@@ -247,7 +248,12 @@ FORMAT_ORDER = ["영상", "퀴즈·실습", "읽을거리", "체험·게임"]
 REGION_ORDER = ["국내", "해외"]
 
 
+SKILL_ORDER = ["받아쓰기","구구단","연산","도형","분수","한자","파닉스","영어듣기","독서록","한글","타자","블록코딩","역사인물","지도","날씨","우주","공룡","명화","악기","체험학습"]
+
 def toolbar_html(show_categories: bool, categories, total: int, source_sites, placeholder: str) -> str:
+    skill_options = "".join(
+        f'<option value="{esc(k)}">{esc(k)} ({len([s for s in source_sites if k in s.get("skills", [])])})</option>'
+        for k in SKILL_ORDER if any(k in s.get("skills", []) for s in source_sites))
     cat_row = ""
     if show_categories:
         chips = [f'<button class="chip" type="button" data-cat="all" aria-pressed="true">전체 <span class="chip-count">{len(source_sites)}</span></button>']
@@ -303,6 +309,8 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
       <button class="chip toggle-chip" type="button" data-toggle="saved" aria-pressed="false">저장함만</button>
       <button class="chip toggle-chip" type="button" data-toggle="material" aria-pressed="false">학습 자료만 (앱·행사 제외)</button>
     </div>
+    <label class="skill-label">스킬 <select id="skillSelect" aria-label="스킬 태그로 찾기"><option value="all">전체 스킬</option>{skill_options}</select></label>
+    <button class="reset-btn" type="button" id="sharePage">이 화면 공유</button>
     <button class="reset-btn" type="button" id="resetFilters">필터 초기화</button>
   </div>
   </div>
@@ -461,22 +469,23 @@ def first3_score(s, grade):
 
 
 def first3_reason(s):
-    bits = []
-    if s["login"] == "무가입 바로 열기":
-        bits.append("무가입")
-    if s["ads"] == "광고 없음":
-        bits.append("광고 없음")
+    bits = [s["login"], s["ads"]]
     if s["official"]:
         bits.append("공공·공식")
-    if s["region"] == "국내":
-        bits.append("국내")
-    return " · ".join(bits) if bits else "학년 적합"
+    return " · ".join(bits)
+
+
+def first3_why(s):
+    skills = "·".join(s.get("skills", [])[:3])
+    fmts = "·".join(s["formats"][:2])
+    lead = skills or fmts
+    return f"왜 이곳: {lead}을(를) {fmts}로 바로 시작할 수 있어요." if lead else "왜 이곳: 학년에 맞춰 바로 시작할 수 있어요."
 
 
 def first3_section(data):
     cats = data["categories"]
     sites = data["sites"]
-    grades = ["초1~2", "초3~4", "초5~6"]
+    grades = ["초1~2", "초3~4", "초5~6", "중등 확장"]
     tabs = "".join(
         f'<button class="chip first3-tab" type="button" data-first3-grade="{esc(g)}" '
         f'aria-pressed="{"true" if g == "초3~4" else "false"}">{esc(g)}</button>' for g in grades
@@ -494,14 +503,14 @@ def first3_section(data):
                 items.append(
                     f'<li><span class="num">{i}</span><span class="first3-item">'
                     f'<a href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a>'
-                    f'<small>{esc(first3_reason(s))}</small></span>'
+                    f'<small>{esc(first3_why(s))}</small><small>{esc(first3_reason(s))}</small></span>'
                     f'<button class="save-btn save-btn-sm" type="button" data-save="{esc(s["id"])}" aria-pressed="false" '
                     f'aria-label="우리 아이 저장함에 담기: {esc(s["name"])}">{icon("star")}<span class="save-label">저장</span></button></li>'
                 )
             rows.append(
                 f'<article class="first3-card"><h3>{icon(c["icon"])}{esc(c["name"])}</h3>'
                 f'<ol>{"".join(items)}</ol>'
-                f'<a class="first3-more" href="{c["page"]}">이 과목 전체 보기 {icon("arrow-right")}</a></article>'
+                f'<a class="first3-more" href="{c["page"]}?grade={quote(g)}#browse">이 과목 전체 보기 {icon("arrow-right")}</a></article>'
             )
         hidden = "" if g == "초3~4" else " hidden"
         panels.append(f'<div class="first3-panel" data-first3-panel="{esc(g)}"{hidden}><div class="first3-grid">{"".join(rows)}</div></div>')
@@ -511,7 +520,7 @@ def first3_section(data):
       <div>
         <span class="kicker">고민 없이 시작하기</span>
         <h2 id="first3Heading">학년·과목별 첫 3곳만 찍어 드려요</h2>
-        <p class="section-desc">무가입·광고 없음·공공·공식·학년 적합 순으로 골랐어요. 앱과 행사·신청 페이지는 뺐습니다. 이 순서대로 열어 보시고, 더 보고 싶을 때 아래 전체 목록을 보세요.</p>
+        <p class="section-desc">학년 적합·공공 여부·광고·가입 조건을 함께 점수화해 골랐어요. 로그인 필요한 곳은 각 항목 아래에 그대로 표시했습니다. 앱과 행사·신청 페이지는 뺐습니다.</p>
       </div>
     </div>
     <div class="today-pick" id="todayPick" hidden></div>
@@ -522,6 +531,58 @@ def first3_section(data):
     {"".join(panels)}
   </div>
 </section>'''
+
+
+PURPOSES = [
+    ("homework", "숙제 자료", "오늘 숙제 근거를 빨리 찾을 때",
+     ["encykorea", "kdict", "ebs-primary"],
+     "백과에서 근거 한 줄 → 사전에서 낱말 확인 → EBS 강좌로 개념 마무리 (15분)"),
+    ("weekend", "주말·방학", "주말·방학에 길게 놀며 배울 때",
+     ["nie", "google-arts", "chromemusiclab"],
+     "생태 관찰 → 미술관 감상 → 음악 실험으로 한나절 코스"),
+    ("review", "예습·복습", "배운 단원을 다시 확인할 때",
+     ["ebs-primary", "askmath", "khan-ko"],
+     "EBS 강좌 1편 → 진단으로 약점 확인 → 연습문제로 복습"),
+    ("basics", "기초(한글·셈·파닉스)", "한글·셈·파닉스 기초를 다질 때",
+     ["ebs-literacy", "toctocmath", "starfall"],
+     "문해력 10분 → 수학 게임 10분 → 파닉스 노래·게임 10분"),
+    ("interest", "흥미 탐색", "아이가 좋아하는 주제를 찾을 때",
+     ["spaceplace", "natgeo-kids", "entry"],
+     "우주 → 동물·자연 → 코딩 작품 구경으로 관심사 찾기"),
+]
+
+
+def purpose_section(data):
+    idx = {s["id"]: s for s in data["sites"]}
+    chips, panels = [], []
+    for i, (pid, label, desc, ids, course) in enumerate(PURPOSES):
+        chips.append(f'<button class="chip purpose-chip" type="button" data-purpose="{pid}" aria-pressed="{"true" if i == 0 else "false"}">{esc(label)}</button>')
+        items = []
+        for n, sid in enumerate(ids, 1):
+            s = idx[sid]
+            items.append(
+                f'<li><span class="num">{n}</span><span class="first3-item">'
+                f'<a href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}</a>'
+                f'<small>{esc(first3_why(s))}</small><small>{esc(first3_reason(s))}</small></span>'
+                f'<button class="save-btn save-btn-sm" type="button" data-save="{esc(s["id"])}" aria-pressed="false" '
+                f'aria-label="우리 아이 저장함에 담기: {esc(s["name"])}">{icon("star")}<span class="save-label">저장</span></button></li>')
+        hidden = "" if i == 0 else " hidden"
+        panels.append(
+            f'<div class="purpose-panel" data-purpose-panel="{pid}"{hidden}>'
+            f'<p class="purpose-desc">{esc(desc)} — 이 순서대로 열어 보세요.</p>'
+            f'<article class="first3-card purpose-card"><ol>{"".join(items)}</ol>'
+            f'<p class="purpose-course"><strong>코스 1개</strong> {esc(course)}</p></article></div>')
+    return f"""<section class="section purpose" id="purpose" aria-labelledby="purposeHeading">
+  <div class="wrap">
+    <div class="section-head"><div>
+      <span class="kicker">상황으로 바로 찾기</span>
+      <h2 id="purposeHeading">지금 필요한 것부터 고르세요</h2>
+      <p class="section-desc">숙제·주말·복습처럼 부모가 실제로 묻는 말로 들어오는 문입니다. 목적마다 3곳과 코스 1개를 찍어 드려요.</p>
+    </div></div>
+    <div class="chip-group purpose-chips" role="group" aria-label="목적 선택">{"".join(chips)}</div>
+    {"".join(panels)}
+  </div>
+</section>"""
 
 # ---------------------------------------------------------------------------
 # Home page
@@ -692,7 +753,7 @@ def build_home(data):
   </div>
 </section>'''
 
-    body = hero + grade_section + first3_section(data) + routines_section + browse + ebs_hub + criteria_cta + faq_section
+    body = hero + grade_section + purpose_section(data) + first3_section(data) + routines_section + browse + ebs_hub + criteria_cta + faq_section
 
     graph = {
         "@context": "https://schema.org",
