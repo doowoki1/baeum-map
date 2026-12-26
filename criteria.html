@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://doowoki1.github.io/baeum-map/assets/og-image.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="assets/style.css?v=20261226-11">
+<link rel="stylesheet" href="assets/style.css?v=20261226-12">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://doowoki1.github.io/baeum-map/criteria.html#webpage", "url": "https://doowoki1.github.io/baeum-map/criteria.html", "name": "선별·확인 기준 | 배움지도", "description": "배움지도 선별·확인 기준 — 무가입·광고 여부와 추천 유튜브 채널의 구분, 배지, 매주 링크 점검 방식을 안내합니다.", "inLanguage": "ko-KR", "isPartOf": {"@id": "https://doowoki1.github.io/baeum-map/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "배움지도", "item": "https://doowoki1.github.io/baeum-map/"}, {"@type": "ListItem", "position": 2, "name": "선별·확인 기준", "item": "https://doowoki1.github.io/baeum-map/criteria.html"}]}]}</script>
 </head>
 <body data-page="criteria" data-page-cat="">
@@ -132,15 +132,23 @@
         <thead><tr><th>항목</th><th>점수</th></tr></thead>
         <tbody>
           <tr><td>가입 조건</td><td>무가입 바로 열기 +3 · 일부 로그인 +1 · 무료 가입 필요 0</td></tr>
-          <tr><td>광고</td><td>광고 없음 +3 · 일부 광고 +1 · 유튜브는 후보에서 제외</td></tr>
+          <tr><td>광고</td><td>광고 없음 +3 · 일부 광고 +1 · 유튜브 채널 −3 (후보에는 남지만 뒤로 밀림)</td></tr>
           <tr><td>공식·공공</td><td>공식·공공이면 +3</td></tr>
           <tr><td>지역</td><td>국내면 +2 (해외는 0)</td></tr>
           <tr><td>요금</td><td>무료가 아니면(부분 유료 등) −2</td></tr>
           <tr><td>나이 적합도</td><td>대상 나이 범위가 좁을수록 최대 +3 (중등 확장 태그는 세지 않음)</td></tr>
           <tr><td>형식 다양성</td><td>영상·퀴즈·읽을거리·체험 중 갖춘 형식 수 × 0.1 (최대 +0.3)</td></tr>
-          <tr><td>예외 조정</td><td>유아 수학·영어, 초5~6 국어처럼 부모 눈에 어긋난 추천은 특정 사이트를 올리거나 내려 조정합니다. 예: 유아 수학은 수학 전용 놀이를 먼저, 초5~6 국어는 사전·기관보다 바로 읽을 수 있는 곳을 먼저 둡니다.</td></tr>
+          <tr><td>수동 조정</td><td>기본 점수만으로 부모 눈에 어긋나는 곳은 아래 공개표의 사이트만 올리거나 내립니다. 표에 없는 사이트는 수동 조정이 없습니다.</td></tr>
           <tr><td>동점 처리</td><td>점수가 같으면 데이터에 먼저 실린 순서대로 둡니다. 인기순이 아닙니다.</td></tr>
         </tbody>
+      </table>
+    </div>
+    <h3 style="margin:18px 0 8px;color:var(--forest)">수동 조정이 있는 곳 전부 공개합니다</h3>
+    <p style="font-size:14px;color:var(--ink-soft);margin:0 0 10px">아래 표가 수동 조정의 전부입니다. 기본 점수에 조정 점수를 더한 최종 점수로 줄을 세우고, 최종 순위는 홈에서 그 나이·과목(수준 전체)을 골랐을 때의 자리입니다. 수준을 고르면 그 수준 안에서 다시 줄을 세웁니다.</p>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <table class="legend-table" style="min-width:760px">
+        <thead><tr><th>적용 맥락</th><th>사이트</th><th>기본 점수</th><th>수동 조정</th><th>조정 이유</th><th>최종 점수·순위</th></tr></thead>
+        <tbody><tr><td>유아 만 3~4세 · 수학·사고력</td><td>CBeebies (BBC)</td><td>10.2</td><td>-5</td><td>영어·놀이 채널이라 수학 전용 놀이(Topmarks 등)가 먼저 오게 내림</td><td>5.2점 · 3위 / 5곳</td></tr><tr><td>유아 만 5~7세 · 수학·사고력</td><td>CBeebies (BBC)</td><td>10.2</td><td>-5</td><td>영어·놀이 채널이라 수학 전용 놀이(Topmarks 등)가 먼저 오게 내림</td><td>5.2점 · 7위 / 10곳</td></tr><tr><td>유아 만 3~4세 · 수학·사고력</td><td>PBS Kids</td><td>9.2</td><td>-3</td><td>캐릭터 놀이 채널이라 수학 전용 곳이 먼저 오게 내림</td><td>6.2점 · 2위 / 5곳</td></tr><tr><td>유아 만 5~7세 · 수학·사고력</td><td>PBS Kids</td><td>9.2</td><td>-3</td><td>캐릭터 놀이 채널이라 수학 전용 곳이 먼저 오게 내림</td><td>6.2점 · 6위 / 10곳</td></tr><tr><td>초1~2 · 수학·사고력</td><td>PBS Kids</td><td>9.2</td><td>-3</td><td>캐릭터 놀이 채널이라 수학 전용 곳이 먼저 오게 내림</td><td>6.2점 · 8위 / 15곳</td></tr><tr><td>초3~4 · 수학·사고력</td><td>PBS Kids</td><td>9.2</td><td>-3</td><td>캐릭터 놀이 채널이라 수학 전용 곳이 먼저 오게 내림</td><td>6.2점 · 13위 / 20곳</td></tr><tr><td>유아 만 3~4세 · 수학·사고력</td><td>Topmarks 수세기 게임</td><td>4.1</td><td>+3</td><td>유아 수학은 수 세기·수 감각 전용 놀이를 먼저 올림</td><td>7.1점 · 1위 / 5곳</td></tr><tr><td>유아 만 5~7세 · 수학·사고력</td><td>Topmarks 수세기 게임</td><td>4.1</td><td>+3</td><td>유아 수학은 수 세기·수 감각 전용 놀이를 먼저 올림</td><td>7.1점 · 4위 / 10곳</td></tr><tr><td>유아 만 5~7세 · 수학·사고력</td><td>Math Learning Center 수학 도구</td><td>6.2</td><td>+3</td><td>유아 수학은 수 세기·수 감각 전용 놀이를 먼저 올림</td><td>9.2점 · 1위 / 10곳</td></tr><tr><td>유아 만 5~7세 · 수학·사고력</td><td>ABCya</td><td>2.1</td><td>+3</td><td>유아 수학은 수 세기·수 감각 전용 놀이를 먼저 올림</td><td>5.1점 · 8위 / 10곳</td></tr><tr><td>유아 만 5~7세 · 수학·사고력</td><td>ICT Games</td><td>4.1</td><td>+3</td><td>유아 수학은 수 세기·수 감각 전용 놀이를 먼저 올림</td><td>7.1점 · 5위 / 10곳</td></tr><tr><td>유아 만 5~7세 · 영어</td><td>CBeebies (BBC)</td><td>10.2</td><td>-2</td><td>그림책·파닉스 전용 곳이 먼저 오게 내림</td><td>8.2점 · 5위 / 17곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>한국민족문화대백과사전</td><td>13.1</td><td>-6</td><td>사전·기관보다 아이가 바로 틀 수 있는 독서·문해력 곳을 먼저 둠</td><td>7.1점 · 8위 / 15곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>우리말샘</td><td>13.1</td><td>-6</td><td>사전·기관보다 아이가 바로 틀 수 있는 독서·문해력 곳을 먼저 둠</td><td>7.1점 · 9위 / 15곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>표준국어대사전</td><td>12.1</td><td>-6</td><td>사전·기관보다 아이가 바로 틀 수 있는 독서·문해력 곳을 먼저 둠</td><td>6.1점 · 10위 / 15곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>국립국어원</td><td>12.1</td><td>-6</td><td>사전·기관보다 아이가 바로 틀 수 있는 독서·문해력 곳을 먼저 둠</td><td>6.1점 · 11위 / 15곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>국립중앙도서관</td><td>12.1</td><td>-6</td><td>사전·기관보다 아이가 바로 틀 수 있는 독서·문해력 곳을 먼저 둠</td><td>6.1점 · 12위 / 15곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>독서로</td><td>9.3</td><td>+3</td><td>바로 읽고 활동할 수 있는 독서·문해력 곳을 먼저 올림</td><td>12.3점 · 2위 / 15곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>EBS 초등 문해력</td><td>7.2</td><td>+3</td><td>바로 읽고 활동할 수 있는 독서·문해력 곳을 먼저 올림</td><td>10.2점 · 5위 / 15곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>국립어린이청소년도서관</td><td>11.2</td><td>+3</td><td>바로 읽고 활동할 수 있는 독서·문해력 곳을 먼저 올림</td><td>14.2점 · 1위 / 15곳</td></tr><tr><td>초5~6 · 국어·독서·문해력</td><td>어린이도서연구회</td><td>8.1</td><td>+3</td><td>바로 읽고 활동할 수 있는 독서·문해력 곳을 먼저 올림</td><td>11.1점 · 3위 / 15곳</td></tr></tbody>
       </table>
     </div>
     <p style="font-size:13px;color:var(--muted);margin:0">점수는 고르기 쉽게 줄 세운 기준일 뿐, 아이에게 맞는지는 카드 설명과 활용 팁을 보고 부모가 마지막으로 정해 주세요.</p>
@@ -269,7 +277,7 @@
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
-<script src="assets/data.js?v=20261226-11" defer></script>
-<script src="assets/app.js?v=20261226-11" defer></script>
+<script src="assets/data.js?v=20261226-12" defer></script>
+<script src="assets/app.js?v=20261226-12" defer></script>
 </body>
 </html>
