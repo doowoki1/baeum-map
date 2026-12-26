@@ -123,13 +123,13 @@ def card_html(s, cats_by_id):
     is_yt = s["ads"].startswith("유튜브")
     ads_cls = "b-noads" if s["ads"] == "광고 없음" else ("b-youtube" if is_yt else "b-adssome")
     region_label = "해외(영어)" if s["region"] == "해외" else s["region"]
-    core_badges = [
-        f'<span class="badge {login_cls}">{esc(s["login"])}</span>',
-        f'<span class="badge {ads_cls}">{esc(s["ads"])}</span>',
-    ]
+    # 무가입·광고 배지는 카드에서 빼고 '자세히' 안에만 둔다 (필터·선정 이유는 유지)
+    core_badges = []
     if s.get("kind") and s["kind"] != "학습 사이트":
         core_badges.append(f'<span class="badge b-kind">{esc(s["kind"])}</span>')
     rest_badges = [
+        f'<span class="badge {login_cls}">{esc(s["login"])}</span>',
+        f'<span class="badge {ads_cls}">{esc(s["ads"])}</span>',
         f'<span class="badge b-region {region_cls}">{esc(region_label)}</span>',
         f'<span class="badge {cost_cls}">{esc(s["cost"])}</span>',
     ]
@@ -156,9 +156,8 @@ def card_html(s, cats_by_id):
   </div>
   <h3><a class="site-name" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" aria-label="{esc(s["name"])} (새 창에서 열기)">{site_icon_html(s, primary["id"])}<span>{esc(s["name"])}</span>{icon("external")}</a></h3>
   <p class="host">{esc(site_host(s["url"]))}</p>
-  <p class="desc">{esc(first_sentence(s["desc"]))}</p>
-  <p class="why">{esc(s.get("why", ""))}</p>
-  <div class="badges">{"".join(core_badges)}</div>
+  <p class="desc">{esc(short_desc(s))}</p>
+  {f'<div class="badges">{"".join(core_badges)}</div>' if core_badges else ''}
   <details class="card-more"><summary>자세히</summary>
     <p class="desc-full">{esc(s["desc"])}</p>
     <p class="tip-line">{icon("sparkle")}<span>{esc(s["tip"])}</span></p>
@@ -237,7 +236,7 @@ def drawer_html(data):
         slim.append({
             "id": s["id"], "name": s["name"], "url": s["url"],
             "catNames": [c["name"] for c in data["categories"] if c["id"] in s["cats"]],
-            "cost": s["cost"], "login": s["login"], "skills": s.get("skills", []), "desc": first_sentence(s["desc"]),
+            "cost": s["cost"], "login": s["login"], "skills": s.get("skills", []), "desc": short_desc(s),
             "kind": s.get("kind", "학습 사이트"), "ads": s["ads"],
             "g": [GRADE_ORDER.index(x) for x in s["grades"]],
             "c": [next(i for i, c in enumerate(data["categories"]) if c["id"] == x) for x in s["cats"]],
@@ -264,7 +263,7 @@ def drawer_html(data):
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로">{icon("arrow-up")}</button>
 <script type="application/json" id="siteData">{payload_json}</script>
-<script src="assets/app.js?v=20261226-7" defer></script>'''
+<script src="assets/app.js?v=20261226-8" defer></script>'''
 
 
 GRADE_ORDER = ["유아 3~4세", "유아 5~7세", "초1~2", "초3~4", "초5~6", "중등 확장"]
@@ -433,6 +432,11 @@ def first_sentence(text: str) -> str:
     return m.group(0) if m else text.strip()[:90]
 
 
+def short_desc(s) -> str:
+    """카드용 한 문장: desc 특징 + why 장점을 합친 short 필드."""
+    return s.get("short") or first_sentence(s["desc"])
+
+
 def analytics_head() -> str:
     """GA4·Search Console 자리. ID가 비어 있으면 아무것도 넣지 않는다(전송 없음)."""
     parts = []
@@ -479,7 +483,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{esc(base)}assets/og-image.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=20261226-7">{analytics_head()}
+<link rel="stylesheet" href="assets/style.css?v=20261226-8">{analytics_head()}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body data-page="{esc(page_kind)}" data-page-cat="{esc(cat_id)}">
@@ -572,7 +576,7 @@ def first3_section(data):
                 items.append(
                     f'<li><span class="num">{i}</span><span class="first3-item">'
                     f'<a class="site-name" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" data-track-first3 data-site-id="{esc(s["id"])}" data-site-name="{esc(s["name"])}" data-cat="{esc(c["id"])}" data-grade="{esc(g)}" data-rank="{i}">{site_icon_html(s, c["id"])}<span>{esc(s["name"])}</span></a>'
-                    f'<small class="first3-desc">{esc(first_sentence(s["desc"]))}</small>'
+                    f'<small class="first3-desc">{esc(short_desc(s))}</small>'
                     f'<span class="skill-tags">{skill_tags}</span>'
                     f'<small>{esc("·".join(s["formats"][:2]))} · {esc(first3_reason(s))}</small></span>'
                     f'<button class="save-btn save-btn-sm" type="button" data-save="{esc(s["id"])}" aria-pressed="false" '
