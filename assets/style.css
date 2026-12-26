@@ -967,19 +967,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .reset-btn { min-height: 44px; }
 }
 
-/* v15 (2026-12-26): 첫 화면 제목 줄바꿈·체크리스트 인쇄 버튼 정렬 */
-.hero h1, .hero-age h1 { word-break: keep-all; overflow-wrap: break-word; }
-.hero-line2 { white-space: nowrap; }
-.action-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; max-width: 860px; }
-.action-row .more-list-link { flex: 1 1 420px; max-width: none; }
-.action-row .print-checklist { flex: 0 0 auto; min-height: 52px; padding: 10px 18px; border-radius: 14px; font-weight: 800; font-size: 14px; white-space: nowrap; }
-.action-row .print-checklist:hover { border-color: var(--forest-3); }
-@media (max-width: 640px) {
-  .hero h1 br { display: none; }
-  .action-row .more-list-link { flex-basis: 100%; }
-  .action-row .print-checklist { flex: 1 1 100%; min-height: 44px; }
-}
+/* v14: 과목 연동 주말 코스(결과 앞) + 흐름 안 나이 바꾸기 */
+.step-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.step-head .step-title { margin-bottom: 10px; }
+.age-change-chip { min-height: 44px; font-weight: 800; }
+.age-change-menu { margin: 0 0 12px; }
+.age-change-menu[hidden] { display: none; }
+#routines { margin-top: 16px; }
+#routines[hidden] { display: none; }
+.routine-subject { max-width: 860px; }
 @media print {
-  body.printing-checklist .action-row .print-checklist { display: none !important; }
+  body.printing-checklist .age-change-chip, body.printing-checklist .age-change-menu { display: none !important; }
 }
-.noscript-note { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 13.5px; color: var(--ink-soft); }
