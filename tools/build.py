@@ -156,12 +156,15 @@ def card_html(s, cats_by_id):
   </div>
   <h3><a class="site-name" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" aria-label="{esc(s["name"])} (새 창에서 열기)">{site_icon_html(s, primary["id"])}<span>{esc(s["name"])}</span>{icon("external")}</a></h3>
   <p class="host">{esc(site_host(s["url"]))}</p>
-  <p class="desc">{esc(s["desc"])}</p>
-  <p class="why"><strong>왜 좋은가요?</strong> {esc(s.get("why", ""))}</p>
+  <p class="desc">{esc(first_sentence(s["desc"]))}</p>
+  <p class="why">{esc(s.get("why", ""))}</p>
   <div class="badges">{"".join(core_badges)}</div>
-  <p class="tip-line">{icon("sparkle")}<span>{esc(s["tip"])}</span></p>
-  <p class="safety-line">{icon("shield")}<span>{esc(s.get("safety", ""))}</span></p>
-  <details class="card-more"><summary>자세히 보기</summary><div class="badges">{"".join(rest_badges)}</div><div class="tags">{"".join(tags)}</div></details>
+  <details class="card-more"><summary>자세히</summary>
+    <p class="desc-full">{esc(s["desc"])}</p>
+    <p class="tip-line">{icon("sparkle")}<span>{esc(s["tip"])}</span></p>
+    <p class="safety-line">{icon("shield")}<span>{esc(s.get("safety", ""))}</span></p>
+    <div class="badges">{"".join(rest_badges)}</div><div class="tags">{"".join(tags)}</div>
+  </details>
 </article>'''
 
 
@@ -261,7 +264,7 @@ def drawer_html(data):
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로">{icon("arrow-up")}</button>
 <script type="application/json" id="siteData">{payload_json}</script>
-<script src="assets/app.js?v=20261226-6" defer></script>'''
+<script src="assets/app.js?v=20261226-7" defer></script>'''
 
 
 GRADE_ORDER = ["유아 3~4세", "유아 5~7세", "초1~2", "초3~4", "초5~6", "중등 확장"]
@@ -476,7 +479,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{esc(base)}assets/og-image.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=20261226-6">{analytics_head()}
+<link rel="stylesheet" href="assets/style.css?v=20261226-7">{analytics_head()}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body data-page="{esc(page_kind)}" data-page-cat="{esc(cat_id)}">
