@@ -815,3 +815,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .skill-tags:empty { display: none; }
 .skill-tag { font-size: 11px; font-weight: 700; color: var(--forest); background: #eef5f0; border: 1px solid #cfe0d5; border-radius: 999px; padding: 1px 7px; }
 @media print { .age-switch { display: none !important; } }
+
+/* v9: 이름 클릭 이동 + 파비콘/이니셜 아이콘 (카드 길이 축소) */
+.site-name { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.site-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.site-name:visited { color: #5f6a64; }
+.site-name:focus-visible { outline: 3px solid #9db9ab; outline-offset: 2px; border-radius: 6px; }
+.site-icon { position: relative; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; background: #1f5a3e; color: #fff; font-size: 15px; font-weight: 800; line-height: 1; }
+.site-icon.c-history { background: #8a5a1f; } .site-icon.c-science { background: #1f5a7a; } .site-icon.c-math { background: #5a3e8a; } .site-icon.c-reading { background: #8a2a4a; } .site-icon.c-english { background: #2a5a8a; } .site-icon.c-creative { background: #7a4a1f; }
+.site-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; box-sizing: border-box; }
+.card h3 a.site-name { display: inline-flex; align-items: center; }
+.first3-item a.site-name { display: inline-flex; }
+.today-pick a.site-name { display: inline-flex; }
+.drawer-name { font-weight: 700; }
+.card { padding-bottom: 16px; }
+@media print { .site-icon img { display: none; } }
