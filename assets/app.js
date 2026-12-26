@@ -480,10 +480,10 @@
   function onSkillChange() {
     state.skill = skillSelect.value;
     applyFilters({ push: true });
-    /* 고른 스킬 결과가 바로 보이게 첫 카드(없으면 빈 안내)로 이동 */
+    /* 고른 학습 주제 결과가 바로 보이게 첫 카드(없으면 빈 안내)로 이동 */
     var target = document.querySelector('.card[data-match="1"]:not([hidden])') || emptyState;
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (state.skill !== 'all') toast('스킬 "' + state.skill + '"로 좁혔어요');
+    if (state.skill !== 'all') toast('학습 주제 "' + state.skill + '"로 좁혔어요');
   }
   if (skillSelect) {
     skillSelect.addEventListener('change', onSkillChange);
@@ -852,13 +852,30 @@
   var selectedLevel = 'all';
   var resultLimit = 9;
   var currentPickId = '';
+  /* 추천 점수: 기준 페이지(criteria.html#score) 공개표와 같은 규칙.
+     기본 점수 + 수동 조정(공개표에 있는 사이트만) = 최종 점수 */
+  function manualAdjustment(s) {
+    var adj = 0;
+    if (selectedCat === 'math' && s.id === 'cbeebies') adj -= 5;
+    if (selectedCat === 'math' && s.id === 'pbskids') adj -= 3;
+    if (selectedGrade.indexOf('유아') === 0 && selectedCat === 'math' &&
+        ['topmarks-counting', 'mlc-apps', 'abcya', 'ict-games'].indexOf(s.id) !== -1) adj += 3;
+    if (selectedGrade === '유아 5~7세' && selectedCat === 'english' && s.id === 'cbeebies') adj -= 2;
+    if (selectedGrade === '초5~6' && selectedCat === 'reading') {
+      if (['encykorea', 'opendict', 'kdict', 'korean-go', 'nl-go'].indexOf(s.id) !== -1) adj -= 6;
+      if (['read365', 'ebs-literacy', 'nlcy', 'childbook'].indexOf(s.id) !== -1) adj += 3;
+    }
+    return adj;
+  }
   function baseScore(s) {
     var score = ({ '무가입 바로 열기': 3, '일부 로그인': 1, '무료 가입 필요': 0 })[s.login] || 0;
     score += s.ads === '광고 없음' ? 3 : (s.ads === '일부 광고' ? 1 : -3);
     if (s.official) score += 3;
     if (s.region === '국내') score += 2;
     if (s.cost !== '무료') score -= 2;
-    return score;
+    score += Math.max(0, 3 - (s.grades || []).filter(function (g) { return g !== '중등 확장'; }).length);
+    score += Math.min((s.formats || []).length, 3) * 0.1;
+    return score + manualAdjustment(s);
   }
   function reasonText(s) {
     var bits = [s.login, s.ads];
@@ -961,7 +978,7 @@
     link.setAttribute('data-cat', selectedCat); link.setAttribute('data-grade', selectedGrade);
     link.setAttribute('data-rank', '0');
     var why = document.createElement('span'); why.className = 'today-why';
-    why.textContent = (pick.desc || '') + ((pick.skills && pick.skills.length) ? ' · ' + pick.skills.slice(0, 3).join('·') : '');
+    why.textContent = '추천 이유: ' + (pick.why || pick.desc || '') + ((pick.skills && pick.skills.length) ? ' · 학습 주제 ' + pick.skills.slice(0, 3).join('·') : '');
     var again = document.createElement('button');
     again.type = 'button'; again.className = 'btn btn-ghost btn-sm';
     again.textContent = '다른 거 뽑기';
@@ -996,13 +1013,15 @@
       a.setAttribute('data-site-id', s.id); a.setAttribute('data-site-name', s.name);
       a.setAttribute('data-cat', selectedCat); a.setAttribute('data-grade', selectedGrade);
       a.setAttribute('data-rank', String(i + 1));
+      var whyLine = document.createElement('p'); whyLine.className = 'result-why';
+      whyLine.textContent = '추천 이유: ' + (s.why || s.desc || '');
       var desc = document.createElement('p'); desc.className = 'result-desc'; desc.textContent = s.desc || '';
       var meta = document.createElement('p'); meta.className = 'result-meta';
       meta.textContent = '수준 ' + (s.lv || '') + ' · ' + (s.formats || []).join('·') + ' · ' + reasonText(s) +
         ((s.skills && s.skills.length) ? ' · ' + s.skills.slice(0, 3).join('·') : '') +
         (s.kind && s.kind !== '학습 사이트' ? ' · ' + s.kind : '') +
         ((s.ads || '').indexOf('유튜브') === 0 ? ' · 부모와 함께 시청' : '');
-      main.appendChild(a); main.appendChild(desc); main.appendChild(meta);
+      main.appendChild(a); main.appendChild(whyLine); main.appendChild(desc); main.appendChild(meta);
       var saveBtn = document.createElement('button');
       saveBtn.type = 'button'; saveBtn.className = 'save-btn save-btn-sm';
       saveBtn.setAttribute('data-save', s.id);
