@@ -74,6 +74,7 @@
     koreanOnly: false,
     savedOnly: false,
     materialOnly: false,
+    parentOnly: false,
     hideYoutube: false,
     skill: 'all'
   };
@@ -202,6 +203,7 @@
       if (show && state.koreanOnly && d.korean !== '1') show = false;
       if (show && state.savedOnly && !saved.has(d.id)) show = false;
       if (show && state.materialOnly && d.kind && d.kind !== '학습 사이트') show = false;
+      if (show && state.parentOnly && d.kind !== '부모용') show = false;
       if (show && state.skill !== 'all') show = ('|' + (d.skills || '') + '|').indexOf('|' + state.skill + '|') !== -1;
       if (show && state.hideYoutube && !state.savedOnly && (d.ads || '').indexOf('유튜브') === 0) show = false;
       var score = 0;
@@ -231,6 +233,9 @@
             var diff = Number(b.getAttribute('data-score') || 0) - Number(a.getAttribute('data-score') || 0);
             if (diff) return diff;
           }
+          var kindRank = function (c) { return c.dataset.kind === '학습 사이트' ? 0 : (c.dataset.kind === '부모용' ? 2 : 1); };
+          var kd = kindRank(a) - kindRank(b);
+          if (kd) return kd;
           return Number(a.getAttribute('data-order') || 0) - Number(b.getAttribute('data-order') || 0);
         });
         g.items.forEach(function (card) { g.el.appendChild(card); });
@@ -313,6 +318,7 @@
     if (state.koreanOnly) p.set('korean', '1');
     if (state.savedOnly) p.set('saved', '1');
     if (state.materialOnly) p.set('material', '1');
+    if (state.parentOnly) p.set('parent', '1');
     if (state.hideYoutube) p.set('yt', '0');
     if (state.skill !== 'all') p.set('skill', state.skill);
     var qs = p.toString();
@@ -325,7 +331,7 @@
     var params = new URLSearchParams(window.location.search);
     state.q = ''; if (isHome || isList) state.cat = 'all';
     state.grade = 'all'; state.format = 'all'; state.region = 'all';
-    state.openOnly = state.noadsOnly = state.officialOnly = state.koreanOnly = state.savedOnly = state.materialOnly = false;
+    state.openOnly = state.noadsOnly = state.officialOnly = state.koreanOnly = state.savedOnly = state.materialOnly = state.parentOnly = false;
     state.hideYoutube = false;
     state.skill = 'all';
     if (searchInput) searchInput.value = '';
@@ -348,6 +354,7 @@
     state.koreanOnly = params.get('korean') === '1';
     state.savedOnly = params.get('saved') === '1';
     state.materialOnly = params.get('material') === '1';
+    state.parentOnly = params.get('parent') === '1';
     state.hideYoutube = params.get('yt') === '0';
     var skill = params.get('skill');
     var skillSel = document.getElementById('skillSelect');
@@ -385,6 +392,7 @@
                (k === 'korean' && state.koreanOnly) ||
                (k === 'saved' && state.savedOnly) ||
                (k === 'material' && state.materialOnly) ||
+               (k === 'parent' && state.parentOnly) ||
                (k === 'youtube' && state.hideYoutube);
       b.setAttribute('aria-pressed', String(!!on));
       if (k === 'youtube') {
@@ -402,7 +410,7 @@
     state.grade = 'all';
     state.format = 'all';
     state.region = 'all';
-    state.openOnly = state.noadsOnly = state.officialOnly = state.koreanOnly = state.savedOnly = state.materialOnly = false;
+    state.openOnly = state.noadsOnly = state.officialOnly = state.koreanOnly = state.savedOnly = state.materialOnly = state.parentOnly = false;
     state.hideYoutube = false;
     state.skill = 'all';
     if (searchInput) searchInput.value = '';
@@ -505,7 +513,8 @@
       if (k === 'official') state.officialOnly = !state.officialOnly;
       if (k === 'korean') state.koreanOnly = !state.koreanOnly;
       if (k === 'saved') state.savedOnly = !state.savedOnly;
-      if (k === 'material') state.materialOnly = !state.materialOnly;
+      if (k === 'material') { state.materialOnly = !state.materialOnly; if (state.materialOnly) state.parentOnly = false; }
+      if (k === 'parent') { state.parentOnly = !state.parentOnly; if (state.parentOnly) state.materialOnly = false; }
       if (k === 'youtube') state.hideYoutube = !state.hideYoutube;
       syncChips(); applyFilters({ push: true });
     });
