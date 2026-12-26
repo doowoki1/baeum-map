@@ -841,3 +841,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card-more[open] summary::after { content: " ▴"; }
 .desc-full { font-size: 13.5px; line-height: 1.6; color: var(--ink-soft); margin: 4px 0 8px; }
 @media print { .card .desc { display: block; overflow: visible; } }
+
+/* 2026-12-26 진단 반영 */
+.chip { min-height: 44px; padding-top: 10px; padding-bottom: 10px; }
+.badge-legend { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 10px 2px 0; }
+.badge-legend b { color: var(--ink-soft); }
+.start-steps { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 16px 0 4px; padding: 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.start-steps b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 12px; margin-right: 4px; }
+.hero-weekend { margin: 8px 0 0; font-size: 14px; font-weight: 700; }
+.report-line { margin: 10px 0 0; font-size: 12.5px; }
+.drawer-warn { font-size: 13px; color: #8a4b12; background: #fdf3e3; border: 1px solid #f0dcbb; border-radius: 10px; padding: 9px 11px; margin: 0 0 10px; }
+.badge.b-korean { background: #e8f0fe; color: #1a4f9c; border-color: #c3d7f5; }
