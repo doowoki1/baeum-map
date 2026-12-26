@@ -1,6 +1,7 @@
 /* 배움지도 — search, combined filters, "우리 아이 저장함" (localStorage), drawer, nav */
 (function () {
   'use strict';
+  if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 
   var DATA = window.BAEUM_DATA || { sites: [], categories: [] };
   var STORAGE_KEY = 'baeummap:saved:v1';
@@ -119,10 +120,10 @@
   cards.forEach(function (card, i) {
     card.setAttribute('data-order', String(i));
     var d = card.dataset;
-    card._search = (card.textContent + ' ' + d.grades + ' ' + d.cats + ' ' + d.skills + ' ' +
-      d.kind + ' ' + d.ads + ' ' + d.login + ' ' + d.region + (d.region === '해외' ? ' 해외(영어) 영어' : '')).toLowerCase();
+    card._search = normalizeText(card.textContent + ' ' + d.grades + ' ' + d.cats + ' ' + d.skills + ' ' +
+      d.kind + ' ' + d.ads + ' ' + d.login + ' ' + d.region + (d.region === '해외' ? ' 해외(영어) 영어' : ''));
     var h3 = card.querySelector('h3');
-    card._name = h3 ? h3.textContent.toLowerCase() : '';
+    card._name = h3 ? normalizeText(h3.textContent) : '';
   });
   var saveButtons = Array.prototype.slice.call(document.querySelectorAll('[data-save]'));
   var gradeChips = Array.prototype.slice.call(document.querySelectorAll('button[data-grade]'));
@@ -158,6 +159,23 @@
   }
 
   /* ---------- filtering ---------- */
+  function normalizeText(s) {
+    return String(s || '').toLowerCase().replace(/[\s·\-_/()]/g, '');
+  }
+  var SYNONYMS = [
+    ['분수', '나눗셈'], ['구구단', '곱셈'], ['연산', '계산'], ['도형', '기하'],
+    ['받아쓰기', '맞춤법'], ['독서록', '독후감'], ['한자', '한문'], ['코딩', '프로그래밍'],
+    ['영어듣기', '리스닝'], ['파닉스', '소리글자'], ['지도', '지리'], ['우주', '천문'],
+    ['공룡', '화석'], ['날씨', '기상'], ['타자', '키보드'], ['명화', '미술작품']
+  ];
+  function tokenAlternatives(tok) {
+    var n = normalizeText(tok), out = [n];
+    SYNONYMS.forEach(function (g) {
+      var gn = g.map(normalizeText);
+      if (gn.indexOf(n) !== -1) gn.forEach(function (x) { if (out.indexOf(x) === -1) out.push(x); });
+    });
+    return out;
+  }
   function tokens(q) {
     return q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   }
@@ -214,8 +232,9 @@
       var score = 0;
       if (show && qTokens.length) {
         for (var i = 0; i < qTokens.length; i++) {
-          if (card._name.indexOf(qTokens[i]) !== -1) { score += 3; }
-          else if (card._search.indexOf(qTokens[i]) !== -1) { score += 1; }
+          var alts = tokenAlternatives(qTokens[i]);
+          if (alts.some(function (a) { return card._name.indexOf(a) !== -1; })) { score += 3; }
+          else if (alts.some(function (a) { return card._search.indexOf(a) !== -1; })) { score += 1; }
           else { show = false; break; }
         }
       }
@@ -300,7 +319,7 @@
       emptyTitle.textContent = '조건에 맞는 사이트가 없어요';
       emptyDesc.textContent = state.hideYoutube
         ? '검색어를 짧게 줄이거나 필터를 풀어 보세요. 유튜브 채널을 숨긴 상태이니, 채널을 찾으려면 위의 [유튜브 다시 보이기]를 눌러 주세요.'
-        : '검색어를 짧게 줄이거나 필터를 풀어 다시 찾아보세요.';
+        : '검색어를 짧게 줄이거나 필터를 풀어 보세요. 분수·구구단·독서록처럼 학습 주제로도 찾을 수 있어요.';
       emptyOpenSaved.hidden = true;
     }
   }
@@ -665,6 +684,7 @@
   if (clearSavedBtn) {
     clearSavedBtn.addEventListener('click', function () {
       if (saved.size === 0) return;
+      if (!window.confirm('저장함 ' + saved.size + '곳을 모두 비울까요? 되돌릴 수 없어요.')) return;
       saved.clear();
       safeWriteSaved(); syncSaveUI(); renderDrawer();
       if (state.savedOnly) applyFilters();
@@ -845,9 +865,10 @@
     }
   });
 
-  /* ---------- 나이 → 과목 → 수준 → 결과 (홈) ---------- */
+  /* ---------- 나이 → 과목 → 방식 → 결과 (홈) ---------- */
   var SUBJECT_ORDER = ['english', 'math', 'science', 'reading', 'history', 'creative', 'ebs'];
   var LEVEL_ORDER = ['처음', '보통', '심화'];
+  var LEVEL_LABEL = { '처음': '처음(영상·놀이)', '보통': '보통(강좌·퀴즈)', '심화': '심화(읽을거리·자료)' };
   var selectedCat = '';
   var selectedLevel = 'all';
   var resultLimit = 9;
@@ -923,7 +944,7 @@
         selectedCat = cid; state.cat = cid; selectedLevel = 'all'; state.level = 'all';
         resultLimit = 9; currentPickId = '';
         track('select_subject', { subject: cid, grade: selectedGrade, source: 'home_picker' });
-        renderSubjects(); renderLevels(); renderResults(true);
+        renderSubjects(); renderLevels(); renderResults(true); updateRoutines();
         syncChips(); syncUrl(true);
       }));
     });
@@ -944,7 +965,7 @@
     LEVEL_ORDER.forEach(function (lv) {
       var n = all.filter(function (s) { return s.lv === lv; }).length;
       if (!n) return;
-      wrap.appendChild(makeChip(lv, n, selectedLevel === lv, function () { pickLevel(lv); }));
+      wrap.appendChild(makeChip(LEVEL_LABEL[lv] || lv, n, selectedLevel === lv, function () { pickLevel(lv); }));
     });
   }
   function pickLevel(lv) {
@@ -978,7 +999,7 @@
     link.setAttribute('data-cat', selectedCat); link.setAttribute('data-grade', selectedGrade);
     link.setAttribute('data-rank', '0');
     var why = document.createElement('span'); why.className = 'today-why';
-    why.textContent = '추천 이유: ' + (pick.why || pick.desc || '') + ((pick.skills && pick.skills.length) ? ' · 학습 주제 ' + pick.skills.slice(0, 3).join('·') : '');
+    why.textContent = (pick.desc || pick.why || '') + ((pick.skills && pick.skills.length) ? ' · 학습 주제 ' + pick.skills.slice(0, 3).join('·') : '');
     var again = document.createElement('button');
     again.type = 'button'; again.className = 'btn btn-ghost btn-sm';
     again.textContent = '다른 거 뽑기';
@@ -1002,26 +1023,31 @@
     var pool = resultPool();
     renderToday(pool, reroll);
     title.textContent = displayGrade(selectedGrade) + ' · ' + (catName[selectedCat] || selectedCat) +
-      (selectedLevel === 'all' ? '' : ' · ' + selectedLevel) + ' ' + pool.length + '곳';
+      (selectedLevel === 'all' ? '' : ' · ' + (LEVEL_LABEL[selectedLevel] || selectedLevel)) + ' ' + pool.length + '곳' +
+      (pool.length ? ' — 먼저 열어 볼 3곳부터 보여 드려요' : '');
     list.textContent = '';
     pool.slice(0, resultLimit).forEach(function (s, i) {
       var row = document.createElement('article');
-      row.className = 'result-row';
+      row.className = 'result-row' + (i < 3 ? ' result-top' : '');
       var main = document.createElement('div'); main.className = 'result-main';
       var a = nameLink(s);
       a.setAttribute('data-track-first3', '');
       a.setAttribute('data-site-id', s.id); a.setAttribute('data-site-name', s.name);
       a.setAttribute('data-cat', selectedCat); a.setAttribute('data-grade', selectedGrade);
       a.setAttribute('data-rank', String(i + 1));
+      var rank = document.createElement('span'); rank.className = 'result-rank';
+      rank.textContent = i < 3 ? '먼저 열어 볼 곳 ' + (i + 1) : '';
+      rank.hidden = i >= 3;
+      var desc = document.createElement('p'); desc.className = 'result-desc'; desc.textContent = s.desc || s.why || '';
       var whyLine = document.createElement('p'); whyLine.className = 'result-why';
-      whyLine.textContent = '추천 이유: ' + (s.why || s.desc || '');
-      var desc = document.createElement('p'); desc.className = 'result-desc'; desc.textContent = s.desc || '';
+      whyLine.textContent = '추천 이유: ' + displayGrade(selectedGrade) + ' ' + (catName[selectedCat] || '') +
+        '에 맞는 ' + (LEVEL_LABEL[s.lv] || s.lv || '') + ' 방식 · ' + reasonText(s);
       var meta = document.createElement('p'); meta.className = 'result-meta';
-      meta.textContent = '수준 ' + (s.lv || '') + ' · ' + (s.formats || []).join('·') + ' · ' + reasonText(s) +
+      meta.textContent = (s.formats || []).join('·') +
         ((s.skills && s.skills.length) ? ' · ' + s.skills.slice(0, 3).join('·') : '') +
         (s.kind && s.kind !== '학습 사이트' ? ' · ' + s.kind : '') +
         ((s.ads || '').indexOf('유튜브') === 0 ? ' · 부모와 함께 시청' : '');
-      main.appendChild(a); main.appendChild(whyLine); main.appendChild(desc); main.appendChild(meta);
+      main.appendChild(rank); main.appendChild(a); main.appendChild(desc); main.appendChild(whyLine); main.appendChild(meta);
       var saveBtn = document.createElement('button');
       saveBtn.type = 'button'; saveBtn.className = 'save-btn save-btn-sm';
       saveBtn.setAttribute('data-save', s.id);
@@ -1039,15 +1065,21 @@
   if (resultMoreBtn) resultMoreBtn.addEventListener('click', function () {
     resultLimit += 9; renderResults(false);
   });
+  function updateRoutines() {
+    var box = document.getElementById('routines');
+    if (!box) return;
+    box.hidden = !selectedCat;
+    document.querySelectorAll('[data-routine-panel]').forEach(function (panel) {
+      panel.hidden = !selectedCat || panel.getAttribute('data-routine-panel') !== selectedGrade;
+    });
+  }
   function selectGrade(grade, source, keepSubject) {
     if (source) track('select_age', { grade: grade, source: source });
     selectedGrade = grade;
     if (!keepSubject) { selectedCat = ''; selectedLevel = 'all'; state.level = 'all'; resultLimit = 9; currentPickId = ''; }
     var flow = document.getElementById('flow');
     if (flow) flow.hidden = false;
-    document.querySelectorAll('[data-routine-panel]').forEach(function (panel) {
-      panel.hidden = panel.getAttribute('data-routine-panel') !== grade;
-    });
+    updateRoutines();
     document.querySelectorAll('[data-pick-grade]').forEach(function (a) {
       if (a.getAttribute('data-pick-grade') === grade) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
