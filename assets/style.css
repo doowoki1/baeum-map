@@ -889,3 +889,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
   body.printing-checklist .first3-panel[hidden],
   body.printing-checklist .routine-panel[hidden] { display: none !important; }
 }
+
+/* v13: 나이 → 과목 → 수준 → 결과 (9곳 + 더 보기), 상황 섹션 제거 */
+.step-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: var(--forest); margin: 20px 0 10px; }
+.step-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 13px; }
+.picker-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker-chip[aria-pressed="true"] { background: var(--forest); color: #fff; border-color: var(--forest); }
+.picker-chip[aria-pressed="true"] .chip-count { color: #dcebe2; }
+.level-note { font-size: 12.5px; color: var(--muted); margin: 8px 2px 0; }
+.filter-row .level-note { margin: 0; }
+.result-title { font-size: 16px; color: var(--forest); margin: 18px 0 10px; }
+.result-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.result-row { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.result-main { flex: 1; min-width: 0; }
+.result-main .site-name { font-weight: 800; color: var(--ink); }
+.result-desc { font-size: 13px; line-height: 1.55; color: #3a4c45; margin: 6px 0 4px; }
+.result-meta { font-size: 11.5px; color: var(--muted); margin: 0; line-height: 1.5; }
+.result-empty { color: var(--muted); font-size: 14px; }
+.tag.level { background: #eef5f0; font-weight: 700; }
+@media (max-width: 960px) { .result-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .result-list { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  body.printing-checklist #picker .step-title, body.printing-checklist #picker .picker-chips,
+  body.printing-checklist #picker .level-note, body.printing-checklist #resultMore { display: none !important; }
+}
