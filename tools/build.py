@@ -269,7 +269,7 @@ def drawer_html(data):
         slim.append({
             "id": s["id"], "name": s["name"], "url": s["url"],
             "catNames": [c["name"] for c in data["categories"] if c["id"] in s["cats"]],
-            "cost": s["cost"], "login": s["login"], "skills": s.get("skills", []), "desc": short_desc(s),
+            "cost": s["cost"], "login": s["login"], "skills": s.get("skills", []), "desc": short_desc(s), "why": s.get("why", ""),
             "kind": s.get("kind", "학습 사이트"), "ads": s["ads"],
             "g": [GRADE_ORDER.index(x) for x in s["grades"]],
             "c": [next(i for i, c in enumerate(data["categories"]) if c["id"] == x) for x in s["cats"]],
@@ -294,8 +294,8 @@ def drawer_html(data):
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로">{icon("arrow-up")}</button>
-<script src="assets/data.js?v=20261226-11" defer></script>
-<script src="assets/app.js?v=20261226-11" defer></script>'''
+<script src="assets/data.js?v=20261226-12" defer></script>
+<script src="assets/app.js?v=20261226-12" defer></script>'''
 
 
 GRADE_ORDER = ["유아 3~4세", "유아 5~7세", "초1~2", "초3~4", "초5~6", "중등 확장"]
@@ -393,7 +393,7 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
       <button class="chip toggle-chip" type="button" data-toggle="parent" aria-pressed="false">부모용만</button>
       <button class="chip toggle-chip" type="button" data-toggle="youtube" aria-pressed="false" data-yt-count="{len([s for s in source_sites if s["ads"].startswith("유튜브")])}">유튜브 {len([s for s in source_sites if s["ads"].startswith("유튜브")])}곳 숨기기</button>
     </div>
-    <label class="skill-label">스킬 <select id="skillSelect" aria-label="스킬 태그로 찾기"><option value="all">전체 스킬</option>{skill_options}</select></label>
+    <label class="skill-label">학습 주제 <select id="skillSelect" aria-label="학습 주제(분수·도형·연산 등)로 찾기"><option value="all">전체 학습 주제</option>{skill_options}</select></label>
     <button class="reset-btn" type="button" id="sharePage">이 화면 공유</button>
     <button class="reset-btn" type="button" id="resetFilters">필터 초기화</button>
   </div>
@@ -541,7 +541,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta name="twitter:image" content="{esc(base)}assets/og-image.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="assets/style.css?v=20261226-11">{analytics_head()}
+<link rel="stylesheet" href="assets/style.css?v=20261226-12">{analytics_head()}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body data-page="{esc(page_kind)}" data-page-cat="{esc(cat_id)}">
@@ -562,36 +562,89 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 # ---------------------------------------------------------------------------
 # 학년 x 과목 첫 3곳 (선택을 대신해 주기)
 # ---------------------------------------------------------------------------
-def first3_score(s, grade, cat_id=""):
-    score = 0
-    score += {"무가입 바로 열기": 3, "일부 로그인": 1, "무료 가입 필요": 0}[s["login"]]
-    score += 3 if s["ads"] == "광고 없음" else (1 if s["ads"] == "일부 광고" else -3)
-    if s["official"]:
-        score += 3
-    if s["region"] == "국내":
-        score += 2
-    if s["cost"] != "무료":
-        score -= 2
-    # 학년 범위가 좁을수록 그 학년에 더 맞춘 곳으로 본다
-    score += max(0, 3 - len([g for g in s["grades"] if g != "중등 확장"]))
-    score += min(len(s["formats"]), 3) * 0.1
-    # 부모 눈에 걸리는 추천 미스 조정
-    if s["id"] == "cbeebies" and cat_id == "math":
-        score -= 5  # 수학 전용 놀이(Topmarks 등)가 먼저 오게
-    if s["id"] == "pbskids" and cat_id == "math":
-        score -= 3  # 캐릭터 놀이보다 수학 전용 곳이 먼저
-    if grade.startswith("유아") and cat_id == "math" and s["id"] in ("topmarks-counting", "mlc-apps", "abcya", "ict-games"):
-        score += 3
-    if s["id"] == "cbeebies" and cat_id == "english" and grade == "유아 5~7세":
-        score -= 2  # 5~7세 영어는 그림책·파닉스 전용 곳이 먼저
-    if cat_id == "reading" and grade == "초5~6":
-        # 사전·기관보다 아이가 바로 틀 수 있는 독서·문해력 곳 우선
-        if s["id"] in ("encykorea", "opendict", "kdict", "korean-go", "nl-go"):
-            score -= 6
-        if s["id"] in ("read365", "ebs-literacy", "nlcy", "childbook"):
-            score += 3
-    return score
+# 수동 조정 목록 — assets/app.js의 manualAdjustment()와 같은 규칙을 유지한다.
+# (적용 나이, 과목, 사이트 id 목록, 조정 점수, 이유)  나이 "*"는 해당 과목 전 나이.
+MANUAL_ADJUSTMENTS = [
+    ("*", "math", ("cbeebies",), -5, "영어·놀이 채널이라 수학 전용 놀이(Topmarks 등)가 먼저 오게 내림"),
+    ("*", "math", ("pbskids",), -3, "캐릭터 놀이 채널이라 수학 전용 곳이 먼저 오게 내림"),
+    ("유아", "math", ("topmarks-counting", "mlc-apps", "abcya", "ict-games"), 3, "유아 수학은 수 세기·수 감각 전용 놀이를 먼저 올림"),
+    ("유아 5~7세", "english", ("cbeebies",), -2, "그림책·파닉스 전용 곳이 먼저 오게 내림"),
+    ("초5~6", "reading", ("encykorea", "opendict", "kdict", "korean-go", "nl-go"), -6, "사전·기관보다 아이가 바로 틀 수 있는 독서·문해력 곳을 먼저 둠"),
+    ("초5~6", "reading", ("read365", "ebs-literacy", "nlcy", "childbook"), 3, "바로 읽고 활동할 수 있는 독서·문해력 곳을 먼저 올림"),
+]
 
+
+def manual_adjustment(s, grade, cat_id=""):
+    total = 0
+    for ages, cat, ids, delta, _reason in MANUAL_ADJUSTMENTS:
+        if cat != cat_id or s["id"] not in ids:
+            continue
+        if ages == "*" or grade == ages or (ages == "유아" and grade.startswith("유아")):
+            total += delta
+    return total
+
+
+def score_parts(s, grade, cat_id=""):
+    """(기본 점수, 수동 조정, 최종 점수). 기본 점수는 아래 기준표 그대로다."""
+    base = {"무가입 바로 열기": 3, "일부 로그인": 1, "무료 가입 필요": 0}[s["login"]]
+    base += 3 if s["ads"] == "광고 없음" else (1 if s["ads"] == "일부 광고" else -3)
+    if s["official"]:
+        base += 3
+    if s["region"] == "국내":
+        base += 2
+    if s["cost"] != "무료":
+        base -= 2
+    # 학년 범위가 좁을수록 그 학년에 더 맞춘 곳으로 본다
+    base += max(0, 3 - len([g for g in s["grades"] if g != "중등 확장"]))
+    base += min(len(s["formats"]), 3) * 0.1
+    adj = manual_adjustment(s, grade, cat_id)
+    return base, adj, base + adj
+
+
+def first3_score(s, grade, cat_id=""):
+    return score_parts(s, grade, cat_id)[2]
+
+
+def result_rank(data, site_id, grade, cat_id):
+    """홈 결과(나이·과목, 수준 전체)에서의 최종 순위와 전체 곳수. app.js resultPool과 같은 규칙."""
+    pool = [s for s in data["sites"]
+            if s.get("kind") not in ("부모용", "프로그램·행사")
+            and not (grade == "초1~2" and s["id"] == "ebs-kids-web")
+            and grade in s["grades"] and cat_id in s["cats"]]
+    pool.sort(key=lambda s: (0 if s.get("kind") == "학습 사이트" else 1,
+                             -first3_score(s, grade, cat_id)))
+    for i, s in enumerate(pool, 1):
+        if s["id"] == site_id:
+            return i, len(pool)
+    return None, len(pool)
+
+
+def manual_adjustment_rows(data):
+    """기준 페이지 공개표: 맥락별 기본 점수·수동 조정·이유·최종 점수/순위."""
+    idx = {s["id"]: s for s in data["sites"]}
+    cat_name = {c["id"]: c["name"] for c in data["categories"]}
+    rows = []
+    for ages, cat, ids, delta, reason in MANUAL_ADJUSTMENTS:
+        if ages == "*":
+            grades = GRADE_ORDER
+        elif ages == "유아":
+            grades = ["유아 3~4세", "유아 5~7세"]
+        else:
+            grades = [ages]
+        for grade in grades:
+            for sid in ids:
+                s = idx.get(sid)
+                if not s or grade not in s["grades"] or cat not in s["cats"]:
+                    continue
+                base, adj, total = score_parts(s, grade, cat)
+                rank, pool_n = result_rank(data, sid, grade, cat)
+                fmt = lambda v: f"{v:g}"
+                rows.append(
+                    f"<tr><td>{esc(grade_label(grade))} · {esc(cat_name[cat])}</td>"
+                    f"<td>{esc(s['name'])}</td><td>{fmt(base)}</td>"
+                    f"<td>{adj:+d}</td><td>{esc(reason)}</td>"
+                    f"<td>{fmt(total)}점 · {rank}위 / {pool_n}곳</td></tr>")
+    return "".join(rows)
 
 def first3_reason(s):
     bits = [s["login"], s["ads"]]
@@ -659,9 +712,20 @@ def build_home(data):
             r = next(x for x in data["routines"] if x["id"] == rid)
             steps = "".join(
                 f'<li><span class="num">{i}</span><span class="step-text">'
-                f'<a href="{esc(idx[st["site_id"]]["url"])}" target="_blank" rel="noopener noreferrer">{esc(idx[st["site_id"]]["name"])}</a> — {esc(st["text"])}</span></li>'
+                f'<a href="{esc(idx[st["site_id"]]["url"])}" target="_blank" rel="noopener noreferrer">{esc(idx[st["site_id"]]["name"])}</a> '
+                f'<span class="step-min">약 {st.get("minutes", 5)}분</span> — {esc(st["text"])}'
+                + (f' <span class="step-login">({esc(idx[st["site_id"]]["login"])})</span>' if idx[st["site_id"]]["login"] != "무가입 바로 열기" else "")
+                + '</span></li>'
                 for i, st in enumerate(r["steps"], 1))
-            arts.append(f'<article class="routine routine-compact"><h3>주말 15분 · {esc(r["title"])}</h3><ol>{steps}</ol></article>')
+            total_min = sum(st.get("minutes", 5) for st in r["steps"])
+            alt = ""
+            if r.get("alt_site_id") in idx:
+                a = idx[r["alt_site_id"]]
+                alt = (f'<p class="routine-alt">로그인 없이 시작하기: '
+                       f'<a href="{esc(a["url"])}" target="_blank" rel="noopener noreferrer">{esc(a["name"])}</a> — {esc(r.get("alt_text", ""))}</p>')
+            arts.append(f'<article class="routine routine-compact"><h3>주말 15분 · {esc(r["title"])}</h3>'
+                        f'<p class="routine-sub">단계 합계 약 {total_min}분 · 사이트 이동·콘텐츠 찾는 시간은 따로 걸릴 수 있어요</p>'
+                        f'<ol>{steps}</ol>{alt}</article>')
         routine_panels.append(f'<div class="routine-panel" data-routine-panel="{esc(g)}" hidden><div class="routines routines-flow">{"".join(arts)}</div></div>')
     routines_block = f'<div class="flow-block" id="routines" aria-label="주말 15분 코스">{"".join(routine_panels)}</div>'
 
@@ -912,7 +976,7 @@ def build_list(data):
       <li><a href="index.html">홈</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">전체 목록</li>
     </ol></nav>
     <h1>전체 목록 {len(sites)}곳</h1>
-    <p class="page-lead">유아·초등 중심(중등 일부 확장) {len(sites)}곳. 아이 학습 자료를 먼저 보여 주고, 앱·행사·부모용은 뒤에 둡니다. 나이 → 과목 → 수준 순서로 고르고, 검색·스킬·조건으로 더 좁혀 보세요.</p>
+    <p class="page-lead">유아·초등 중심(중등 일부 확장) {len(sites)}곳. 아이 학습 자료를 먼저 보여 주고, 앱·행사·부모용은 뒤에 둡니다. 나이 → 과목 → 수준 순서로 고르고, 검색·학습 주제·조건으로 더 좁혀 보세요.</p>
   </div>
 </section>
 <section class="section" id="browse" aria-label="전체 목록">
@@ -1061,15 +1125,23 @@ def build_criteria(data):
         <thead><tr><th>항목</th><th>점수</th></tr></thead>
         <tbody>
           <tr><td>가입 조건</td><td>무가입 바로 열기 +3 · 일부 로그인 +1 · 무료 가입 필요 0</td></tr>
-          <tr><td>광고</td><td>광고 없음 +3 · 일부 광고 +1 · 유튜브는 후보에서 제외</td></tr>
+          <tr><td>광고</td><td>광고 없음 +3 · 일부 광고 +1 · 유튜브 채널 −3 (후보에는 남지만 뒤로 밀림)</td></tr>
           <tr><td>공식·공공</td><td>공식·공공이면 +3</td></tr>
           <tr><td>지역</td><td>국내면 +2 (해외는 0)</td></tr>
           <tr><td>요금</td><td>무료가 아니면(부분 유료 등) −2</td></tr>
           <tr><td>나이 적합도</td><td>대상 나이 범위가 좁을수록 최대 +3 (중등 확장 태그는 세지 않음)</td></tr>
           <tr><td>형식 다양성</td><td>영상·퀴즈·읽을거리·체험 중 갖춘 형식 수 × 0.1 (최대 +0.3)</td></tr>
-          <tr><td>예외 조정</td><td>유아 수학·영어, 초5~6 국어처럼 부모 눈에 어긋난 추천은 특정 사이트를 올리거나 내려 조정합니다. 예: 유아 수학은 수학 전용 놀이를 먼저, 초5~6 국어는 사전·기관보다 바로 읽을 수 있는 곳을 먼저 둡니다.</td></tr>
+          <tr><td>수동 조정</td><td>기본 점수만으로 부모 눈에 어긋나는 곳은 아래 공개표의 사이트만 올리거나 내립니다. 표에 없는 사이트는 수동 조정이 없습니다.</td></tr>
           <tr><td>동점 처리</td><td>점수가 같으면 데이터에 먼저 실린 순서대로 둡니다. 인기순이 아닙니다.</td></tr>
         </tbody>
+      </table>
+    </div>
+    <h3 style="margin:18px 0 8px;color:var(--forest)">수동 조정이 있는 곳 전부 공개합니다</h3>
+    <p style="font-size:14px;color:var(--ink-soft);margin:0 0 10px">아래 표가 수동 조정의 전부입니다. 기본 점수에 조정 점수를 더한 최종 점수로 줄을 세우고, 최종 순위는 홈에서 그 나이·과목(수준 전체)을 골랐을 때의 자리입니다. 수준을 고르면 그 수준 안에서 다시 줄을 세웁니다.</p>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <table class="legend-table" style="min-width:760px">
+        <thead><tr><th>적용 맥락</th><th>사이트</th><th>기본 점수</th><th>수동 조정</th><th>조정 이유</th><th>최종 점수·순위</th></tr></thead>
+        <tbody>{manual_adjustment_rows(data)}</tbody>
       </table>
     </div>
     <p style="font-size:13px;color:var(--muted);margin:0">점수는 고르기 쉽게 줄 세운 기준일 뿐, 아이에게 맞는지는 카드 설명과 활용 팁을 보고 부모가 마지막으로 정해 주세요.</p>
@@ -1234,7 +1306,7 @@ def build_data_js(data):
         slim.append({
             "id": s["id"], "name": s["name"], "url": s["url"],
             "catNames": [c["name"] for c in data["categories"] if c["id"] in s["cats"]],
-            "cost": s["cost"], "login": s["login"], "skills": s.get("skills", []), "desc": short_desc(s),
+            "cost": s["cost"], "login": s["login"], "skills": s.get("skills", []), "desc": short_desc(s), "why": s.get("why", ""),
             "kind": s.get("kind", "학습 사이트"), "ads": s["ads"],
             "g": [GRADE_ORDER.index(x) for x in s["grades"]],
             "c": [next(i for i, c in enumerate(data["categories"]) if c["id"] == x) for x in s["cats"]],
