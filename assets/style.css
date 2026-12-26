@@ -766,7 +766,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fold-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
 .fold-body { padding: 4px 0 18px; }
 .first3-subjs { margin: 0 0 12px; }
-.first3-grid.single { grid-template-columns: minmax(0, 560px); }
+.first3-grid.single { grid-template-columns: minmax(0, 1fr); }
+.first3-grid.single .first3-card.active ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.first3-grid.single .first3-card.active li { align-items: flex-start; background: #f7faf8; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .first3-grid.single .first3-card { display: none; }
 .first3-grid.single .first3-card.active { display: block; }
 .skill-label select { min-height: 40px; font-weight: 700; }
@@ -775,8 +777,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .grade-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fold-section { padding: 2px 14px; }
   .first3-grid.single { grid-template-columns: minmax(0, 1fr); }
+  .first3-grid.single .first3-card.active ol { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {
   .fold-section > summary::after { display: none; }
   .first3-grid.single .first3-card { display: block; }
 }
+
+/* v6: 빈 상태·더 보기·나이 연동 */
+.first3-empty { background: #fff8ec; border: 1px dashed #e3c98f; border-radius: 14px; padding: 18px; margin-top: 14px; color: #5c4a1f; }
+.first3-empty p { margin: 0; }
+.load-more { display: block; margin: 18px auto 4px; min-height: 44px; padding: 10px 22px; }
+.load-more[hidden] { display: none; }
+.purpose-grade { font-size: 13px; font-weight: 700; color: var(--forest); margin: 12px 0 0; }
+.purpose-card { max-width: none; }
+.purpose-card ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.purpose-card li { align-items: flex-start; background: #f7faf8; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+@media (max-width: 760px) { .purpose-card ol { grid-template-columns: minmax(0, 1fr); } }
