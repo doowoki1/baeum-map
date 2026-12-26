@@ -7,7 +7,7 @@
     "status": 200,
     "final": "https://primary.ebs.co.kr/main/primary",
     "error": "",
-    "seconds": 0.87,
+    "seconds": 1.01,
     "redirected": false
   },
   {
@@ -18,7 +18,7 @@
     "status": 200,
     "final": "https://www.ebsmath.co.kr/",
     "error": "",
-    "seconds": 1.0,
+    "seconds": 0.97,
     "redirected": false
   },
   {
@@ -29,7 +29,7 @@
     "status": 200,
     "final": "https://www.ebse.co.kr/",
     "error": "",
-    "seconds": 0.81,
+    "seconds": 0.49,
     "redirected": false
   },
   {
@@ -40,7 +40,7 @@
     "status": 200,
     "final": "https://pengtalk-student.ebse.co.kr/",
     "error": "",
-    "seconds": 0.68,
+    "seconds": 0.54,
     "redirected": false
   },
   {
@@ -51,7 +51,7 @@
     "status": 200,
     "final": "https://www.ebsai.co.kr/",
     "error": "",
-    "seconds": 0.95,
+    "seconds": 0.88,
     "redirected": false
   },
   {
@@ -62,7 +62,7 @@
     "status": 200,
     "final": "https://jisike.ebs.co.kr/jisike/index",
     "error": "",
-    "seconds": 1.35,
+    "seconds": 1.51,
     "redirected": false
   },
   {
@@ -73,7 +73,7 @@
     "status": 200,
     "final": "https://docuprime.ebs.co.kr/docuprime/index",
     "error": "",
-    "seconds": 0.78,
+    "seconds": 0.91,
     "redirected": false
   },
   {
@@ -84,7 +84,7 @@
     "status": 200,
     "final": "https://mid.ebs.co.kr/premium/middle/index",
     "error": "",
-    "seconds": 1.72,
+    "seconds": 1.79,
     "redirected": true
   },
   {
@@ -95,18 +95,7 @@
     "status": 200,
     "final": "https://contents.history.go.kr/front",
     "error": "",
-    "seconds": 0.62,
-    "redirected": false
-  },
-  {
-    "id": "history-go",
-    "name": "국사편찬위원회",
-    "url": "https://www.history.go.kr/",
-    "state": "ok",
-    "status": 200,
-    "final": "https://www.history.go.kr/",
-    "error": "",
-    "seconds": 0.62,
+    "seconds": 0.6,
     "redirected": false
   },
   {
@@ -117,29 +106,7 @@
     "status": 200,
     "final": "https://encykorea.aks.ac.kr/",
     "error": "",
-    "seconds": 0.44,
-    "redirected": false
-  },
-  {
-    "id": "museum",
-    "name": "국립중앙박물관",
-    "url": "https://www.museum.go.kr/MUSEUM/main/index.do",
-    "state": "ok",
-    "status": 200,
-    "final": "https://www.museum.go.kr/MUSEUM/main/index.do",
-    "error": "",
-    "seconds": 1.04,
-    "redirected": false
-  },
-  {
-    "id": "museum-child",
-    "name": "국립중앙박물관 어린이박물관",
-    "url": "https://www.museum.go.kr/CHILD/main/index.do",
-    "state": "ok",
-    "status": 200,
-    "final": "https://www.museum.go.kr/CHILD/main/index.do",
-    "error": "",
-    "seconds": 0.99,
+    "seconds": 0.49,
     "redirected": false
   },
   {
@@ -150,7 +117,7 @@
     "status": 200,
     "final": "https://www.emuseum.go.kr/m/main",
     "error": "",
-    "seconds": 1.63,
+    "seconds": 1.65,
     "redirected": false
   },
   {
@@ -161,7 +128,7 @@
     "status": 200,
     "final": "https://i815.or.kr/",
     "error": "",
-    "seconds": 1.27,
+    "seconds": 0.82,
     "redirected": false
   },
   {
@@ -172,7 +139,7 @@
     "status": 200,
     "final": "https://www.heritage.go.kr/",
     "error": "",
-    "seconds": 0.71,
+    "seconds": 0.52,
     "redirected": false
   },
   {
@@ -183,7 +150,7 @@
     "status": 200,
     "final": "https://www.nfm.go.kr/kids/",
     "error": "",
-    "seconds": 2.19,
+    "seconds": 1.19,
     "redirected": false
   },
   {
@@ -194,7 +161,7 @@
     "status": 200,
     "final": "https://sillok.history.go.kr/",
     "error": "",
-    "seconds": 0.6,
+    "seconds": 0.59,
     "redirected": false
   },
   {
@@ -205,7 +172,7 @@
     "status": 200,
     "final": "https://db.history.go.kr/",
     "error": "",
-    "seconds": 0.62,
+    "seconds": 0.59,
     "redirected": false
   },
   {
@@ -216,41 +183,8 @@
     "status": 200,
     "final": "https://www.scienceall.com/cmn/mcs/page/2026year-end/menu/716",
     "error": "",
-    "seconds": 0.93,
+    "seconds": 1.25,
     "redirected": true
-  },
-  {
-    "id": "science-go",
-    "name": "국립중앙과학관",
-    "url": "https://www.science.go.kr/",
-    "state": "ok",
-    "status": 200,
-    "final": "https://www.science.go.kr/",
-    "error": "",
-    "seconds": 0.6,
-    "redirected": false
-  },
-  {
-    "id": "sciencecenter",
-    "name": "국립과천과학관",
-    "url": "https://www.sciencecenter.go.kr/",
-    "state": "ok",
-    "status": 200,
-    "final": "https://www.sciencecenter.go.kr/gnsm/",
-    "error": "",
-    "seconds": 3.68,
-    "redirected": true
-  },
-  {
-    "id": "csc",
-    "name": "국립어린이과학관",
-    "url": "https://www.sciencecenter.go.kr/csc/",
-    "state": "ok",
-    "status": 200,
-    "final": "https://www.sciencecenter.go.kr/csc/",
-    "error": "",
-    "seconds": 0.55,
-    "redirected": false
   },
   {
     "id": "astro",
@@ -260,7 +194,7 @@
     "status": 200,
     "final": "https://astro.kasi.re.kr/",
     "error": "",
-    "seconds": 1.43,
+    "seconds": 1.42,
     "redirected": false
   },
   {
@@ -282,7 +216,7 @@
     "status": 200,
     "final": "https://science.nasa.gov/kids/",
     "error": "",
-    "seconds": 0.04,
+    "seconds": 0.03,
     "redirected": false
   },
   {
@@ -293,7 +227,7 @@
     "status": 200,
     "final": "https://phet.colorado.edu/ko/",
     "error": "",
-    "seconds": 0.04,
+    "seconds": 0.05,
     "redirected": false
   },
   {
@@ -304,7 +238,7 @@
     "status": 200,
     "final": "https://www.keep.go.kr/",
     "error": "",
-    "seconds": 1.68,
+    "seconds": 1.38,
     "redirected": false
   },
   {
@@ -315,7 +249,7 @@
     "status": 200,
     "final": "https://www.nibr.go.kr/",
     "error": "",
-    "seconds": 1.19,
+    "seconds": 1.08,
     "redirected": false
   },
   {
@@ -326,7 +260,7 @@
     "status": 200,
     "final": "https://www.nie.re.kr/",
     "error": "",
-    "seconds": 1.15,
+    "seconds": 1.06,
     "redirected": false
   },
   {
@@ -337,7 +271,7 @@
     "status": 200,
     "final": "https://www.vlabon.re.kr/",
     "error": "",
-    "seconds": 1.61,
+    "seconds": 1.62,
     "redirected": false
   },
   {
@@ -359,7 +293,7 @@
     "status": 200,
     "final": "https://www.algeomath.kr/",
     "error": "",
-    "seconds": 0.95,
+    "seconds": 0.64,
     "redirected": false
   },
   {
@@ -370,7 +304,7 @@
     "status": 200,
     "final": "https://askmath.kosac.re.kr/main.do",
     "error": "",
-    "seconds": 1.06,
+    "seconds": 0.98,
     "redirected": false
   },
   {
@@ -381,7 +315,7 @@
     "status": 200,
     "final": "https://www.desmos.com/",
     "error": "",
-    "seconds": 0.16,
+    "seconds": 0.24,
     "redirected": false
   },
   {
@@ -392,7 +326,7 @@
     "status": 200,
     "final": "https://mathigon.org/",
     "error": "",
-    "seconds": 0.1,
+    "seconds": 0.17,
     "redirected": false
   },
   {
@@ -403,7 +337,7 @@
     "status": 200,
     "final": "https://nrich.maths.org/",
     "error": "",
-    "seconds": 0.51,
+    "seconds": 0.55,
     "redirected": false
   },
   {
@@ -436,7 +370,7 @@
     "status": 200,
     "final": "https://opendict.korean.go.kr/",
     "error": "",
-    "seconds": 1.01,
+    "seconds": 0.76,
     "redirected": false
   },
   {
@@ -447,7 +381,7 @@
     "status": 200,
     "final": "https://www.korean.go.kr/",
     "error": "",
-    "seconds": 1.22,
+    "seconds": 1.35,
     "redirected": false
   },
   {
@@ -458,7 +392,7 @@
     "status": 200,
     "final": "https://read365.edunet.net/",
     "error": "",
-    "seconds": 0.99,
+    "seconds": 1.18,
     "redirected": false
   },
   {
@@ -469,7 +403,7 @@
     "status": 200,
     "final": "https://www.nl.go.kr/",
     "error": "",
-    "seconds": 0.57,
+    "seconds": 0.53,
     "redirected": false
   },
   {
@@ -480,7 +414,7 @@
     "status": 200,
     "final": "https://www.childbook.org/",
     "error": "",
-    "seconds": 1.65,
+    "seconds": 1.79,
     "redirected": false
   },
   {
@@ -502,7 +436,7 @@
     "status": 403,
     "final": "https://learnenglishteens.britishcouncil.org/",
     "error": "HTTP 403",
-    "seconds": 0.07,
+    "seconds": 0.06,
     "redirected": false
   },
   {
@@ -513,7 +447,7 @@
     "status": 200,
     "final": "https://storylineonline.net/",
     "error": "",
-    "seconds": 0.1,
+    "seconds": 0.15,
     "redirected": false
   },
   {
@@ -535,7 +469,7 @@
     "status": 200,
     "final": "https://playentry.org/",
     "error": "",
-    "seconds": 0.61,
+    "seconds": 0.69,
     "redirected": false
   },
   {
@@ -557,7 +491,7 @@
     "status": 200,
     "final": "https://www.edunet.net/main",
     "error": "",
-    "seconds": 1.16,
+    "seconds": 0.6,
     "redirected": false
   },
   {
@@ -568,7 +502,7 @@
     "status": 200,
     "final": "https://code.org/ko",
     "error": "",
-    "seconds": 0.24,
+    "seconds": 0.06,
     "redirected": false
   },
   {
@@ -579,18 +513,18 @@
     "status": 200,
     "final": "https://www.bebras.kr/",
     "error": "",
-    "seconds": 0.9,
+    "seconds": 0.83,
     "redirected": false
   },
   {
     "id": "mmca",
     "name": "국립현대미술관",
-    "url": "https://www.mmca.go.kr/",
+    "url": "https://mmca.go.kr/digitals/digitalMain.do",
     "state": "ok",
     "status": 200,
-    "final": "https://www.mmca.go.kr/",
+    "final": "https://mmca.go.kr/digitals/digitalMain.do",
     "error": "",
-    "seconds": 0.76,
+    "seconds": 0.72,
     "redirected": false
   },
   {
@@ -601,7 +535,7 @@
     "status": 200,
     "final": "https://arte.or.kr/index.do",
     "error": "",
-    "seconds": 1.12,
+    "seconds": 1.09,
     "redirected": false
   },
   {
@@ -612,18 +546,711 @@
     "status": 200,
     "final": "https://artsandculture.google.com/",
     "error": "",
-    "seconds": 0.49,
+    "seconds": 0.35,
     "redirected": false
   },
   {
-    "id": "gugak",
-    "name": "국립국악원",
-    "url": "https://www.gugak.go.kr/site/main/index001",
+    "id": "kdi-eiec",
+    "name": "KDI 경제교육정보센터",
+    "url": "https://eiec.kdi.re.kr/",
     "state": "ok",
     "status": 200,
-    "final": "https://www.gugak.go.kr/site/main/index001",
+    "final": "https://eiec.kdi.re.kr/",
     "error": "",
-    "seconds": 0.66,
+    "seconds": 2.03,
+    "redirected": false
+  },
+  {
+    "id": "bok-edu",
+    "name": "한국은행 경제교육",
+    "url": "https://www.bok.or.kr/portal/main/contents.do?menuNo=201039",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.bok.or.kr/portal/main/contents.do?menuNo=201039",
+    "error": "",
+    "seconds": 0.69,
+    "redirected": false
+  },
+  {
+    "id": "moleg-kids",
+    "name": "어린이 법제처",
+    "url": "https://www.moleg.go.kr/child/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.moleg.go.kr/child/",
+    "error": "",
+    "seconds": 0.54,
+    "redirected": false
+  },
+  {
+    "id": "child-assembly",
+    "name": "어린이국회",
+    "url": "https://child.assembly.go.kr/child/main/main.do",
+    "state": "ok",
+    "status": 200,
+    "final": "https://child.assembly.go.kr/child/main/main.do",
+    "error": "",
+    "seconds": 1.24,
+    "redirected": false
+  },
+  {
+    "id": "tonggram",
+    "name": "통그라미",
+    "url": "https://tong.mods.go.kr/front/main/main.do",
+    "state": "ok",
+    "status": 200,
+    "final": "https://tong.mods.go.kr/front/main/main.do",
+    "error": "",
+    "seconds": 2.41,
+    "redirected": false
+  },
+  {
+    "id": "sgis",
+    "name": "통계지리정보서비스(SGIS)",
+    "url": "https://sgis.mods.go.kr/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://sgis.mods.go.kr/",
+    "error": "",
+    "seconds": 0.61,
+    "redirected": false
+  },
+  {
+    "id": "archives",
+    "name": "국가기록포털",
+    "url": "https://www.archives.go.kr/next/viewMainNew.do",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.archives.go.kr/next/viewMainNew.do",
+    "error": "",
+    "seconds": 1.61,
+    "redirected": false
+  },
+  {
+    "id": "seterra",
+    "name": "Seterra 지도 퀴즈",
+    "url": "https://www.geoguessr.com/seterra",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.geoguessr.com/quiz/seterra",
+    "error": "",
+    "seconds": 0.64,
+    "redirected": true
+  },
+  {
+    "id": "google-earth",
+    "name": "Google Earth 웹",
+    "url": "https://earth.google.com/web/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://earth.google.com/web/",
+    "error": "",
+    "seconds": 0.08,
+    "redirected": false
+  },
+  {
+    "id": "worldatlas",
+    "name": "WorldAtlas",
+    "url": "https://www.worldatlas.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.worldatlas.com/",
+    "error": "",
+    "seconds": 0.09,
+    "redirected": false
+  },
+  {
+    "id": "ducksters",
+    "name": "Ducksters",
+    "url": "https://www.ducksters.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.ducksters.com/",
+    "error": "",
+    "seconds": 0.06,
+    "redirected": false
+  },
+  {
+    "id": "species",
+    "name": "한반도의 생물다양성",
+    "url": "https://species.nibr.go.kr/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://species.nibr.go.kr/",
+    "error": "",
+    "seconds": 0.73,
+    "redirected": false
+  },
+  {
+    "id": "nature",
+    "name": "국가생물종지식정보시스템",
+    "url": "https://www.nature.go.kr/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.nature.go.kr/",
+    "error": "",
+    "seconds": 0.73,
+    "redirected": false
+  },
+  {
+    "id": "esa-kids",
+    "name": "ESA Kids",
+    "url": "https://kids.esa.int/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://kids.esa.int/",
+    "error": "",
+    "seconds": 0.19,
+    "redirected": false
+  },
+  {
+    "id": "ck12",
+    "name": "CK-12",
+    "url": "https://www.ck12.org/student/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.ck12.org/student/",
+    "error": "",
+    "seconds": 0.06,
+    "redirected": false
+  },
+  {
+    "id": "exploratorium",
+    "name": "Exploratorium",
+    "url": "https://www.exploratorium.edu/explore",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.exploratorium.edu/explore",
+    "error": "",
+    "seconds": 0.26,
+    "redirected": false
+  },
+  {
+    "id": "natgeo-kids",
+    "name": "National Geographic Kids",
+    "url": "https://kids.nationalgeographic.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://kids.nationalgeographic.com/",
+    "error": "",
+    "seconds": 0.06,
+    "redirected": false
+  },
+  {
+    "id": "bbc-bitesize",
+    "name": "BBC Bitesize",
+    "url": "https://www.bbc.co.uk/bitesize",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.bbc.co.uk/bitesize",
+    "error": "",
+    "seconds": 0.03,
+    "redirected": false
+  },
+  {
+    "id": "geogebra",
+    "name": "GeoGebra",
+    "url": "https://www.geogebra.org/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.geogebra.org/",
+    "error": "",
+    "seconds": 0.05,
+    "redirected": false
+  },
+  {
+    "id": "mathsisfun",
+    "name": "Math is Fun",
+    "url": "https://www.mathsisfun.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.mathsisfun.com/",
+    "error": "",
+    "seconds": 0.14,
+    "redirected": false
+  },
+  {
+    "id": "toytheater",
+    "name": "Toy Theater",
+    "url": "https://toytheater.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://toytheater.com/",
+    "error": "",
+    "seconds": 0.14,
+    "redirected": false
+  },
+  {
+    "id": "openmiddle",
+    "name": "Open Middle",
+    "url": "https://www.openmiddle.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.openmiddle.com/",
+    "error": "",
+    "seconds": 0.57,
+    "redirected": false
+  },
+  {
+    "id": "illuminations",
+    "name": "Illuminations (NCTM)",
+    "url": "https://www.nctm.org/illuminations/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.nctm.org/illuminations/",
+    "error": "",
+    "seconds": 0.2,
+    "redirected": false
+  },
+  {
+    "id": "icdl",
+    "name": "국제어린이디지털도서관 (ICDL)",
+    "url": "https://www.childrenslibrary.org/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.childrenslibrary.org/",
+    "error": "",
+    "seconds": 0.23,
+    "redirected": false
+  },
+  {
+    "id": "gutenberg",
+    "name": "Project Gutenberg",
+    "url": "https://www.gutenberg.org/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.gutenberg.org/",
+    "error": "",
+    "seconds": 0.04,
+    "redirected": false
+  },
+  {
+    "id": "uniteforliteracy",
+    "name": "Unite for Literacy",
+    "url": "https://www.uniteforliteracy.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.uniteforliteracy.com/",
+    "error": "",
+    "seconds": 0.06,
+    "redirected": false
+  },
+  {
+    "id": "pbskids",
+    "name": "PBS Kids",
+    "url": "https://pbskids.org/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://pbskids.org/",
+    "error": "",
+    "seconds": 0.04,
+    "redirected": false
+  },
+  {
+    "id": "bbc-learningenglish",
+    "name": "BBC Learning English",
+    "url": "https://www.bbc.co.uk/learningenglish/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.bbc.co.uk/learningenglish/",
+    "error": "",
+    "seconds": 0.04,
+    "redirected": false
+  },
+  {
+    "id": "oxfordowl",
+    "name": "Oxford Owl",
+    "url": "https://www.oxfordowl.co.uk/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.oxfordowl.co.uk/",
+    "error": "",
+    "seconds": 0.56,
+    "redirected": false
+  },
+  {
+    "id": "chromemusiclab",
+    "name": "Chrome Music Lab",
+    "url": "https://musiclab.chromeexperiments.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://musiclab.chromeexperiments.com/",
+    "error": "",
+    "seconds": 0.12,
+    "redirected": false
+  },
+  {
+    "id": "tatekids",
+    "name": "Tate Kids",
+    "url": "https://www.tate.org.uk/kids",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.tate.org.uk/kids",
+    "error": "",
+    "seconds": 0.52,
+    "redirected": false
+  },
+  {
+    "id": "scratchjr",
+    "name": "ScratchJr",
+    "url": "https://www.scratchjr.org/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.scratchjr.org/",
+    "error": "",
+    "seconds": 0.17,
+    "redirected": false
+  },
+  {
+    "id": "blockly-games",
+    "name": "Blockly Games",
+    "url": "https://blockly.games/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://blockly.games/",
+    "error": "",
+    "seconds": 0.6,
+    "redirected": false
+  },
+  {
+    "id": "ebs-littlephilo",
+    "name": "어린 철학자",
+    "url": "https://home.ebs.co.kr/littlephilo/main",
+    "state": "ok",
+    "status": 200,
+    "final": "https://home.ebs.co.kr/littlephilo/main",
+    "error": "",
+    "seconds": 1.01,
+    "redirected": false
+  },
+  {
+    "id": "ebs-story-kr",
+    "name": "초등 스토리 한국사",
+    "url": "https://primary.ebs.co.kr/course/view?courseId=10016271",
+    "state": "ok",
+    "status": 200,
+    "final": "https://primary.ebs.co.kr/course/view?courseId=10016271",
+    "error": "",
+    "seconds": 0.95,
+    "redirected": false
+  },
+  {
+    "id": "ebs-greatminds",
+    "name": "위대한 수업 그레이트 마인즈",
+    "url": "https://home.ebs.co.kr/greatminds/index",
+    "state": "ok",
+    "status": 200,
+    "final": "https://home.ebs.co.kr/greatminds/index",
+    "error": "",
+    "seconds": 0.93,
+    "redirected": false
+  },
+  {
+    "id": "ebs-kids",
+    "name": "EBS 키즈",
+    "url": "https://www.youtube.com/EBSKids",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/EBSKids",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "ebs-docu-yt",
+    "name": "EBS 다큐",
+    "url": "https://www.youtube.com/EBSDocumentary",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/EBSDocumentary",
+    "error": "",
+    "seconds": 0.09,
+    "redirected": false
+  },
+  {
+    "id": "ebs-learning",
+    "name": "EBS Learning",
+    "url": "https://www.youtube.com/channel/UCCq9w9rG51vZxWPxLNB04mQ",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/channel/UCCq9w9rG51vZxWPxLNB04mQ",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "ebsmath-yt",
+    "name": "EBSMath 유튜브",
+    "url": "https://www.youtube.com/@EBS_Math",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@EBS_Math",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-jjincheonjae",
+    "name": "공부방찐천재",
+    "url": "https://www.youtube.com/channel/UCtVQ7lwb1Df2G73KPP94fjQ",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/channel/UCtVQ7lwb1Df2G73KPP94fjQ",
+    "error": "",
+    "seconds": 0.09,
+    "redirected": false
+  },
+  {
+    "id": "yt-cocobora",
+    "name": "코코보라",
+    "url": "https://www.youtube.com/channel/UCl7MKZHz017uFK_gFrgD0sw",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/channel/UCl7MKZHz017uFK_gFrgD0sw",
+    "error": "",
+    "seconds": 0.11,
+    "redirected": false
+  },
+  {
+    "id": "yt-taesung",
+    "name": "최태성 초등TV",
+    "url": "https://www.youtube.com/channel/UCYSmFPHb7224KrtlqmoTs2w",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/channel/UCYSmFPHb7224KrtlqmoTs2w",
+    "error": "",
+    "seconds": 0.11,
+    "redirected": false
+  },
+  {
+    "id": "yt-samulgoongi",
+    "name": "사물궁이 잡학지식",
+    "url": "https://www.youtube.com/channel/UC7F6UDq3gykPZHWRhrj_BDw",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/channel/UC7F6UDq3gykPZHWRhrj_BDw",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-fishyfish",
+    "name": "수상한생선 (Life Science)",
+    "url": "https://www.youtube.com/channel/UCJJ_n7RI2ALoo5wdX2qzmYA",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/channel/UCJJ_n7RI2ALoo5wdX2qzmYA",
+    "error": "",
+    "seconds": 0.11,
+    "redirected": false
+  },
+  {
+    "id": "yt-genihistory",
+    "name": "지니스쿨 역사",
+    "url": "https://www.youtube.com/@Geni_History",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@Geni_History",
+    "error": "",
+    "seconds": 0.11,
+    "redirected": false
+  },
+  {
+    "id": "ebs-hanja",
+    "name": "천하무적 한자 900",
+    "url": "https://primary.ebs.co.kr/course/view?courseId=10001543",
+    "state": "ok",
+    "status": 200,
+    "final": "https://primary.ebs.co.kr/course/view?courseId=10001543",
+    "error": "",
+    "seconds": 1.0,
+    "redirected": false
+  },
+  {
+    "id": "yongclass",
+    "name": "용선생 클래스",
+    "url": "https://www.yongclass.com/",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.yongclass.com/",
+    "error": "",
+    "seconds": 0.75,
+    "redirected": false
+  },
+  {
+    "id": "yt-gnsm",
+    "name": "국립과천과학관",
+    "url": "https://www.youtube.com/@gnsmscience",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@gnsmscience",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-crunchlabs",
+    "name": "CrunchLabs",
+    "url": "https://www.youtube.com/@CrunchLabs",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@CrunchLabs",
+    "error": "",
+    "seconds": 0.09,
+    "redirected": false
+  },
+  {
+    "id": "yt-smartereveryday",
+    "name": "SmarterEveryDay",
+    "url": "https://www.youtube.com/@smartereveryday",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@smartereveryday",
+    "error": "",
+    "seconds": 0.11,
+    "redirected": false
+  },
+  {
+    "id": "yt-actionlab",
+    "name": "The Action Lab",
+    "url": "https://www.youtube.com/@theactionlab",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@theactionlab",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-stuffmadehere",
+    "name": "Stuff Made Here",
+    "url": "https://www.youtube.com/@StuffMadeHere",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@StuffMadeHere",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-sciencemax",
+    "name": "Science Max",
+    "url": "https://www.youtube.com/@ScienceMax",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@ScienceMax",
+    "error": "",
+    "seconds": 0.12,
+    "redirected": false
+  },
+  {
+    "id": "yt-crashcoursekids",
+    "name": "Crash Course Kids",
+    "url": "https://www.youtube.com/@crashcoursekids",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@crashcoursekids",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-scishowkids",
+    "name": "SciShow Kids",
+    "url": "https://www.youtube.com/@SciShowKids",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@SciShowKids",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-teded",
+    "name": "TED-Ed",
+    "url": "https://www.youtube.com/channel/UCsooa4yRKGN_zEE8iknghZA",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/channel/UCsooa4yRKGN_zEE8iknghZA",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-kurzgesagt",
+    "name": "Kurzgesagt – In a Nutshell",
+    "url": "https://www.youtube.com/@kurzgesagt",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@kurzgesagt",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-markrober",
+    "name": "Mark Rober",
+    "url": "https://www.youtube.com/@markrober",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@markrober",
+    "error": "",
+    "seconds": 0.11,
+    "redirected": false
+  },
+  {
+    "id": "yt-numberphile",
+    "name": "Numberphile",
+    "url": "https://www.youtube.com/@numberphile",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@numberphile",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-mathantics",
+    "name": "Math Antics",
+    "url": "https://www.youtube.com/@mathantics",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@mathantics",
+    "error": "",
+    "seconds": 0.11,
+    "redirected": false
+  },
+  {
+    "id": "yt-artforkidshub",
+    "name": "Art for Kids Hub",
+    "url": "https://www.youtube.com/@artforkidshub",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@artforkidshub",
+    "error": "",
+    "seconds": 0.1,
+    "redirected": false
+  },
+  {
+    "id": "yt-homeschoolpop",
+    "name": "Homeschool Pop",
+    "url": "https://www.youtube.com/@HomeschoolPop",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@HomeschoolPop",
+    "error": "",
+    "seconds": 0.11,
+    "redirected": false
+  },
+  {
+    "id": "yt-freeschool",
+    "name": "FreeSchool",
+    "url": "https://www.youtube.com/@freeschool",
+    "state": "ok",
+    "status": 200,
+    "final": "https://www.youtube.com/@freeschool",
+    "error": "",
+    "seconds": 0.09,
     "redirected": false
   }
 ]

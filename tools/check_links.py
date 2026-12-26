@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""배움지도 — 분기별 링크 점검 스크립트 (stdlib only).
+"""배움지도 — 매주 월요일 링크 점검 스크립트 (stdlib only).
 
 data/sites.json 의 모든 URL 을 실제로 요청해 2xx/3xx 인지 확인하고,
 404·5xx·DNS 실패·시간 초과 같은 '깨진 링크'가 있으면 종료 코드 1 로 끝난다.

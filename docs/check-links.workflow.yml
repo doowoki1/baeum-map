@@ -1,16 +1,16 @@
-name: Quarterly link check
+name: Weekly link check
 
 on:
   schedule:
-    # 매 분기 첫날 00:00 UTC (한국 시간 오전 9시) — 1·4·7·10월 1일
-    - cron: '0 0 1 1,4,7,10 *'
+    # 매주 월요일 00:00 UTC = 한국 시간 월요일 오전 9시
+    - cron: '0 0 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: quarterly-link-check
+  group: weekly-link-check
   cancel-in-progress: false
 
 jobs:

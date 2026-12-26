@@ -23,6 +23,7 @@
     cat: isHome ? 'all' : pageCat,
     grade: 'all',
     format: 'all',
+    region: 'all',
     openOnly: false,
     noadsOnly: false,
     officialOnly: false,
@@ -53,8 +54,13 @@
   var saveButtons = Array.prototype.slice.call(document.querySelectorAll('[data-save]'));
   var gradeChips = Array.prototype.slice.call(document.querySelectorAll('button[data-grade]'));
   var formatChips = Array.prototype.slice.call(document.querySelectorAll('button[data-format]'));
+  var regionChips = Array.prototype.slice.call(document.querySelectorAll('button[data-region]'));
   var catChips = Array.prototype.slice.call(document.querySelectorAll('button[data-cat]'));
   var toggleChips = Array.prototype.slice.call(document.querySelectorAll('button[data-toggle]'));
+  var pickGradeCards = Array.prototype.slice.call(document.querySelectorAll('[data-pick-grade]'));
+  var emptyTitle = document.getElementById('emptyTitle');
+  var emptyDesc = document.getElementById('emptyDesc');
+  var emptyOpenSaved = document.getElementById('emptyOpenSaved');
 
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
@@ -90,6 +96,7 @@
       if (show && state.format !== 'all') {
         show = ('|' + d.formats + '|').indexOf('|' + state.format + '|') !== -1;
       }
+      if (show && state.region !== 'all' && d.region !== state.region) show = false;
       if (show && state.openOnly && d.login !== '무가입 바로 열기') show = false;
       if (show && state.noadsOnly && d.ads !== '광고 없음') show = false;
       if (show && state.officialOnly && d.official !== '1') show = false;
@@ -111,8 +118,78 @@
     if (resultCount) {
       resultCount.innerHTML = '<b>' + visible + '</b>곳 표시 · 전체 ' + pageTotal + '곳';
     }
-    if (emptyState) emptyState.hidden = visible !== 0;
+    updateEmptyState(visible);
     if (searchClear) searchClear.classList.toggle('show', state.q.length > 0);
+    syncUrl();
+  }
+
+  /* ---------- empty state (저장함 빈 안내 포함) ---------- */
+  function updateEmptyState(visible) {
+    if (!emptyState) return;
+    emptyState.hidden = visible !== 0;
+    if (visible !== 0) return;
+    if (state.savedOnly) {
+      if (!isHome && saved.size > 0) {
+        emptyTitle.textContent = '이 과목에 저장한 곳이 없어요 (전체 저장함 ' + saved.size + '곳)';
+        emptyDesc.textContent = '다른 과목에서 저장한 사이트는 저장함에 그대로 있어요. 저장함을 열어 확인해 보세요.';
+        emptyOpenSaved.hidden = false;
+      } else if (saved.size === 0) {
+        emptyTitle.textContent = '아직 저장한 사이트가 없어요';
+        emptyDesc.textContent = '카드의 [저장] 버튼을 누르면 우리 아이에게 맞는 사이트를 여기에 모아 둘 수 있어요.';
+        emptyOpenSaved.hidden = true;
+      } else {
+        emptyTitle.textContent = '조건에 맞는 저장한 사이트가 없어요';
+        emptyDesc.textContent = '저장함에 있는 사이트가 다른 조건과 맞지 않아요. 필터를 풀거나 저장함을 열어 확인해 보세요.';
+        emptyOpenSaved.hidden = false;
+      }
+    } else {
+      emptyTitle.textContent = '조건에 맞는 사이트가 없어요';
+      emptyDesc.textContent = '검색어를 짧게 줄이거나 필터를 풀어 다시 찾아보세요.';
+      emptyOpenSaved.hidden = true;
+    }
+  }
+
+  /* ---------- URL 쿼리 동기화 (공유한 필터 링크를 그대로 재현) ---------- */
+  function availableValues(chips, attr) {
+    return chips.map(function (b) { return b.getAttribute(attr); });
+  }
+  function syncUrl() {
+    if (!window.history || !window.history.replaceState) return;
+    var p = new URLSearchParams();
+    if (state.q.trim()) p.set('q', state.q.trim());
+    if (isHome && state.cat !== 'all') p.set('subject', state.cat);
+    if (state.grade !== 'all') p.set('grade', state.grade);
+    if (state.format !== 'all') p.set('format', state.format);
+    if (state.region !== 'all') p.set('region', state.region);
+    if (state.openOnly) p.set('no_login', '1');
+    if (state.noadsOnly) p.set('ad_free', '1');
+    if (state.officialOnly) p.set('official', '1');
+    if (state.savedOnly) p.set('saved', '1');
+    var qs = p.toString();
+    var url = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+    window.history.replaceState(null, '', url);
+  }
+  function readUrl() {
+    if (!window.URLSearchParams) return;
+    var params = new URLSearchParams(window.location.search);
+    if (!params.toString()) return;
+    var q = params.get('q');
+    if (q) state.q = q;
+    if (isHome) {
+      var subject = params.get('subject');
+      if (subject && availableValues(catChips, 'data-cat').indexOf(subject) !== -1) state.cat = subject;
+    }
+    var grade = params.get('grade');
+    if (grade && availableValues(gradeChips, 'data-grade').indexOf(grade) !== -1) state.grade = grade;
+    var format = params.get('format');
+    if (format && availableValues(formatChips, 'data-format').indexOf(format) !== -1) state.format = format;
+    var region = params.get('region');
+    if (region && availableValues(regionChips, 'data-region').indexOf(region) !== -1) state.region = region;
+    state.openOnly = params.get('no_login') === '1';
+    state.noadsOnly = params.get('ad_free') === '1';
+    state.officialOnly = params.get('official') === '1';
+    state.savedOnly = params.get('saved') === '1';
+    if (searchInput && state.q) searchInput.value = state.q;
   }
 
   function toggleSection(sectionId, gridId, catOk) {
@@ -134,6 +211,9 @@
     formatChips.forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-format') === state.format));
     });
+    regionChips.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-region') === state.region));
+    });
     toggleChips.forEach(function (b) {
       var k = b.getAttribute('data-toggle');
       var on = (k === 'open' && state.openOnly) ||
@@ -149,6 +229,7 @@
     if (isHome) state.cat = 'all';
     state.grade = 'all';
     state.format = 'all';
+    state.region = 'all';
     state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = false;
     if (searchInput) searchInput.value = '';
     syncChips();
@@ -195,6 +276,30 @@
       syncChips(); applyFilters();
     });
   });
+  regionChips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.region = b.getAttribute('data-region');
+      syncChips(); applyFilters();
+    });
+  });
+  pickGradeCards.forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      e.preventDefault();
+      var g = card.getAttribute('data-pick-grade');
+      state.q = '';
+      if (searchInput) searchInput.value = '';
+      if (isHome) state.cat = 'all';
+      state.format = 'all';
+      state.region = 'all';
+      state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = false;
+      state.grade = g;
+      syncChips();
+      applyFilters();
+      var br = document.getElementById('browse');
+      if (br) br.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast('학년 필터: ' + g);
+    });
+  });
   catChips.forEach(function (b) {
     b.addEventListener('click', function () {
       var prev = state.cat;
@@ -221,6 +326,7 @@
   });
   if (resetBtn) resetBtn.addEventListener('click', resetFilters);
   if (emptyReset) emptyReset.addEventListener('click', resetFilters);
+  if (emptyOpenSaved) emptyOpenSaved.addEventListener('click', function () { openDrawer(); });
 
   /* ---------- bookmarks ---------- */
   function syncSaveUI() {
@@ -324,6 +430,8 @@
     if (!drawer) return;
     lastFocus = document.activeElement;
     renderDrawer();
+    drawer.removeAttribute('inert');
+    drawer.inert = false;
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
     if (overlay) { overlay.classList.add('open'); overlay.hidden = false; }
@@ -334,7 +442,9 @@
     if (!drawer) return;
     drawer.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
-    if (overlay) overlay.classList.remove('open');
+    drawer.setAttribute('inert', '');
+    drawer.inert = true;
+    if (overlay) { overlay.classList.remove('open'); overlay.hidden = true; }
     document.body.style.overflow = '';
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
   }
@@ -405,6 +515,7 @@
   }
 
   /* ---------- init ---------- */
+  readUrl();
   syncChips();
   syncSaveUI();
   renderDrawer();
