@@ -8,6 +8,7 @@
     try { DATA = JSON.parse(dataEl.textContent); } catch (e) { /* keep empty */ }
   }
   var STORAGE_KEY = 'baeummap:saved:v1';
+  var GRADE_KEY = 'baeummap:grade:v1';
   var siteIndex = {};
   DATA.sites.forEach(function (s) { siteIndex[s.id] = s; });
   var catName = {};
@@ -28,7 +29,8 @@
     noadsOnly: false,
     officialOnly: false,
     savedOnly: false,
-    materialOnly: false
+    materialOnly: false,
+    skill: 'all'
   };
 
   function safeReadSaved() {
@@ -103,6 +105,7 @@
       if (show && state.officialOnly && d.official !== '1') show = false;
       if (show && state.savedOnly && !saved.has(d.id)) show = false;
       if (show && state.materialOnly && d.kind && d.kind !== '학습 사이트') show = false;
+      if (show && state.skill !== 'all') show = ('|' + (d.skills || '') + '|').indexOf('|' + state.skill + '|') !== -1;
       var score = 0;
       if (show && qTokens.length) {
         for (var i = 0; i < qTokens.length; i++) {
@@ -196,6 +199,7 @@
     if (state.officialOnly) p.set('official', '1');
     if (state.savedOnly) p.set('saved', '1');
     if (state.materialOnly) p.set('material', '1');
+    if (state.skill !== 'all') p.set('skill', state.skill);
     var qs = p.toString();
     var url = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
     if (push && window.history.pushState) window.history.pushState(null, '', url);
@@ -207,6 +211,7 @@
     state.q = ''; if (isHome) state.cat = 'all';
     state.grade = 'all'; state.format = 'all'; state.region = 'all';
     state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = state.materialOnly = false;
+    state.skill = 'all';
     if (searchInput) searchInput.value = '';
     if (!params.toString()) return;
     var q = params.get('q');
@@ -226,6 +231,9 @@
     state.officialOnly = params.get('official') === '1';
     state.savedOnly = params.get('saved') === '1';
     state.materialOnly = params.get('material') === '1';
+    var skill = params.get('skill');
+    var skillSel = document.getElementById('skillSelect');
+    if (skill && skillSel && Array.prototype.some.call(skillSel.options, function (o) { return o.value === skill; })) state.skill = skill;
     if (searchInput && state.q) searchInput.value = state.q;
   }
 
@@ -260,6 +268,8 @@
                (k === 'material' && state.materialOnly);
       b.setAttribute('aria-pressed', String(!!on));
     });
+    var ss = document.getElementById('skillSelect');
+    if (ss) ss.value = state.skill;
   }
 
   function resetFilters() {
@@ -269,6 +279,7 @@
     state.format = 'all';
     state.region = 'all';
     state.openOnly = state.noadsOnly = state.officialOnly = state.savedOnly = state.materialOnly = false;
+    state.skill = 'all';
     if (searchInput) searchInput.value = '';
     syncChips();
     applyFilters({ push: true });
@@ -302,11 +313,24 @@
   }
 
   /* ---------- chips ---------- */
+  function rememberGrade(g) {
+    try { if (g && g !== 'all') localStorage.setItem(GRADE_KEY, g); } catch (e) { /* ignore */ }
+  }
   gradeChips.forEach(function (b) {
     b.addEventListener('click', function () {
       state.grade = b.getAttribute('data-grade');
+      rememberGrade(state.grade);
+      if (state.grade !== 'all') selectFirst3(state.grade);
       syncChips(); applyFilters({ push: true });
     });
+  });
+  var skillSelect = document.getElementById('skillSelect');
+  if (skillSelect) skillSelect.addEventListener('change', function () {
+    state.skill = skillSelect.value;
+    applyFilters({ push: true });
+  });
+  document.querySelectorAll('[data-pick-grade]').forEach(function (a) {
+    a.addEventListener('click', function () { rememberGrade(a.getAttribute('data-pick-grade')); });
   });
   formatChips.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -537,6 +561,7 @@
 
   window.addEventListener('popstate', function () {
     readUrl();
+    if (state.grade && state.grade !== 'all') selectFirst3(state.grade);
     syncChips();
     applyFilters();
   });
@@ -597,6 +622,31 @@
   });
 
 
+  /* ---------- 이 화면 공유 (Web Share + 복사) ---------- */
+  var sharePageBtn = document.getElementById('sharePage');
+  if (sharePageBtn) sharePageBtn.addEventListener('click', function () {
+    syncUrl(false);
+    var url = window.location.href;
+    var title = document.title;
+    if (navigator.share) {
+      navigator.share({ title: title, url: url }).catch(function () { /* 사용자가 취소 */ });
+    } else {
+      copyText(url, '이 화면 링크를 복사했어요. 단톡방에 붙여넣어 공유하세요');
+    }
+  });
+
+  /* ---------- 목적 칩 ---------- */
+  var purposeChips = Array.prototype.slice.call(document.querySelectorAll('[data-purpose]'));
+  purposeChips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var pid = b.getAttribute('data-purpose');
+      purposeChips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.querySelectorAll('[data-purpose-panel]').forEach(function (panel) {
+        panel.hidden = panel.getAttribute('data-purpose-panel') !== pid;
+      });
+    });
+  });
+
   /* ---------- 학년x과목 첫 3곳 탭 ---------- */
   var first3Tabs = Array.prototype.slice.call(document.querySelectorAll('[data-first3-grade]'));
   function selectFirst3(grade) {
@@ -608,7 +658,14 @@
     });
   }
   first3Tabs.forEach(function (b) {
-    b.addEventListener('click', function () { selectFirst3(b.getAttribute('data-first3-grade')); });
+    b.addEventListener('click', function () {
+      var g = b.getAttribute('data-first3-grade');
+      selectFirst3(g);
+      rememberGrade(g);
+      state.grade = g;
+      syncChips();
+      applyFilters({ push: true });
+    });
   });
 
   /* ---------- 오늘의 추천 (날짜 기준, 광고·앱·행사 제외) ---------- */
@@ -629,7 +686,7 @@
       link.href = pick.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       link.textContent = pick.name;
       var why = document.createElement('span'); why.className = 'today-why';
-      why.textContent = pick.why || '';
+      why.textContent = ((pick.skills && pick.skills.length) ? pick.skills.slice(0, 3).join('·') + ' · ' : '') + pick.login + ' · ' + pick.ads;
       var saveBtn = document.createElement('button');
       saveBtn.type = 'button'; saveBtn.className = 'save-btn save-btn-sm';
       saveBtn.setAttribute('data-save', pick.id);
@@ -665,7 +722,13 @@
   /* ---------- init ---------- */
   importSharedSaved();
   readUrl();
-  if (state.grade && state.grade !== 'all') selectFirst3(state.grade);
+  if (state.grade && state.grade !== 'all') { selectFirst3(state.grade); rememberGrade(state.grade); }
+  else {
+    try {
+      var storedGrade = localStorage.getItem(GRADE_KEY);
+      if (storedGrade) selectFirst3(storedGrade);
+    } catch (e) { /* ignore */ }
+  }
   syncChips();
   syncSaveUI();
   renderDrawer();
