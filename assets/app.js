@@ -325,12 +325,34 @@
     });
   });
   var skillSelect = document.getElementById('skillSelect');
-  if (skillSelect) skillSelect.addEventListener('change', function () {
+  function onSkillChange() {
     state.skill = skillSelect.value;
     applyFilters({ push: true });
-  });
+    /* 고른 스킬 결과가 바로 보이게 첫 카드(없으면 빈 안내)로 이동 */
+    var target = document.querySelector('.card:not([hidden])') || emptyState;
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (state.skill !== 'all') toast('스킬 "' + state.skill + '"로 좁혔어요');
+  }
+  if (skillSelect) {
+    skillSelect.addEventListener('change', onSkillChange);
+    skillSelect.addEventListener('input', onSkillChange);
+  }
+  /* 나이 카드: 새로고침 없이 바로 아래 추천(첫 3곳)을 바꾸고 그 자리로 이동 */
   document.querySelectorAll('[data-pick-grade]').forEach(function (a) {
-    a.addEventListener('click', function () { rememberGrade(a.getAttribute('data-pick-grade')); });
+    a.setAttribute('aria-pressed', 'false');
+    a.addEventListener('click', function (e) {
+      var g = a.getAttribute('data-pick-grade');
+      var panel = document.querySelector('[data-first3-panel="' + g + '"]');
+      if (!panel) return; /* 추천 패널이 없는 페이지에서는 링크 그대로 */
+      e.preventDefault();
+      rememberGrade(g);
+      state.grade = g;
+      selectFirst3(g);
+      syncChips();
+      applyFilters({ push: true });
+      var sec = document.getElementById('first3');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   });
   formatChips.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -656,7 +678,38 @@
     document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
       panel.hidden = panel.getAttribute('data-first3-panel') !== grade;
     });
+    document.querySelectorAll('[data-pick-grade]').forEach(function (a) {
+      a.setAttribute('aria-pressed', String(a.getAttribute('data-pick-grade') === grade));
+    });
+    var label = document.getElementById('first3GradeLabel');
+    if (label) label.textContent = grade;
   }
+  /* 첫 3곳은 과목 하나씩만 보여 첫 화면을 짧게, '전 과목'으로 펼칠 수 있다 */
+  document.querySelectorAll('[data-first3-panel]').forEach(function (panel) {
+    var grid = panel.querySelector('.first3-grid');
+    var subjChips = Array.prototype.slice.call(panel.querySelectorAll('[data-first3-subj]'));
+    var allBtn = panel.querySelector('[data-first3-all]');
+    var cardsInPanel = Array.prototype.slice.call(panel.querySelectorAll('[data-first3-cat]'));
+    if (!grid || !subjChips.length) return;
+    grid.classList.add('single');
+    function showSubj(cat) {
+      grid.classList.add('single');
+      subjChips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-first3-subj') === cat)); });
+      if (allBtn) allBtn.setAttribute('aria-pressed', 'false');
+      cardsInPanel.forEach(function (card) { card.classList.toggle('active', card.getAttribute('data-first3-cat') === cat); });
+    }
+    subjChips.forEach(function (b) {
+      b.addEventListener('click', function () { showSubj(b.getAttribute('data-first3-subj')); });
+    });
+    if (allBtn) allBtn.addEventListener('click', function () {
+      var expand = grid.classList.contains('single');
+      grid.classList.toggle('single', !expand);
+      allBtn.setAttribute('aria-pressed', String(expand));
+      allBtn.textContent = expand ? '한 과목씩 보기' : '전 과목 한 번에 보기';
+      if (!expand) showSubj(subjChips[0].getAttribute('data-first3-subj'));
+    });
+    showSubj(subjChips[0].getAttribute('data-first3-subj'));
+  });
   first3Tabs.forEach(function (b) {
     b.addEventListener('click', function () {
       var g = b.getAttribute('data-first3-grade');
@@ -703,9 +756,15 @@
   /* ---------- 체크리스트 인쇄 ---------- */
   var printChecklistBtn = document.getElementById('printChecklist');
   if (printChecklistBtn) printChecklistBtn.addEventListener('click', function () {
+    var folds = Array.prototype.slice.call(document.querySelectorAll('#routines details.fold-section'));
+    var wasOpen = folds.map(function (d) { return d.open; });
+    folds.forEach(function (d) { d.open = true; });
     document.body.classList.add('printing-checklist');
     window.print();
-    setTimeout(function () { document.body.classList.remove('printing-checklist'); }, 500);
+    setTimeout(function () {
+      document.body.classList.remove('printing-checklist');
+      folds.forEach(function (d, i) { d.open = wasOpen[i]; });
+    }, 500);
   });
 
   /* ---------- 모바일 필터 접기 ---------- */
@@ -726,7 +785,7 @@
   else {
     try {
       var storedGrade = localStorage.getItem(GRADE_KEY);
-      if (storedGrade) selectFirst3(storedGrade);
+      if (storedGrade && first3Tabs.some(function (b) { return b.getAttribute('data-first3-grade') === storedGrade; })) selectFirst3(storedGrade);
     } catch (e) { /* ignore */ }
   }
   syncChips();
