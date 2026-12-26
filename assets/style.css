@@ -650,3 +650,53 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 380px) {
   .grade-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- v3: 접근성·탐색·인쇄 개선 ---------- */
+.host { color: #55645e; }
+.b-date { color: #55645e; }
+.toolbar { position: sticky; top: calc(var(--header-h) + 8px); z-index: 40; }
+.chip-count { font-size: 11px; font-weight: 800; opacity: .75; margin-left: 2px; }
+.card .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-more { margin-top: 2px; }
+.card-more summary {
+  cursor: pointer; font-size: 13px; font-weight: 700; color: var(--forest-3);
+  padding: 6px 2px; list-style-position: inside;
+}
+.card-more summary:hover { color: var(--forest); }
+.card-more .badges { margin: 6px 0; }
+.card-more .tags { margin: 6px 0; }
+.card-more .tip { margin-top: 8px; }
+.noscript-note {
+  margin: 16px auto; max-width: 1200px; padding: 14px 18px;
+  background: #fdf0dc; border: 1px solid #ecd9ae; border-radius: 12px;
+  color: #6b4a12; font-size: 14px; font-weight: 600;
+}
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.drawer-actions button {
+  border: 1px solid var(--line-strong); background: var(--surface); border-radius: 9px;
+  padding: 8px 12px; font-size: 12.5px; font-weight: 700; color: var(--forest);
+  text-decoration: none;
+}
+.drawer-actions button:hover { border-color: var(--forest-3); }
+@media (max-width: 640px) {
+  .toolbar { top: calc(var(--header-h) + 4px); max-height: 46vh; overflow-y: auto; }
+}
+@media print {
+  .site-header, .site-footer, .toolbar, .filter-note, .to-top, .toast,
+  .drawer-overlay, .save-btn, .card-open, .hero-actions, .page-actions,
+  .cat-nav, .empty-state, .noscript-note { display: none !important; }
+  body { background: #fff; overflow: visible; }
+  .card { break-inside: avoid; box-shadow: none; }
+  .card .desc { display: block; overflow: visible; }
+  .card-more { display: block; }
+  .card-more > *:not(summary) { display: block; }
+  .card-more summary { display: none; }
+  body.printing-saved main, body.printing-saved .site-footer { display: none !important; }
+  body.printing-saved .saved-drawer {
+    position: static; transform: none; visibility: visible; pointer-events: auto;
+    width: auto; box-shadow: none; border: 0;
+  }
+  body.printing-saved .drawer-actions, body.printing-saved .drawer-close,
+  body.printing-saved .drawer-remove { display: none !important; }
+  a { color: #000; text-decoration: none; }
+}
