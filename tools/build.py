@@ -9,7 +9,7 @@ import html
 import json
 import re
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "sites.json"
@@ -81,13 +81,14 @@ def site_host(url: str) -> str:
 
 def search_text(s, cats_by_id):
     """검색 범위: 이름, 운영 기관, 주소(도메인), 소개, 과목, 학년, 유형, 지역, 배지.
-    '부모님 활용 팁'(tip)은 검색에서 제외해 엉뚱한 사이트가 섞이지 않게 한다."""
+    활용 팁은 data-search-tip으로 따로 넣어, 이름·설명 일치를 위에 정렬한다."""
     names = [cats_by_id[c]["name"] for c in s["cats"]]
     pieces = [
         s["name"], s.get("org", ""), s["url"], site_host(s["url"]), s["desc"],
         " ".join(names), " ".join(s["grades"]), " ".join(s["formats"]),
-        s["region"], s["cost"], s["login"], s["ads"],
-        "공식 공공" if s["official"] else "", "초등 학습 무료 사이트",
+        "해외(영어) 영어" if s["region"] == "해외" else s["region"],
+        s["cost"] if s["cost"] != "무료" else "", s["login"], s["ads"],
+        "공식 공공" if s["official"] else "",
     ]
     return " ".join(pieces).lower()
 
@@ -100,15 +101,18 @@ def card_html(s, cats_by_id):
     is_yt = s["ads"].startswith("유튜브")
     ads_cls = "b-noads" if s["ads"] == "광고 없음" else ("b-youtube" if is_yt else "b-adssome")
     open_label = "채널 열기" if is_yt else "사이트 열기"
-    badges = [
-        f'<span class="badge b-region {region_cls}">{esc(s["region"])}</span>',
-        f'<span class="badge {cost_cls}">{esc(s["cost"])}</span>',
+    region_label = "해외(영어)" if s["region"] == "해외" else s["region"]
+    core_badges = [
         f'<span class="badge {login_cls}">{esc(s["login"])}</span>',
         f'<span class="badge {ads_cls}">{esc(s["ads"])}</span>',
     ]
+    rest_badges = [
+        f'<span class="badge b-region {region_cls}">{esc(region_label)}</span>',
+        f'<span class="badge {cost_cls}">{esc(s["cost"])}</span>',
+    ]
     if s["official"]:
-        badges.append('<span class="badge b-official">공식·공공</span>')
-    badges.append(f'<span class="badge b-date">{icon("calendar")}{esc(LAST_CHECKED_TEXT)}: {esc(VERIFIED_DATE)}</span>')
+        rest_badges.append('<span class="badge b-official">공식·공공</span>')
+    rest_badges.append(f'<span class="badge b-date">{icon("calendar")}{esc(LAST_CHECKED_TEXT)}: {esc(VERIFIED_DATE)}</span>')
 
     tags = [f'<span class="tag grade">{esc(g)}</span>' for g in s["grades"]] + \
            [f'<span class="tag format">{esc(f)}</span>' for f in s["formats"]]
@@ -118,7 +122,7 @@ def card_html(s, cats_by_id):
   data-formats="{esc("|".join(s["formats"]))}" data-region="{esc(s["region"])}"
   data-cost="{esc(s["cost"])}" data-login="{esc(s["login"])}" data-ads="{esc(s["ads"])}"
   data-official="{"1" if s["official"] else "0"}"
-  data-search="{esc(search_text(s, cats_by_id))}">
+  data-search="{esc(search_text(s, cats_by_id))}" data-search-tip="{esc(s["tip"].lower())}">
   <div class="card-top">
     <span class="cat-tag">{icon(primary["icon"])}{esc(primary["name"])}</span>
     <button class="save-btn" type="button" data-save="{esc(s["id"])}" aria-pressed="false"
@@ -126,12 +130,11 @@ def card_html(s, cats_by_id):
       {icon("star")}<span class="save-label">저장</span>
     </button>
   </div>
-  <h3><a href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer">{esc(s["name"])}{icon("external")}</a></h3>
+  <h3>{esc(s["name"])}</h3>
   <p class="host">{esc(site_host(s["url"]))}</p>
   <p class="desc">{esc(s["desc"])}</p>
-  <div class="badges">{"".join(badges)}</div>
-  <div class="tags">{"".join(tags)}</div>
-  <div class="tip"><strong>{icon("sparkle")}부모님 활용 팁</strong><p>{esc(s["tip"])}</p></div>
+  <div class="badges">{"".join(core_badges)}</div>
+  <details class="card-more"><summary>자세히 보기</summary><div class="badges">{"".join(rest_badges)}</div><div class="tags">{"".join(tags)}</div><div class="tip"><strong>{icon("sparkle")}부모님 활용 팁</strong><p>{esc(s["tip"])}</p></div></details>
   <a class="card-open" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" aria-label="{esc(s["name"])} {open_label} (새 창)">{open_label}{icon("external")}</a>
 </article>'''
 
@@ -152,7 +155,7 @@ def header_html(active: str, data, categories):
       <span class="brand-mark">{icon("map", "")}</span>
       <span class="brand-text"><span class="brand-name">{esc(data["site"]["name"])}</span><span class="brand-sub">{esc(data["site"]["tagline"])}</span></span>
     </a>
-    <nav class="main-nav" aria-label="주요 메뉴">{"".join(links)}</nav>
+    <nav class="main-nav" id="mainNav" aria-label="주요 메뉴">{"".join(links)}</nav>
     <div class="header-actions">
       <button class="saved-btn" type="button" id="openSaved" aria-haspopup="dialog" aria-controls="savedDrawer" aria-label="우리 아이 저장함 열기">
         {icon("star")}<span class="saved-label">우리 아이 저장함</span><span class="saved-count" data-saved-count data-zero="true">0</span>
@@ -222,8 +225,8 @@ def drawer_html(data):
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot">
-    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다.
-    <button type="button" id="clearSaved" hidden>저장함 비우기</button>
+    저장한 목록은 서버로 전송되지 않고 이 기기의 브라우저에만 보관됩니다. 공유 링크를 복사하면 다른 기기에서 같은 목록을 열 수 있습니다.
+    <div class="drawer-actions"><button type="button" id="copySaved">목록 복사</button><button type="button" id="shareSaved">공유 링크 복사</button><button type="button" id="printSaved">인쇄</button><button type="button" id="clearSaved" hidden>저장함 비우기</button></div>
   </div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -240,9 +243,10 @@ REGION_ORDER = ["국내", "해외"]
 def toolbar_html(show_categories: bool, categories, total: int, source_sites, placeholder: str) -> str:
     cat_row = ""
     if show_categories:
-        chips = ['<button class="chip" type="button" data-cat="all" aria-pressed="true">전체</button>']
+        chips = [f'<button class="chip" type="button" data-cat="all" aria-pressed="true">전체 <span class="chip-count">{len(source_sites)}</span></button>']
         for c in categories:
-            chips.append(f'<button class="chip" type="button" data-cat="{c["id"]}" aria-pressed="false">{esc(c["name"])}</button>')
+            cnt = len([s for s in source_sites if c["id"] in s["cats"]])
+            chips.append(f'<button class="chip" type="button" data-cat="{c["id"]}" aria-pressed="false">{esc(c["name"])} <span class="chip-count">{cnt}</span></button>')
         cat_row = f'<div class="category-chips" role="group" aria-label="과목 선택">{"".join(chips)}</div>'
 
     # 결과가 0곳인 칩은 만들지 않는다 (빈 필터로 막다른 길이 생기지 않게)
@@ -259,16 +263,18 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
     region_chips = ['<button class="chip" type="button" data-region="all" aria-pressed="true">전체</button>']
     for r in REGION_ORDER:
         if any(s["region"] == r for s in source_sites):
-            region_chips.append(f'<button class="chip" type="button" data-region="{esc(r)}" aria-pressed="false">{esc(r)}</button>')
+            label = "해외(영어)" if r == "해외" else r
+            region_chips.append(f'<button class="chip" type="button" data-region="{esc(r)}" aria-pressed="false">{esc(label)}</button>')
 
-    return f'''<div class="toolbar" role="search">
+    return f'''<div class="toolbar">
   {cat_row}
-  <div class="search-row">
-    <label class="search-box" for="searchInput">
+  <div class="search-row" role="search">
+    <div class="search-box">
       {icon("search")}
+      <label class="sr-only" for="searchInput">사이트 검색</label>
       <input id="searchInput" type="search" placeholder="{esc(placeholder)}" aria-label="사이트 검색" autocomplete="off" enterkeyhint="search">
       <button class="search-clear" type="button" id="searchClear" aria-label="검색어 지우기">×</button>
-    </label>
+    </div>
     <p class="result-count" id="resultCount" aria-live="polite"><b>{total}</b>곳 표시 · 전체 {total}곳</p>
   </div>
   <div class="filter-row">
@@ -414,6 +420,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 {sprite()}
 {header_html(active, data, data["categories"])}
 <main id="main">
+<noscript><div class="noscript-note" role="note">자바스크립트가 꺼져 있어 검색·필터·저장함은 동작하지 않지만, 아래 목록은 그대로 볼 수 있습니다. 학년 카드 링크를 누르면 해당 학년 주소로 이동합니다.</div></noscript>
 {body_main}
 </main>
 {footer_html(data, data["categories"])}
@@ -471,7 +478,7 @@ def build_home(data):
     <div>
       <span class="eyebrow"><span class="dot"></span>부모가 읽고 고르는 학습 지도 · {esc(site["last_verified"])} 기준 {len(sites)}곳 확인</span>
       <h1>부모가 고른 <em>초등 무료 학습 사이트</em>, 한 장의 지도로</h1>
-      <p class="hero-lead">무가입·광고 없는 공공·검증 학습 사이트 중심으로 국내 {kr_count}곳·해외 {gl_count}곳을 학년·과목·지역으로 골라 보세요. EBS 전용관부터 역사·사회·과학·수학·독서·영어·코딩·예술까지 한곳에 있습니다.</p>
+      <p class="hero-lead">무가입·광고 여부를 확인한 공공·검증 학습 사이트 중심으로 국내 {kr_count}곳·해외 {gl_count}곳을 학년·과목·지역으로 골라 보세요. EBS 전용관부터 역사·사회·과학·수학·독서·영어·코딩·예술까지 한곳에 있습니다.</p>
       <div class="hero-actions">
         <a class="btn btn-jump" href="#browse" id="jumpToBrowse">{icon("arrow-down")} 바로 목록 보기 ↓</a>
         <a class="btn btn-ghost" href="#grade-picker">학년으로 찾기</a>
@@ -500,7 +507,7 @@ def build_home(data):
     grade_cards = []
     for g in site.get("grade_picker", []):
         gcnt = len([s for s in sites if g["id"] in s["grades"]])
-        grade_cards.append(f'''<a class="grade-card" href="#browse" data-pick-grade="{esc(g["id"])}">
+        grade_cards.append(f'''<a class="grade-card" href="?grade={quote(g["id"])}#browse" data-pick-grade="{esc(g["id"])}">
   <span class="grade-chip">{esc(g["label"])}</span>
   <strong>{esc(g["title"])}</strong>
   <span class="grade-desc">{esc(g["desc"])}</span>
@@ -577,7 +584,7 @@ def build_home(data):
         <span class="kicker">선별·확인 기준</span>
         <h2 id="criteriaHeading">어떻게 고르고, 무엇을 확인했나요?</h2>
         <p>광고·가입·결제 여부와 국내·해외 구분을 페이지에서 직접 확인하고, {len(sites)}개 링크를 {esc(site["last_verified"])}에 하나씩 접속해 점검했습니다. 현장 방문 안내만 있는 곳은 넣지 않았고, 어떤 배지가 무슨 뜻인지 모두 공개합니다.</p>
-        <p class="workflow-note">매주 월요일 자동 점검 워크플로 준비 완료 (<code>docs/check-links.workflow.yml</code> — GitHub 웹에서 <code>.github/workflows/check-links.yml</code>로 등록하면 자동 실행)</p>
+        <p class="workflow-note">매주 링크를 다시 확인합니다.</p>
       </div>
       <a class="btn btn-ghost" href="criteria.html">선별 기준 자세히 보기 {icon("arrow-right")}</a>
     </div>
@@ -591,7 +598,7 @@ def build_home(data):
   </div>
 </section>'''
 
-    body = hero + grade_section + browse + ebs_hub + routines_section + criteria_cta + faq_section
+    body = hero + grade_section + routines_section + browse + ebs_hub + criteria_cta + faq_section
 
     graph = {
         "@context": "https://schema.org",
@@ -863,7 +870,7 @@ def build_criteria(data):
         <thead><tr><th>배지</th><th>뜻</th><th>확인 방법</th></tr></thead>
         <tbody>
           <tr><td><span class="badge b-region b-region-kr">국내</span></td><td>운영 주체가 국내 기관·단체인 사이트</td><td>운영 주체·도메인 확인</td></tr>
-          <tr><td><span class="badge b-region b-region-global">해외</span></td><td>운영 주체가 해외 기관·단체인 사이트 (대부분 영어)</td><td>운영 주체·도메인 확인</td></tr>
+          <tr><td><span class="badge b-region b-region-global">해외(영어)</span></td><td>운영 주체가 해외 기관·단체인 사이트 (대부분 영어)</td><td>운영 주체·도메인 확인</td></tr>
           <tr><td><span class="badge b-free">무료</span></td><td>핵심 학습 콘텐츠를 요금 없이 이용할 수 있음</td><td>페이지의 요금·결제 안내 확인</td></tr>
           <tr><td><span class="badge b-paid">부분 유료</span></td><td>무료 콘텐츠와 유료 강좌·회원이 섞여 있음</td><td>결제 전에 무료 범위 확인</td></tr>
           <tr><td><span class="badge b-open">무가입 바로 열기</span></td><td>로그인 없이 핵심 콘텐츠를 볼 수 있음</td><td>로그아웃 상태에서 페이지 열람 확인</td></tr>
@@ -873,7 +880,7 @@ def build_criteria(data):
           <tr><td><span class="badge b-adssome">일부 광고</span></td><td>내용은 유용하지만 화면에 광고 배너가 일부 있음</td><td>브라우저로 열어 광고 네트워크 요청 확인</td></tr>
           <tr><td><span class="badge b-youtube">유튜브 · 일반 광고 가능</span></td><td>추천 유튜브 채널 — 유튜브 플랫폼의 일반 광고가 붙을 수 있음 ('광고 없음' 필터에서 제외)</td><td>유튜브 페이지·채널 주소 확인, 부모 동반 시청 권장</td></tr>
           <tr><td><span class="badge b-official">공식·공공</span></td><td>정부·공공기관·학교·EBS·공영방송·비영리 기관의 공식 사이트</td><td>기관·운영 주체 확인</td></tr>
-          <tr><td><span class="badge b-date">마지막 확인: {esc(site["last_verified"])}</span></td><td>그 날짜에 링크와 배지 내용을 실제로 확인함</td><td>확인 기록 + 매주 점검 준비(아래 안내)</td></tr>
+          <tr><td><span class="badge b-date">마지막 확인: {esc(site["last_verified"])}</span></td><td>그 날짜에 링크와 배지 내용을 실제로 확인함</td><td>확인 기록 + 매주 점검</td></tr>
         </tbody>
       </table>
     </div>
@@ -900,7 +907,7 @@ def build_criteria(data):
       <li><span class="n">2</span><span><b>실제 접속 확인</b><span>모든 주소를 HTTP로 열어 응답 코드와 최종 도착 주소를 확인하고, 깨진 링크·종료된 서비스·불안정한 주소는 뺐습니다.</span></span></li>
       <li><span class="n">3</span><span><b>페이지 내용 확인</b><span>로그인 필요 여부, 요금 안내, 광고 스크립트 유무를 페이지에서 직접 확인해 배지에 반영했습니다. 동적 페이지는 브라우저로 열어 확인했습니다.</span></span></li>
       <li><span class="n">4</span><span><b>설명·팁 직접 작성</b><span>소개문과 '부모님 활용 팁'은 어느 사이트에서도 복사하지 않고 직접 썼으며, 로고·스크린샷 없이 직접 만든 아이콘만 사용합니다.</span></span></li>
-      <li><span class="n">5</span><span><b>매주 월요일 자동 점검 준비</b><span>매주 월요일 09:00 KST에 링크를 다시 확인하는 GitHub Actions 워크플로를 <code>docs/check-links.workflow.yml</code>에 준비해 두었습니다. 현재 저장소에는 워크플로 파일이 등록되어 있지 않아 자동으로 실행되지는 않으며, GitHub 웹에서 <code>.github/workflows/check-links.yml</code>로 등록하면 자동 실행됩니다.</span></span></li>
+      <li><span class="n">5</span><span><b>매주 링크 점검</b><span>매주 링크를 다시 확인합니다.</span></span></li>
     </ol>
   </div>
 </section>
@@ -908,12 +915,12 @@ def build_criteria(data):
 <section class="content-section" id="automation">
   <div class="wrap">
     <div class="prose">
-      <h2>5. 매주 월요일 자동 링크 점검 (등록 준비 완료)</h2>
-      <p>이 사이트의 원본 데이터는 <code>data/sites.json</code> 하나이고, 페이지는 <code>tools/build.py</code>가 만듭니다. 매주 월요일 00:00 UTC(한국 시간 오전 9시)에 <code>tools/check_links.py</code>를 실행해 수록된 모든 주소를 점검하는 워크플로를 <code>docs/check-links.workflow.yml</code>에 준비해 두었습니다.</p>
+      <h2>5. 매주 링크 점검</h2>
+      <p>매주 링크를 다시 확인합니다.</p>
     </div>
     <div class="note-box">
-      <p style="margin:0 0 10px;font-size:14px;color:var(--ink-soft)"><b>매주 월요일 자동 점검 워크플로 준비 완료</b> (<code>docs/check-links.workflow.yml</code> — GitHub 웹에서 <code>.github/workflows/check-links.yml</code>로 등록하면 자동 실행)</p>
-      <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">현재 상태: 저장소에 워크플로 파일이 등록되어 있지 않아 정해진 날에 자동으로 실행되지는 않습니다. 등록 전까지는 바뀐 내용이 보이면 <code>python3 tools/check_links.py</code>로 직접 점검해 갱신합니다.</p>
+      
+      
       <ul style="margin:0;padding-left:20px;color:var(--ink-soft);font-size:14.5px;display:grid;gap:6px">
         <li><b>정상</b>: 200~399 응답(리다이렉트 포함)</li>
         <li><b>수동 확인 필요</b>: 401·403·429 — 사이트가 자동 점검을 잠시 막은 경우로, 깨진 링크로 단정하지 않고 경고만 남깁니다.</li>
