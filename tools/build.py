@@ -167,7 +167,7 @@ def card_html(s, cats_by_id):
         rest_badges.append(badge("b-official", "공식·공공"))
     rest_badges.append(f'<span class="badge b-date">{icon("calendar")}{esc(LAST_CHECKED_TEXT)}: {esc(VERIFIED_DATE)}</span>')
 
-    tags = [f'<span class="tag grade">{esc(g)}</span>' for g in s["grades"]] + \
+    tags = [f'<span class="tag level">수준 {esc(site_level(s))}</span>'] + [f'<span class="tag grade">{esc(g)}</span>' for g in s["grades"]] + \
            [f'<span class="tag format">{esc(f)}</span>' for f in s["formats"]] + \
            [f'<span class="tag skill">{esc(k)}</span>' for k in s.get("skills", [])]
 
@@ -175,7 +175,7 @@ def card_html(s, cats_by_id):
   data-cats="{esc(" ".join(s["cats"]))}" data-grades="{esc("|".join(s["grades"]))}"
   data-formats="{esc("|".join(s["formats"]))}" data-region="{esc(s["region"])}"
   data-cost="{esc(s["cost"])}" data-login="{esc(s["login"])}" data-ads="{esc(s["ads"])}"
-  data-official="{"1" if s["official"] else "0"}" data-korean="{"1" if s.get("korean") or s.get("lang_level") == "한국어 지원" else "0"}" data-lang="{esc(s.get("lang_level", ""))}" data-kind="{esc(s.get("kind", "학습 사이트"))}" data-skills="{esc("|".join(s.get("skills", [])))}"
+  data-level="{esc(site_level(s))}" data-official="{"1" if s["official"] else "0"}" data-korean="{"1" if s.get("korean") or s.get("lang_level") == "한국어 지원" else "0"}" data-lang="{esc(s.get("lang_level", ""))}" data-kind="{esc(s.get("kind", "학습 사이트"))}" data-skills="{esc("|".join(s.get("skills", [])))}"
 >
   <div class="card-top">
     <span class="cat-tag">{icon(primary["icon"])}{esc(primary["name"])}</span>
@@ -209,7 +209,7 @@ def header_html(active: str, data, categories):
     home_cur = ' aria-current="page"' if active == "home" else ""
     return f'''<header class="site-header">
   <div class="wrap header-in">
-    <a class="brand" href="index.html"{home_cur} aria-label="배움지도 홈">
+    <a class="brand" href="index.html?reset=1" data-reset-home{home_cur} aria-label="배움지도 홈 (처음 화면으로 초기화)">
       <span class="brand-mark">{icon("map", "")}</span>
       <span class="brand-text"><span class="brand-name">{esc(data["site"]["name"])}</span><span class="brand-sub">{esc(data["site"]["tagline"])}</span></span>
     </a>
@@ -294,8 +294,8 @@ def drawer_html(data):
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로">{icon("arrow-up")}</button>
-<script src="assets/data.js?v=20261226-10" defer></script>
-<script src="assets/app.js?v=20261226-10" defer></script>'''
+<script src="assets/data.js?v=20261226-11" defer></script>
+<script src="assets/app.js?v=20261226-11" defer></script>'''
 
 
 GRADE_ORDER = ["유아 3~4세", "유아 5~7세", "초1~2", "초3~4", "초5~6", "중등 확장"]
@@ -305,6 +305,18 @@ def grade_label(g):
     return GRADE_LABEL.get(g, g)
 FORMAT_ORDER = ["영상", "퀴즈·실습", "읽을거리", "체험·게임"]
 REGION_ORDER = ["국내", "해외"]
+LEVEL_ORDER = ["처음", "보통", "심화"]
+def site_level(s):
+    """수준은 사이트가 제공하는 방식 기준: 처음=영상·놀이로 가볍게,
+    보통=강좌·퀴즈로 따라 배우기, 심화=읽을거리·자료로 깊이 파보기."""
+    f = set(s["formats"])
+    if "읽을거리" in f and "체험·게임" not in f and "퀴즈·실습" not in f:
+        return "심화"
+    if "체험·게임" in f or f == {"영상"}:
+        return "처음"
+    if "읽을거리" in f and s["official"] and "영상" not in f:
+        return "심화"
+    return "보통"
 
 
 SKILL_ORDER = ["받아쓰기","구구단","연산","도형","분수","한자","파닉스","영어듣기","독서록","한글","타자","블록코딩","역사인물","지도","날씨","우주","공룡","명화","악기","체험학습"]
@@ -313,19 +325,25 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
     skill_options = "".join(
         f'<option value="{esc(k)}">{esc(k)} ({len([s for s in source_sites if k in s.get("skills", [])])})</option>'
         for k in SKILL_ORDER if any(k in s.get("skills", []) for s in source_sites))
+    # 필터 순서도 홈 흐름과 같게: 1 나이 → 2 과목 → 3 수준 → 검색·조건
+    grade_chips = ['<button class="chip" type="button" data-grade="all" aria-pressed="true">전체</button>']
+    for g in GRADE_ORDER:
+        if any(g in s["grades"] for s in source_sites):
+            grade_chips.append(f'<button class="chip" type="button" data-grade="{esc(g)}" aria-pressed="false">{esc(grade_label(g))}</button>')
+
     cat_row = ""
     if show_categories:
         chips = [f'<button class="chip" type="button" data-cat="all" aria-pressed="true">전체 <span class="chip-count">{len(source_sites)}</span></button>']
         for c in categories:
             cnt = len([s for s in source_sites if c["id"] in s["cats"]])
             chips.append(f'<button class="chip" type="button" data-cat="{c["id"]}" aria-pressed="false">{esc(c["name"])} <span class="chip-count">{cnt}</span></button>')
-        cat_row = f'<div class="category-chips" role="group" aria-label="과목 선택">{"".join(chips)}</div><p class="chip-note">과목별 숫자는 두 과목에 걸친 사이트를 중복으로 센 값이라, 합치면 전체 {len(source_sites)}곳보다 많아요.</p>'
+        cat_row = f'<div class="filter-row"><span class="filter-label">2 과목</span><div class="chip-group" role="group" aria-label="과목 선택">{"".join(chips)}</div></div><p class="chip-note">과목별 숫자는 두 과목에 걸친 사이트를 중복으로 센 값이라, 합치면 전체 {len(source_sites)}곳보다 많아요.</p>'
 
-    # 결과가 0곳인 칩은 만들지 않는다 (빈 필터로 막다른 길이 생기지 않게)
-    grade_chips = ['<button class="chip" type="button" data-grade="all" aria-pressed="true">전체</button>']
-    for g in GRADE_ORDER:
-        if any(g in s["grades"] for s in source_sites):
-            grade_chips.append(f'<button class="chip" type="button" data-grade="{esc(g)}" aria-pressed="false">{esc(grade_label(g))}</button>')
+    level_chips = ['<button class="chip" type="button" data-level="all" aria-pressed="true">전체</button>']
+    for lv in LEVEL_ORDER:
+        cnt = len([s for s in source_sites if site_level(s) == lv])
+        if cnt:
+            level_chips.append(f'<button class="chip" type="button" data-level="{esc(lv)}" aria-pressed="false">{esc(lv)} <span class="chip-count">{cnt}</span></button>')
 
     format_chips = ['<button class="chip" type="button" data-format="all" aria-pressed="true">전체</button>']
     for f in FORMAT_ORDER:
@@ -341,7 +359,14 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
     return f'''<div class="toolbar">
   <button class="filter-toggle" type="button" id="filterToggle" aria-expanded="false" aria-controls="filterPanel">필터 열기</button>
   <div class="filter-panel" id="filterPanel">
+  <div class="filter-row">
+    <span class="filter-label">1 나이</span><div class="chip-group" role="group" aria-label="나이·학년 필터">{"".join(grade_chips)}</div>
+  </div>
   {cat_row}
+  <div class="filter-row">
+    <span class="filter-label">3 수준</span><div class="chip-group" role="group" aria-label="수준 필터">{"".join(level_chips)}</div>
+    <span class="level-note">처음은 영상·놀이, 보통은 강좌·퀴즈, 심화는 읽을거리·자료 중심이에요.</span>
+  </div>
   <div class="search-row" role="search">
     <div class="search-box">
       {icon("search")}
@@ -352,11 +377,8 @@ def toolbar_html(show_categories: bool, categories, total: int, source_sites, pl
     <p class="result-count" id="resultCount" aria-live="polite"><b>{total}</b>곳 표시 · 전체 {total}곳</p>
   </div>
   <div class="filter-row">
-    <span class="filter-label">나이·학년</span><div class="chip-group" role="group" aria-label="나이·학년 필터">{"".join(grade_chips)}</div>
-    <span class="filter-divider" aria-hidden="true"></span>
     <span class="filter-label">지역</span><div class="chip-group" role="group" aria-label="지역 필터">{"".join(region_chips)}</div>
-  </div>
-  <div class="filter-row">
+    <span class="filter-divider" aria-hidden="true"></span>
     <span class="filter-label">유형</span><div class="chip-group" role="group" aria-label="유형 필터">{"".join(format_chips)}</div>
   </div>
   <div class="filter-row">
@@ -519,7 +541,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta name="twitter:image" content="{esc(base)}assets/og-image.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="assets/style.css?v=20261226-10">{analytics_head()}
+<link rel="stylesheet" href="assets/style.css?v=20261226-11">{analytics_head()}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body data-page="{esc(page_kind)}" data-page-cat="{esc(cat_id)}">
@@ -586,78 +608,25 @@ def first3_tags(s):
     return " · ".join(bits)
 
 
-def first3_section(data):
-    cats = data["categories"]
-    sites = data["sites"]
-    panels = []
-    for g in GRADE_ORDER:
-        # 영어부터 차례로, EBS는 마지막 과목 카드로 (독립 섹션 아님)
-        order = ("english", "math", "reading", "creative", "ebs") if g.startswith("유아") else ("english", "math", "reading", "history", "science", "creative", "ebs")
-        rows = []
-        for cid in order:
-            c = next(c for c in cats if c["id"] == cid)
-            pool = [x for x in sites if c["id"] in x["cats"] and g in x["grades"]
-                    and x.get("kind", "학습 사이트") == "학습 사이트"
-                    and not x["ads"].startswith("유튜브")
-                    and not (g == "초1~2" and x["id"] == "ebs-kids-web")]
-            if not pool:
-                continue
-            pool.sort(key=lambda x: -first3_score(x, g, c["id"]))
-            top = pool[:3]
-            items = []
-            for i, x in enumerate(top, 1):
-                skill_tags = "".join(f'<span class="skill-tag">{esc(k)}</span>' for k in x.get("skills", [])[:3])
-                items.append(
-                    f'<li><span class="num">{i}</span><span class="first3-item">'
-                    f'<a class="site-name" href="{esc(x["url"])}" target="_blank" rel="noopener noreferrer" data-track-first3 data-site-id="{esc(x["id"])}" data-site-name="{esc(x["name"])}" data-cat="{esc(c["id"])}" data-grade="{esc(g)}" data-rank="{i}">{site_icon_html(x, c["id"])}<span>{esc(x["name"])}</span></a>'
-                    f'<small class="first3-desc">{esc(short_desc(x))}</small>'
-                    f'<span class="skill-tags">{skill_tags}</span>'
-                    f'<small>{esc("·".join(x["formats"][:2]))} · {esc(first3_reason(x))}</small></span>'
-                    f'<button class="save-btn save-btn-sm" type="button" data-save="{esc(x["id"])}" aria-pressed="false" '
-                    f'aria-label="우리 아이 저장함에 담기: {esc(x["name"])}">{icon("star")}<span class="save-label">저장</span></button></li>'
-                )
-            more_label = "EBS 전용관 전체 보기" if c["id"] == "ebs" else "이 과목 전체 보기"
-            rows.append(
-                f'<article class="first3-card" data-first3-cat="{esc(c["id"])}"><h3>{icon(c["icon"])}{esc(c["name"])} 먼저 볼 {len(top)}곳 (순서대로)</h3>'
-                f'<ol>{"".join(items)}</ol>'
-                f'<a class="first3-more" href="{c["page"]}?grade={quote(g)}#browse">{more_label} {icon("arrow-right")}</a></article>'
-            )
-        panels.append(f'<div class="first3-panel" data-first3-panel="{esc(g)}" hidden><div class="first3-grid">{"".join(rows)}</div></div>')
-    return f'''<div class="flow-block" id="first3" aria-label="과목별 먼저 볼 3곳">
-    <div class="today-pick" id="todayPick" hidden></div>
-    {"".join(panels)}
-    <div class="first3-bar"><button class="btn btn-ghost btn-sm" type="button" id="printChecklist">이번 주 체크리스트 인쇄</button></div>
-  </div>'''
-
-
-PURPOSES = [
-    ("homework", "숙제 자료", "오늘 숙제 근거를 빨리 찾을 때",
-     ["encykorea", "kdict", "ebs-primary"],
-     "백과에서 근거 한 줄 → 사전에서 낱말 확인 → EBS 강좌로 개념 마무리 (15분)"),
-    ("weekend", "주말·방학", "주말·방학에 길게 놀며 배울 때",
-     ["nie", "google-arts", "chromemusiclab"],
-     "생태 관찰 → 미술관 감상 → 음악 실험으로 한나절 코스"),
-    ("review", "예습·복습", "배운 단원을 다시 확인할 때",
-     ["ebs-primary", "askmath", "khan-ko"],
-     "EBS 강좌 1편 → 진단으로 약점 확인 → 연습문제로 복습"),
-    ("basics", "기초(한글·셈·파닉스)", "한글·셈·파닉스 기초를 다질 때",
-     ["ebs-literacy", "toctocmath", "starfall"],
-     "문해력 10분 → 수학 게임 10분 → 파닉스 노래·게임 10분"),
-    ("interest", "흥미 탐색", "아이가 좋아하는 주제를 찾을 때",
-     ["spaceplace", "natgeo-kids", "entry"],
-     "우주 → 동물·자연 → 코딩 작품 구경으로 관심사 찾기"),
-]
-
-
-def purpose_section(data):
-    chips = "".join(
-        f'<button class="chip purpose-chip" type="button" data-purpose="{pid}" aria-pressed="{"true" if i == 0 else "false"}">{esc(label)}</button>'
-        for i, (pid, label, desc, ids, course) in enumerate(PURPOSES))
-    return f"""<div class="flow-block" id="purpose" aria-label="상황별 추천">
-      <div class="chip-group purpose-chips" role="group" aria-label="상황 선택">{chips}</div>
-      <div id="purposePanel"></div>
-      <noscript><p>상황별 추천은 자바스크립트가 켜져 있을 때 나이별로 표시됩니다.</p></noscript>
+def picker_section(data):
+    """나이 → 과목 → 수준 → 결과. 과목·수준·결과는 app.js가 나이 기준으로 채운다."""
+    return """<div class="flow-block" id="picker" aria-label="과목과 수준 고르기">
+    <h2 class="step-title"><span class="step-num">2</span> 과목은?</h2>
+    <div class="chip-group picker-chips" id="subjectChips" role="group" aria-label="과목 선택"></div>
+    <div id="levelStep" hidden>
+      <h2 class="step-title"><span class="step-num">3</span> 수준은?</h2>
+      <div class="chip-group picker-chips" id="levelChips" role="group" aria-label="수준 선택"></div>
+      <p class="level-note">수준은 사이트가 제공하는 방식 기준이에요. 처음은 영상·놀이로 가볍게, 보통은 강좌·퀴즈로 따라 배우기, 심화는 읽을거리·자료로 깊이 파보기예요.</p>
+    </div>
+    <div id="resultStep" hidden>
+      <div class="today-pick" id="todayPick" hidden></div>
+      <h3 class="result-title" id="resultTitle"></h3>
+      <div class="result-list" id="resultList"></div>
+      <p class="result-empty" id="resultEmpty" hidden>이 나이·과목·수준에 맞는 곳이 없어요. 수준을 전체로 바꿔 보세요.</p>
+      <button class="btn btn-ghost load-more" type="button" id="resultMore" hidden>더 보기</button>
+    </div>
   </div>"""
+
 
 # ---------------------------------------------------------------------------
 # Home page
@@ -704,7 +673,7 @@ def build_home(data):
     hero = f'''<section class="hero hero-age">
   <div class="wrap">
     <h1>부모가 고른 <em>유아·초등 중심 학습 사이트</em>, 한 장의 지도로</h1>
-    <p class="hero-lead">유아·초등 중심, 중등 일부 확장 {len(sites)}곳. 무료 핵심 콘텐츠가 있는 곳만 골랐고, 일부 유료·가입·앱은 카드에 표시했습니다. 나이만 고르면 아래가 그 나이로 바뀝니다.</p>
+    <p class="hero-lead">유아·초등 중심, 중등 일부 확장 {len(sites)}곳. 무료 핵심 콘텐츠가 있는 곳만 골랐고, 일부 유료·가입·앱은 카드에 표시했습니다. 나이 → 과목 → 수준 순서로 고르면 맞는 곳만 나옵니다.</p>
     <h2 class="age-question" id="gradeHeading">우리 아이 나이는?</h2>
     <div class="age-grid" role="group" aria-labelledby="gradeHeading">{age_btns}</div>
   </div>
@@ -712,10 +681,10 @@ def build_home(data):
 
     flow = f'''<section class="flow" id="flow" hidden aria-label="나이별 추천">
   <div class="wrap">
-    <noscript><style>#flow,.first3-panel,.routine-panel{{display:block!important}}</style></noscript>
-    {first3_section(data)}
-    {purpose_section(data)}
+    <noscript><style>#flow,.routine-panel{{display:block!important}}</style><p>과목·수준 선택은 자바스크립트가 켜져 있을 때 동작합니다. 아래 전체 목록에서 바로 찾아보세요.</p></noscript>
+    {picker_section(data)}
     {routines_block}
+    <div class="first3-bar"><button class="btn btn-ghost btn-sm" type="button" id="printChecklist">이번 주 체크리스트 인쇄</button></div>
   </div>
 </section>'''
 
@@ -943,7 +912,7 @@ def build_list(data):
       <li><a href="index.html">홈</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">전체 목록</li>
     </ol></nav>
     <h1>전체 목록 {len(sites)}곳</h1>
-    <p class="page-lead">유아·초등 중심(중등 일부 확장) {len(sites)}곳. 아이 학습 자료를 먼저 보여 주고, 앱·행사·부모용은 뒤에 둡니다. 검색·나이·과목·스킬·조건으로 골라 보세요.</p>
+    <p class="page-lead">유아·초등 중심(중등 일부 확장) {len(sites)}곳. 아이 학습 자료를 먼저 보여 주고, 앱·행사·부모용은 뒤에 둡니다. 나이 → 과목 → 수준 순서로 고르고, 검색·스킬·조건으로 더 좁혀 보세요.</p>
   </div>
 </section>
 <section class="section" id="browse" aria-label="전체 목록">
@@ -960,7 +929,7 @@ def build_list(data):
         item_list([(x["url"], x["name"]) for x in sites]),
     ]}
     return page_shell(data, "list", "전체 목록 | 배움지도",
-                      f'유아·초등 중심(중등 일부 확장) 학습 사이트 {len(sites)}곳 전체 목록. 검색·나이·과목·조건으로 골라 보세요.',
+                      f'유아·초등 중심(중등 일부 확장) 학습 사이트 {len(sites)}곳 전체 목록. 나이·과목·수준·검색으로 골라 보세요.',
                       base + "list.html", graph, body, "list")
 
 
@@ -987,7 +956,7 @@ def build_criteria(data):
             ("유튜브 채널은 따로 구분", f"추천 유튜브 채널({yt_n}곳)은 유튜브 플랫폼 특성상 일반 광고가 붙을 수 있어 '유튜브 · 일반 광고 가능' 배지로 웹사이트와 분리했습니다. '광고 없음만' 필터에서는 빠지고, 목록에서는 기본으로 함께 보여 주고, 원하면 '유튜브 숨기기'로 접을 수 있습니다. 재생목록 위주·부모 동반 시청 팁을 카드에 적었습니다."),
             ("공식·공공 중심", f"정부·공공기관, EBS, 공공 도서관·박물관, 비영리 교육단체와 NASA·ESA·BBC·PBS 같은 해외 공공·비영리 기관을 우선했습니다. ({official_n}곳)"),
             ("온라인에서 바로 쓰는 곳", "관람 예약·오시는 길 안내만 있는 박물관·과학관 누리집은 넣지 않고, 집에서 유물·영상·활동 자료를 직접 볼 수 있는 곳만 담았습니다."),
-            ("앱·행사는 따로 표시", "앱으로만 쓰는 곳은 '앱', 신청·행사 일정이 중심인 곳은 '프로그램·행사', 학부모 포털처럼 부모가 쓰는 곳은 '부모용' 배지로 분리했습니다. 학년·과목별 첫 3곳 추천에서는 빼고, 필터의 '학습 자료만'을 켜면 목록에서도 빠집니다."),
+            ("앱·행사는 따로 표시", "앱으로만 쓰는 곳은 '앱', 신청·행사 일정이 중심인 곳은 '프로그램·행사', 학부모 포털처럼 부모가 쓰는 곳은 '부모용' 배지로 분리했습니다. 홈 추천 결과에서는 빼고, 필터의 '학습 자료만'을 켜면 목록에서도 빠집니다."),
             ("나이·학년 연결", "유아 만 3~4세, 유아 만 5~7세, 초1~2, 초3~4, 초5~6, 중등 확장 태그로 아이 나이에 맞는 곳을 고를 수 있게 했습니다."),
             ("무가입 바로 열기 우선", f"로그인 없이 핵심 콘텐츠를 볼 수 있는 곳을 우선했고, {open_n}곳이 해당합니다. 로그인이 필요한 곳은 이유를 배지로 밝힙니다."),
             ("국내·해외 구분", f"운영 주체가 국내 기관이면 '국내'({kr_n}곳), 해외 기관·단체이면 '해외'({gl_n}곳) 배지를 붙여 첫 화면과 과목 페이지의 지역 필터로 고를 수 있게 했습니다."),
@@ -1063,7 +1032,7 @@ def build_criteria(data):
           <tr><td><span class="badge b-adssome">일부 광고</span></td><td>내용은 유용하지만 화면에 광고 배너가 일부 있음</td><td>브라우저로 열어 광고 네트워크 요청 확인</td></tr>
           <tr><td><span class="badge b-youtube">유튜브 · 일반 광고 가능</span></td><td>추천 유튜브 채널 — 유튜브 플랫폼의 일반 광고가 붙을 수 있음 ('광고 없음' 필터에서 제외)</td><td>유튜브 페이지·채널 주소 확인, 부모 동반 시청 권장</td></tr>
           <tr><td><span class="badge b-korean">한국어 지원 · 쉬운 영어 · 부모 도움 권장</span></td><td>해외 사이트 중 언어 부담이 확인된 곳만 표시. 배지가 없으면 단정하지 않은 것</td><td>한국어 화면·짧은 영어 문장·부모 동반 안내 확인</td></tr>
-          <tr><td><span class="badge b-kind">앱 / 프로그램·행사 / 부모용</span></td><td>앱 설치가 필요하거나 신청·행사 일정이 중심인 곳 (첫 3곳 추천에서 제외)</td><td>앱 스토어·신청 안내 확인</td></tr>
+          <tr><td><span class="badge b-kind">앱 / 프로그램·행사 / 부모용</span></td><td>앱 설치가 필요하거나 신청·행사 일정이 중심인 곳 (홈 추천에서 제외)</td><td>앱 스토어·신청 안내 확인</td></tr>
           <tr><td><span class="badge b-official">공식·공공</span></td><td>정부·공공기관·학교·EBS·공영방송·비영리 기관의 공식 사이트</td><td>기관·운영 주체 확인</td></tr>
           <tr><td><span class="badge b-date">마지막 확인: {esc(site["last_verified"])}</span></td><td>그 날짜에 링크와 배지 내용을 실제로 확인함</td><td>확인 기록 + 매주 점검</td></tr>
         </tbody>
@@ -1084,8 +1053,8 @@ def build_criteria(data):
 <section class="content-section" id="score">
   <div class="wrap">
     <div class="prose">
-      <h2>4. 과목별 먼저 볼 3곳은 어떻게 정하나요?</h2>
-      <p>나이·과목에 맞는 <b>학습 사이트</b>만 후보로 둡니다. 앱·프로그램·행사·부모용과 유튜브 채널은 추천에서 빼고, 점수가 높은 순서대로 3곳을 보여 줍니다. 점수는 아래 규칙 그대로 계산합니다.</p>
+      <h2>4. 나이·과목·수준 결과는 어떤 순서로 나오나요?</h2>
+      <p>나이·과목·수준에 맞는 곳을 모두 보여 주되, 먼저 9곳만 펼치고 나머지는 더 보기로 엽니다. 수준은 사이트가 제공하는 방식 기준입니다(처음=영상·놀이, 보통=강좌·퀴즈, 심화=읽을거리·자료). 순서는 아래 점수가 높은 순서입니다.</p>
     </div>
     <div class="table-wrap" style="margin-bottom:14px">
       <table class="legend-table" style="min-width:640px">
@@ -1269,7 +1238,7 @@ def build_data_js(data):
             "kind": s.get("kind", "학습 사이트"), "ads": s["ads"],
             "g": [GRADE_ORDER.index(x) for x in s["grades"]],
             "c": [next(i for i, c in enumerate(data["categories"]) if c["id"] == x) for x in s["cats"]],
-            "o": 1 if s["official"] else 0, "r": s["region"],
+            "o": 1 if s["official"] else 0, "r": s["region"], "lv": site_level(s),
             "f": [FORMAT_ORDER.index(x) for x in s["formats"]],
         })
     payload = {"sites": slim, "categories": [{"id": c["id"], "name": c["name"], "page": c["page"]} for c in data["categories"]]}
