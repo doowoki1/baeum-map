@@ -913,3 +913,43 @@ button { font: inherit; color: inherit; cursor: pointer; }
   body.printing-checklist #picker .step-title, body.printing-checklist #picker .picker-chips,
   body.printing-checklist #picker .level-note, body.printing-checklist #resultMore { display: none !important; }
 }
+
+/* v14: 학습 주제 명칭·추천 이유·주말 코스 시간·모바일 360px 간소화 */
+.result-why { font-size: 12.5px; line-height: 1.5; color: #33544a; background: #eef5f0; border-radius: 8px; padding: 6px 8px; margin: 6px 0 2px; }
+.step-min { font-size: 11.5px; font-weight: 800; color: var(--forest); background: var(--sage); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+.step-login { font-size: 11.5px; color: var(--muted); }
+.routine-alt { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.55; color: #33544a; }
+.routine-alt a { font-weight: 700; }
+.site-name { min-width: 0; max-width: 100%; }
+.site-name > span:last-child { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.card h3, .result-main, .drawer-item-info { min-width: 0; overflow-wrap: anywhere; }
+.host { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .wrap { padding: 0 14px; }
+  .header-in { gap: 8px; }
+  .brand { min-width: 0; }
+  .saved-btn { padding: 7px 9px; }
+  .toolbar { padding: 11px; }
+  .filter-row { gap: 6px; margin-top: 10px; }
+  .filter-label { min-width: 100%; margin: 0; }
+  .chip-group { width: 100%; }
+  .chip { min-height: 40px; padding: 8px 11px; font-size: 13.5px; }
+  .skill-label { width: 100%; justify-content: space-between; }
+  .skill-label select { flex: 1; min-width: 0; min-height: 44px; }
+  .reset-btn { min-height: 40px; }
+  .badge-legend { font-size: 12px; }
+  .age-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .age-btn { padding: 12px; }
+  .age-btn strong { font-size: 15px; overflow-wrap: anywhere; }
+  .today-pick { padding: 11px; }
+  .today-why { flex-basis: 100%; }
+  .result-row { padding: 12px; }
+  .saved-drawer { width: min(92vw, 420px); }
+}
+@media (max-width: 380px) {
+  .brand-name { font-size: 16px; }
+  .brand-mark { width: 32px; height: 32px; }
+  .saved-count { min-width: 19px; height: 19px; }
+  .nav-toggle { width: 38px; height: 38px; }
+  .chip { font-size: 13px; padding: 8px 9px; }
+}
