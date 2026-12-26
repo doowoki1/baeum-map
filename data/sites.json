@@ -2,7 +2,7 @@
   "site": {
     "name": "배움지도",
     "tagline": "부모가 고른 유아·초등 무료 학습 사이트",
-    "description": "유아·초등 무료 학습 사이트 164곳(무가입 122곳·광고 없음 117곳)을 나이·학년·과목으로 정리한 부모용 지도.",
+    "description": "유아·초등 무료 학습 사이트 163곳(무가입 121곳·광고 없음 116곳)을 나이·학년·과목으로 정리한 부모용 지도.",
     "base_url": "https://doowoki1.github.io/baeum-map/",
     "repo_url": "https://github.com/doowoki1/baeum-map",
     "last_verified": "2026-12-26",
@@ -998,7 +998,7 @@
     {
       "id": "ebs-mid",
       "name": "EBS 중학",
-      "url": "https://mid.ebs.co.kr/",
+      "url": "https://mid.ebs.co.kr/main/middle",
       "cats": [
         "ebs"
       ],
@@ -1011,16 +1011,16 @@
       "cost": "부분 유료",
       "login": "일부 로그인",
       "official": true,
-      "desc": "중학 교과 강좌를 학년별로 모은 EBS 중학 사이트. 무료 강좌와 별도 결제가 필요한 '중학프리미엄' 강좌가 함께 있다.",
+      "desc": "중학 교과 강좌를 학년별로 모은 EBS 중학 사이트. 무료 강좌와 별도 결제가 필요한 유료 강좌(중학프리미엄)가 함께 있으니, 결제 전에 무료 강좌부터 확인하세요. 첫 화면에서 유료 강좌 안내로 넘어갈 수 있어요.",
       "tip": "초6 졸업 전 예비 중학생이라면 무료 '중학 뉴런' 맛보기 강좌 1개만 골라 15분 들어 보세요. 프리미엄은 결제 전에 꼭 필요한지 먼저 확인하세요.",
       "org": "EBS",
       "region": "국내",
       "ads": "광고 없음",
       "kind": "학습 사이트",
       "why": "예비 중학생이 중학 강좌 분위기를 미리 맛보기 좋아요.",
-      "short": "중학 교과 강좌를 학년별로 모아 예비 중학생이 분위기를 미리 맛보기 좋아요.",
+      "short": "중학 교과 강좌를 학년별로 모았고, 유료 강좌가 섞여 있어 무료부터 확인이 필요해요.",
       "skills": [],
-      "safety": "둘러보기는 되지만 일부 기능은 로그인이 필요해요."
+      "safety": "유료 강좌 결제는 부모가 먼저 확인해 주세요. 일부 기능은 로그인이 필요해요."
     },
     {
       "id": "ourhistory",
@@ -1273,7 +1273,7 @@
     {
       "id": "scienceall",
       "name": "사이언스올",
-      "url": "https://www.scienceall.com/",
+      "url": "https://www.scienceall.com/main",
       "cats": [
         "science"
       ],
@@ -1429,7 +1429,8 @@
         "도형",
         "분수"
       ],
-      "safety": "계정 없이 바로 열려요."
+      "safety": "계정 없이 바로 열려요.",
+      "korean": true
     },
     {
       "id": "keep",
@@ -1591,7 +1592,8 @@
         "연산",
         "분수"
       ],
-      "safety": "둘러보기는 되지만 일부 기능은 로그인이 필요해요."
+      "safety": "둘러보기는 되지만 일부 기능은 로그인이 필요해요.",
+      "korean": true
     },
     {
       "id": "algeomath",
@@ -1684,7 +1686,8 @@
       "skills": [
         "도형"
       ],
-      "safety": "계정 없이 바로 열려요."
+      "safety": "계정 없이 바로 열려요.",
+      "korean": true
     },
     {
       "id": "mathigon",
@@ -2160,7 +2163,8 @@
       "skills": [
         "블록코딩"
       ],
-      "safety": "둘러보기는 되지만 일부 기능은 로그인이 필요해요."
+      "safety": "둘러보기는 되지만 일부 기능은 로그인이 필요해요.",
+      "korean": true
     },
     {
       "id": "edunet",
@@ -2227,7 +2231,8 @@
       "skills": [
         "블록코딩"
       ],
-      "safety": "둘러보기는 되지만 일부 기능은 로그인이 필요해요."
+      "safety": "둘러보기는 되지만 일부 기능은 로그인이 필요해요.",
+      "korean": true
     },
     {
       "id": "bebras",
@@ -2354,7 +2359,8 @@
       "skills": [
         "명화"
       ],
-      "safety": "계정 없이 바로 열려요."
+      "safety": "계정 없이 바로 열려요.",
+      "korean": true
     },
     {
       "id": "kdi-eiec",
@@ -2567,7 +2573,7 @@
     {
       "id": "seterra",
       "name": "Seterra 지도 퀴즈",
-      "url": "https://www.geoguessr.com/seterra",
+      "url": "https://www.geoguessr.com/quiz/seterra",
       "cats": [
         "history"
       ],
@@ -2626,7 +2632,8 @@
       "skills": [
         "지도"
       ],
-      "safety": "계정 없이 바로 열려요."
+      "safety": "계정 없이 바로 열려요.",
+      "korean": true
     },
     {
       "id": "worldatlas",
@@ -2936,7 +2943,8 @@
       "skills": [
         "도형"
       ],
-      "safety": "계정 없이 바로 열려요."
+      "safety": "계정 없이 바로 열려요.",
+      "korean": true
     },
     {
       "id": "mathsisfun",
@@ -3398,7 +3406,8 @@
       "skills": [
         "블록코딩"
       ],
-      "safety": "계정 없이 바로 열려요."
+      "safety": "계정 없이 바로 열려요.",
+      "korean": true
     },
     {
       "id": "ebs-littlephilo",
@@ -4647,7 +4656,7 @@
     {
       "id": "merti-edu",
       "name": "국가해양환경 온라인 교육센터",
-      "url": "https://edu.merti.or.kr",
+      "url": "https://edu.merti.or.kr/user/Main.do",
       "cats": [
         "science"
       ],
@@ -4832,40 +4841,6 @@
       "safety": "계정 없이 바로 열려요."
     },
     {
-      "id": "dk-findout",
-      "name": "DK Find Out (활동지 내려받기)",
-      "url": "https://www.dkfindout.com",
-      "cats": [
-        "science",
-        "history",
-        "reading"
-      ],
-      "grades": [
-        "초3~4",
-        "초5~6"
-      ],
-      "formats": [
-        "읽을거리"
-      ],
-      "cost": "무료",
-      "login": "무가입 바로 열기",
-      "official": false,
-      "desc": "어린이 백과에서 교육자용 활동지 다운로드 허브로 바뀐 영어 사이트. 아이가 직접 탐색하기보다 활동지를 내려받아 쓰는 용도예요.",
-      "tip": "부모가 활동지를 내려받아 출력해 주세요.",
-      "org": "DK",
-      "region": "해외",
-      "ads": "광고 없음",
-      "kind": "학습 사이트",
-      "why": "어린이 백과 활동지를 내려받아 쓰는 용도로 좋아요.",
-      "short": "어린이 백과 활동지를 내려받아 쓰는 교육자용 다운로드 허브예요.",
-      "skills": [
-        "독서록",
-        "공룡",
-        "체험학습"
-      ],
-      "safety": "계정 없이 바로 열려요."
-    },
-    {
       "id": "toctocmath",
       "name": "똑똑! 수학탐험대",
       "url": "https://www.toctocmath.kr",
@@ -4963,7 +4938,8 @@
         "구구단",
         "연산"
       ],
-      "safety": "계정 없이 바로 열려요."
+      "safety": "계정 없이 바로 열려요.",
+      "korean": true
     },
     {
       "id": "math-playground",
@@ -5566,7 +5542,7 @@
     {
       "id": "gugak-academy",
       "name": "e국악아카데미",
-      "url": "https://academy.gugak.go.kr/",
+      "url": "https://academy.gugak.go.kr/common/greeting.do",
       "cats": [
         "creative"
       ],
@@ -5857,7 +5833,7 @@
     {
       "id": "ict-games",
       "name": "ICT Games",
-      "url": "https://www.ictgames.com/",
+      "url": "https://ictgames.com/",
       "cats": [
         "math",
         "english"
