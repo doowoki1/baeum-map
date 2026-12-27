@@ -22,7 +22,7 @@ GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261227-17"
+ASSET_VERSION = "20261227-18"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
