@@ -28,7 +28,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="assets/style.css?v=20261227-22">
+<link rel="stylesheet" href="assets/style.css?v=20261227-23">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://doowoki1.github.io/baeum-map/criteria.html#webpage", "url": "https://doowoki1.github.io/baeum-map/criteria.html", "name": "선별·확인 기준 | 배움지도", "description": "배움지도 선별·확인 기준 — 무가입·광고 여부와 추천 유튜브 채널의 구분, 배지, 매주 링크 점검 방식을 안내합니다.", "inLanguage": "ko-KR", "isPartOf": {"@id": "https://doowoki1.github.io/baeum-map/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "배움지도", "item": "https://doowoki1.github.io/baeum-map/"}, {"@type": "ListItem", "position": 2, "name": "선별·확인 기준", "item": "https://doowoki1.github.io/baeum-map/criteria.html"}]}]}</script>
 </head>
 <body data-page="criteria" data-page-cat="">
@@ -187,10 +187,11 @@
       
       <ul style="margin:0;padding-left:20px;color:var(--ink-soft);font-size:14.5px;display:grid;gap:6px">
         <li><b>정상</b>: 200~399 응답(리다이렉트 포함)</li>
-        <li><b>수동 확인 필요</b>: 401·403·429 — 사이트가 자동 점검을 잠시 막은 경우로, 깨진 링크로 단정하지 않고 경고만 남깁니다.</li>
-        <li><b>깨진 링크</b>: 404·410·5xx·DNS 실패·시간 초과 — 재시도 후에도 실패하면 워크플로를 실패 처리해 알립니다.</li>
+        <li><b>수동 확인 필요(봇 차단)</b>: 401·403 — 사이트가 자동 점검을 막은 경우로, 깨진 링크로 단정하지 않고 사람이 브라우저로 열어 확인합니다.</li>
+        <li><b>일시 오류</b>: 408·429·502·503·504 — 서버가 잠시 응답하지 못한 경우로, 다음 점검에서 다시 확인하고 깨진 링크와 구분합니다.</li>
+        <li><b>깨진 링크</b>: 404·410·그 밖의 4xx·DNS 실패·시간 초과 — 재시도 후에도 실패하면 워크플로를 실패 처리해 알립니다.</li>
         <li><b>오래된 확인일</b>: 마지막 확인일이 120일을 넘으면 '갱신 필요' 경고를 남깁니다.</li>
-        <li>결과는 Actions 작업 요약과 <code>link-check-report</code> artifact(Markdown)로 남습니다.</li>
+        <li>결과는 Actions 작업 요약과 <code>link-check-report</code> artifact(Markdown)로 남습니다. 보고서에는 <b>자동 점검 실행일</b>과 카드 배지의 <b>사람 확인일</b>을 따로 적어, 자동 응답 확인을 내용 확인으로 오해하지 않게 합니다.</li>
       </ul>
     </div>
   </div>
@@ -294,7 +295,7 @@
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
-<script src="assets/data.js?v=20261227-22" defer></script>
-<script src="assets/app.js?v=20261227-22" defer></script>
+<script src="assets/data.js?v=20261227-23" defer></script>
+<script src="assets/app.js?v=20261227-23" defer></script>
 </body>
 </html>
