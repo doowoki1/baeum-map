@@ -22,12 +22,17 @@ GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261226-15"
+ASSET_VERSION = "20261227-16"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
 def esc(s: str) -> str:
     return html.escape(str(s), quote=True)
+
+
+def esc_text(s: str) -> str:
+    """보이는 설명 문장용: 가운뎃점(·)이 줄 맨 앞에 오지 않게 앞뒤를 묶는다."""
+    return esc(s).replace(" · ", "\u00a0· ").replace("·", "\u2060·\u2060")
 
 
 def load_data():
@@ -77,6 +82,14 @@ def sprite():
 
 def icon(name: str, cls: str = "icon") -> str:
     return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{name}"/></svg>'
+
+
+def name_with_external(name: str) -> str:
+    """외부 링크 아이콘이 제목 마지막 단어와 떨어져 다음 줄로 넘어가지 않게 묶는다."""
+    head, sep, tail = str(name).rpartition(" ")
+    tail_html = f'<span class="name-tail">{esc(tail)}{icon("external")}</span>'
+    inner = f'{esc(head)} {tail_html}' if sep else tail_html
+    return f'<span class="site-name-text">{inner}</span>'
 
 
 # ---------------------------------------------------------------------------
@@ -187,14 +200,14 @@ def card_html(s, cats_by_id):
       {icon("star")}<span class="save-label">저장</span>
     </button>
   </div>
-  <h3><a class="site-name" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" aria-label="{esc(s["name"])} (새 창에서 열기)">{site_icon_html(s, primary["id"])}<span>{esc(s["name"])}</span>{icon("external")}</a></h3>
+  <h3><a class="site-name" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" aria-label="{esc(s["name"])} (새 창에서 열기)">{site_icon_html(s, primary["id"])}{name_with_external(s["name"])}</a></h3>
   <p class="host">{esc(site_host(s["url"]))}</p>
-  <p class="desc">{esc(short_desc(s))}</p>
+  <p class="desc">{esc_text(short_desc(s))}</p>
   {f'<div class="badges">{"".join(core_badges)}</div>' if core_badges else ''}
   <details class="card-more"><summary>자세히</summary>
-    <p class="desc-full">{esc(s["desc"])}</p>
-    <p class="tip-line">{icon("sparkle")}<span>{esc(s["tip"])}</span></p>
-    <p class="safety-line">{icon("shield")}<span>{esc(s.get("safety", ""))}</span></p>
+    <p class="desc-full">{esc_text(s["desc"])}</p>
+    <p class="tip-line">{icon("sparkle")}<span>{esc_text(s["tip"])}</span></p>
+    <p class="safety-line">{icon("shield")}<span>{esc_text(s.get("safety", ""))}</span></p>
     <div class="badges">{"".join(rest_badges)}</div><div class="tags">{"".join(tags)}</div>
   </details>
   <p class="report-line"><a href="https://github.com/doowoki1/baeum-map/issues/new?title={quote("[정보 제보] " + s["name"])}" target="_blank" rel="noopener noreferrer">정보가 바뀌었어요 (제보)</a></p>
