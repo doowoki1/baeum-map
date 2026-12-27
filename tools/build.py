@@ -22,7 +22,7 @@ GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261227-16"
+ASSET_VERSION = "20261227-17"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
@@ -759,7 +759,7 @@ def build_home(data):
         for g in site.get("grade_picker", []))
     hero = f'''<section class="hero hero-age">
   <div class="wrap">
-    <h1>부모가 고른 <em>유아·초등 위주 학습 사이트</em>, 한 장의 지도로</h1>
+    <h1>부모가 고른 <em>유아·초등 위주 학습 사이트</em>, <span class="title-tail">한 장의 지도로</span></h1>
     <p class="hero-lead">유아·초등 위주, 중등 일부 확장 {len(sites)}곳. 무료 핵심 콘텐츠가 있는 곳만 골랐고, 일부 유료·가입·앱은 카드에 표시했습니다. 나이 → 과목 → 방식 순서로 고르면 맞는 곳만 나옵니다.</p>
     <h2 class="age-question" id="gradeHeading">우리 아이 나이는?</h2>
     <div class="age-grid" role="group" aria-labelledby="gradeHeading">{age_btns}</div>
