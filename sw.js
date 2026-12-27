@@ -1,5 +1,5 @@
-const CACHE='baeum-map-20261227-21';
-const SHELL=['./','index.html','list.html','criteria.html','404.html','ebs.html','english.html','math.html','science.html','reading.html','history.html','creative.html','manifest.json','assets/style.css?v=20261227-21','assets/app.js?v=20261227-21','assets/data.js?v=20261227-21','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
+const CACHE='baeum-map-20261227-22';
+const SHELL=['./','index.html','list.html','criteria.html','forms.html','404.html','ebs.html','english.html','math.html','science.html','reading.html','history.html','creative.html','manifest.json','assets/style.css?v=20261227-22','assets/app.js?v=20261227-22','assets/forms.js?v=20261227-22','assets/data.js?v=20261227-22','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
