@@ -5,6 +5,7 @@
 data/sites.json 하나만 고치고 `python3 tools/build.py` 를 실행하면
 홈·EBS 전용관·과목 페이지 6종·선별 기준·404·sitemap.xml·robots.txt 가 모두 다시 생성된다.
 """
+import datetime
 import html
 import json
 import re
@@ -22,7 +23,7 @@ GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261227-20"
+ASSET_VERSION = "20261227-21"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
@@ -108,16 +109,24 @@ NO_FAVICON_HOSTS = {'jisike.ebs.co.kr', 'www.emuseum.go.kr', 'astro.kasi.re.kr',
 
 
 def site_icon_html(s, cat_id: str) -> str:
-    """이름 옆 작은 아이콘. 로고 파일을 복사하지 않고 해당 사이트가 공개한
-    파비콘 주소를 그대로 불러오며(핫링크), 실패하면 과목 색 이니셜이 남는다."""
-    host = site_host(s["url"])
+    """이름 옆 작은 아이콘. 외부 파비콘을 불러오지 않고(제3자 요청 0건)
+    과목 색 배경에 첫 글자를 넣은 이니셜 아이콘만 쓴다."""
     initial = next((ch for ch in s["name"] if ch.isalnum()), "배")
-    img = ""
-    if host and host not in GENERIC_HOSTS and host not in NO_FAVICON_HOSTS:
-        scheme = urlparse(s["url"]).scheme or "https"
-        img = (f'<img class="site-favicon" src="{scheme}://{host}/favicon.ico" alt="" loading="lazy" '
-               f'referrerpolicy="no-referrer">')
-    return f'<span class="site-icon c-{esc(cat_id)}" aria-hidden="true">{esc(initial)}{img}</span>'
+    return f'<span class="site-icon c-{esc(cat_id)}" aria-hidden="true">{esc(initial)}</span>'
+
+
+def privacy_line(s) -> str:
+    """카드 '자세히'용 개인정보 한 줄. 확인한 가입·플랫폼 조건에서 도출한
+    일반 안내이며, 사이트별 수집 항목을 단정한 것이 아니다."""
+    if s["ads"].startswith("유튜브"):
+        return "개인정보: 유튜브에서 열리며, 시청 기록·추천은 구글 계정 설정에 따라 남을 수 있어요. 부모 계정으로 함께 보세요."
+    if s.get("kind") == "앱":
+        return "개인정보: 앱 설치가 필요해요. 설치 전에 스토어의 데이터 수집·연령 등급 표시를 확인하세요."
+    if s["login"] == "무가입 바로 열기":
+        return "개인정보: 계정 없이 핵심 콘텐츠를 볼 수 있어, 개인정보 입력 없이 시작할 수 있어요."
+    if s["login"] == "일부 로그인":
+        return "개인정보: 둘러보기는 계정 없이 되지만, 일부 기능은 가입 정보가 필요할 수 있어요."
+    return "개인정보: 시작하려면 무료 계정이 필요해 이메일 등 가입 정보를 입력하게 돼요."
 
 
 def search_text(s, cats_by_id):
@@ -175,6 +184,8 @@ def card_html(s, cats_by_id):
         core_badges.append(badge("b-korean", s["lang_level"]))
     elif s.get("korean"):
         core_badges.append(badge("b-korean", "한국어 지원"))
+    elif s["region"] == "해외":
+        core_badges.append(badge("b-region-global", "해외(영어)"))
     rest_badges = [
         badge(login_cls, s["login"]),
         badge(ads_cls, s["ads"]),
@@ -211,6 +222,7 @@ def card_html(s, cats_by_id):
     <p class="tip-line">{icon("sparkle")}<span>{esc_text(s["tip"])}</span></p>
     {f'<p class="app-info-line">{icon("info")}<span>{esc_text(s["app_info"])}</span></p>' if s.get("app_info") else ''}
     <p class="safety-line">{icon("shield")}<span>{esc_text(s.get("safety", ""))}</span></p>
+    <p class="privacy-line">{icon("info")}<span>{esc_text(privacy_line(s))}</span></p>
     <div class="badges">{"".join(rest_badges)}</div><div class="tags">{"".join(tags)}</div>
   </details>
   <p class="report-line"><a href="https://github.com/doowoki1/baeum-map/issues/new?title={quote("[정보 제보] " + s["name"])}" target="_blank" rel="noopener noreferrer">정보가 바뀌었어요 (제보)</a></p>
@@ -302,6 +314,12 @@ def drawer_html(data):
     <div>
       <h2 id="drawerTitle">우리 아이 저장함</h2>
       <p>저장한 사이트 <span id="drawerCount">0</span>곳 · 이 브라우저에만 저장됩니다</p>
+      <div class="profile-switch" role="group" aria-label="아이별 저장함 고르기">
+        <span>아이별 저장함</span>
+        <button type="button" data-profile="1" aria-pressed="true">아이 1</button>
+        <button type="button" data-profile="2" aria-pressed="false">아이 2</button>
+        <button type="button" data-profile="3" aria-pressed="false">아이 3</button>
+      </div>
     </div>
     <button type="button" class="drawer-close" id="closeDrawer" aria-label="저장함 닫기">{icon("close")}</button>
   </div>
@@ -540,7 +558,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
     # GA를 켜면 인라인 gtag 설정이 필요해 그때만 unsafe-inline과 GA 도메인을 연다.
     ga_script = " 'unsafe-inline' https://www.googletagmanager.com" if GA_MEASUREMENT_ID else ""
     csp = ("default-src 'self'; script-src 'self'" + ga_script +
-           "; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; "
+           "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
            "connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com; "
            "font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'")
     return f'''<!doctype html>
@@ -549,6 +567,7 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{esc(csp)}">
+<meta name="referrer" content="no-referrer">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(canonical)}">
@@ -1098,7 +1117,7 @@ def build_criteria(data):
           <tr><td><span class="badge b-noads">광고 없음</span></td><td>배너·검색 광고 등 제3자 광고가 없음</td><td>페이지의 광고 스크립트·배너 확인</td></tr>
           <tr><td><span class="badge b-adssome">일부 광고</span></td><td>내용은 유용하지만 화면에 광고 배너가 일부 있음</td><td>브라우저로 열어 광고 네트워크 요청 확인</td></tr>
           <tr><td><span class="badge b-youtube">유튜브 · 일반 광고 가능</span></td><td>추천 유튜브 채널 — 유튜브 플랫폼의 일반 광고가 붙을 수 있음 ('광고 없음' 필터에서 제외)</td><td>유튜브 페이지·채널 주소 확인, 부모 동반 시청 권장</td></tr>
-          <tr><td><span class="badge b-korean">한국어 지원 · 쉬운 영어 · 부모 도움 권장</span></td><td>해외 사이트 중 언어 부담이 확인된 곳만 표시. 배지가 없으면 단정하지 않은 것</td><td>한국어 화면·짧은 영어 문장·부모 동반 안내 확인</td></tr>
+          <tr><td><span class="badge b-korean">한국어 지원 · 쉬운 영어 · 부모 도움 권장</span></td><td>해외 사이트는 카드에 모두 표시 — 한국어 지원·쉬운 영어·부모 도움 권장 중 확인된 것, 나머지는 '해외(영어)'</td><td>한국어 화면·짧은 영어 문장·부모 동반 안내 확인</td></tr>
           <tr><td><span class="badge b-kind">앱 / 프로그램·행사 / 부모용</span></td><td>앱 설치가 필요하거나 신청·행사 일정이 중심인 곳 (홈 추천에서 제외)</td><td>앱 스토어·신청 안내 확인</td></tr>
           <tr><td><span class="badge b-official">공식·공공</span></td><td>정부·공공기관·학교·EBS·공영방송·비영리 기관의 공식 사이트</td><td>기관·운영 주체 확인</td></tr>
           <tr><td><span class="badge b-date">마지막 확인: {esc(site["last_verified"])}</span></td><td>그 날짜에 링크와 배지 내용을 실제로 확인함</td><td>확인 기록 + 매주 점검</td></tr>
@@ -1112,6 +1131,7 @@ def build_criteria(data):
         <li><b>자체 웹사이트 ({noads_n}곳 광고 없음 · {ads_n}곳 일부 광고)</b>: 페이지에서 직접 광고 스크립트·배너 유무를 확인했습니다.</li>
         <li><b>추천 유튜브 채널 ({yt_n}곳)</b>: 영상 내용은 유용하지만 유튜브 플랫폼이 영상 앞뒤·중간에 일반 광고를 넣을 수 있어 '광고 없음'으로 표기하지 않았습니다. '<b>광고 없음만</b>' 필터를 켜면 유튜브 채널은 자동으로 빠집니다.</li>
         <li>유튜브는 광고·알고리즘 추천·쇼츠·댓글이 이어질 수 있고 정책도 달라질 수 있어, 아이에게 보여 주기 전에 <b>부모가 먼저 확인</b>하고 재생목록 위주로 함께 보시길 권합니다.</li>
+        <li><b>제한 시청 설정 팁</b>: 유튜브 프로필 → 설정 → 일반 → '제한 모드'를 켜고(기기·계정마다 따로 설정), 자동재생을 끈 뒤 카드의 채널·재생목록 링크로 바로 여세요. 제한 모드가 모든 영상을 걸러 주는 것은 아니니 부모 동반이 기본입니다.</li>
       </ul>
     </div>
   </div>
@@ -1193,6 +1213,12 @@ def build_criteria(data):
     <div class="prose">
       <h2>7. 정정 요청과 책임 고지</h2>
       <p>잘못된 정보나 깨진 링크, 새로 추천할 사이트가 있다면 <a href="{esc(site["repo_url"])}/issues" target="_blank" rel="noopener noreferrer">GitHub 저장소의 Issues</a>로 알려 주세요. 확인 후 다음 갱신에 반영합니다.</p>
+      <p>GitHub 계정이 없어도 카드 아래 '정보가 바뀌었어요 (제보)' 링크를 열면 제목이 채워진 양식이 나옵니다. 아래 제보 양식을 복사해 붙여넣으면 됩니다. 아이 이름·학교 같은 개인정보는 적지 마세요.</p>
+      <p><button type="button" class="btn btn-ghost" id="copyFeedbackTemplate">제보 양식 복사</button></p>
+      <pre class="feedback-template" id="feedbackTemplate">사이트 이름:
+바뀐 내용 (링크·요금·가입·광고 중 무엇이 어떻게 바뀌었나요):
+확인한 날짜:
+추천하는 새 사이트가 있다면 주소와 무료 범위:</pre>
       <h3>운영 원칙</h3>
       <ul>
         <li>배움지도는 어떤 학습 사이트와도 제휴·광고·후원 관계가 없습니다. 수록 사이트로 이동해도 배움지도가 수수료를 받지 않습니다.</li>
@@ -1267,7 +1293,8 @@ def build_404(data):
 # ---------------------------------------------------------------------------
 def build_sitemap(data):
     base = data["site"]["base_url"]
-    last = data["site"]["last_verified"]
+    # lastmod는 콘텐츠가 바뀐 빌드 날짜, 카드의 마지막 확인일과는 별개다
+    last = max(data["site"]["last_verified"], datetime.date.today().isoformat())
     urls = [(base, "1.0", "weekly"), (base + "list.html", "0.9", "weekly")]
     for c in data["categories"]:
         urls.append((base + c["page"], "0.8", "monthly"))
@@ -1319,7 +1346,7 @@ def build_data_js(data):
             "f": [FORMAT_ORDER.index(x) for x in s["formats"]],
         })
     payload = {"sites": slim, "categories": [{"id": c["id"], "name": c["name"], "page": c["page"]} for c in data["categories"]]}
-    return "window.BAEUM_DATA=" + json.dumps(payload, ensure_ascii=False).replace("</", "<\\/") + ";\n"
+    return "window.BAEUM_DATA=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
 
 
 def build_manifest(data):
@@ -1339,7 +1366,7 @@ def build_manifest(data):
 
 
 SERVICE_WORKER = """const CACHE='__CACHE_NAME__';
-const SHELL=['./','index.html','list.html','criteria.html','404.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
+const SHELL=['./','index.html','list.html','criteria.html','404.html','ebs.html','english.html','math.html','science.html','reading.html','history.html','creative.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
