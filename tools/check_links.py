@@ -3,8 +3,9 @@
 """배움지도 — 매주 월요일 링크 점검 스크립트 (stdlib only).
 
 data/sites.json 의 모든 URL 을 실제로 요청해 2xx/3xx 인지 확인하고,
-404·5xx·DNS 실패·시간 초과 같은 '깨진 링크'가 있으면 종료 코드 1 로 끝난다.
-401/403/429 는 사이트가 자동 점검을 막은 것일 수 있어 '수동 확인 필요' 경고로만 남긴다.
+404·DNS 실패·시간 초과 같은 '깨진 링크'가 있으면 종료 코드 1 로 끝난다.
+401/403 은 봇 차단으로 보고 '수동 확인 필요', 408/429/502/503/504 는 일시 오류로
+구분해 경고로만 남긴다(깨진 링크로 단정하지 않는다).
 
 사용:
     python3 tools/check_links.py                    # 콘솔 + 요약
@@ -33,7 +34,8 @@ HEADERS = {
     "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
     "Accept-Encoding": "gzip",
 }
-BLOCKED_CODES = {401, 403, 429}
+BLOCKED_CODES = {401, 403}  # 봇 차단 — 사람이 브라우저로 확인
+TRANSIENT_CODES = {408, 429, 502, 503, 504}  # 일시 오류 — 다음 점검에서 재확인
 STALE_DAYS = 120
 
 
@@ -86,7 +88,7 @@ def check(site: dict, timeout: int, retries: int):
                 alt["note_alt_ua"] = True
                 last = alt
                 code = alt["status"]
-        if code is not None and (200 <= code < 400 or code in BLOCKED_CODES):
+        if code is not None and (200 <= code < 400 or code in BLOCKED_CODES or code in TRANSIENT_CODES):
             break
         # certificate problems: retry with relaxed verification, flagged
         if code is None and ("certificate" in last["error"].lower() or "CERTIFICATE" in last["error"]):
@@ -110,6 +112,8 @@ def check(site: dict, timeout: int, retries: int):
         state = "ok"
     elif code in BLOCKED_CODES:
         state = "blocked"
+    elif code in TRANSIENT_CODES:
+        state = "transient"
     else:
         state = "broken"
     return {
@@ -125,7 +129,7 @@ def md_escape(s) -> str:
 
 
 def render_report(results, data, started, stale_warning):
-    counts = {"ok": 0, "blocked": 0, "broken": 0}
+    counts = {"ok": 0, "blocked": 0, "transient": 0, "broken": 0}
     for r in results:
         counts[r["state"]] += 1
     now = started.strftime("%Y-%m-%d %H:%M UTC")
@@ -134,12 +138,14 @@ def render_report(results, data, started, stale_warning):
     lines.append("")
     lines.append(f"- 실행 시각: {now}")
     lines.append(f"- 점검 대상: {len(results)}곳 (data/sites.json)")
-    lines.append(f"- 정상: {counts['ok']} · 수동 확인 필요: {counts['blocked']} · 깨진 링크: {counts['broken']}")
-    lines.append(f"- 데이터 마지막 확인일: {data['site']['last_verified']}")
+    lines.append(f"- 정상: {counts['ok']} · 수동 확인 필요(봇 차단): {counts['blocked']} · 일시 오류: {counts['transient']} · 깨진 링크: {counts['broken']}")
+    lines.append(f"- 자동 점검 실행일: {started.date().isoformat()} (주소 응답만 확인)")
+    lines.append(f"- 사람 확인일: {data['site']['last_verified']} (요금·광고·로그인 표시를 사람이 확인한 날짜, 카드 배지 기준)")
     lines.append("")
 
     broken = [r for r in results if r["state"] == "broken"]
     blocked = [r for r in results if r["state"] == "blocked"]
+    transient = [r for r in results if r["state"] == "transient"]
     if broken:
         lines.append("## 깨진 링크 (조치 필요)")
         lines.append("")
@@ -154,7 +160,7 @@ def render_report(results, data, started, stale_warning):
     if blocked:
         lines.append("## 수동 확인 필요 (자동 점검 차단)")
         lines.append("")
-        lines.append("401/403/429 응답은 사이트가 해외 IP·자동 요청을 막은 경우가 많습니다. 브라우저에서 직접 열어 확인해 주세요.")
+        lines.append("401/403 응답은 사이트가 해외 IP·자동 요청(봇)을 막은 경우가 많습니다. 깨진 링크로 단정하지 말고 브라우저에서 직접 열어 확인해 주세요.")
         lines.append("")
         lines.append("| 사이트 | URL | 응답 |")
         lines.append("| --- | --- | --- |")
@@ -162,11 +168,22 @@ def render_report(results, data, started, stale_warning):
             lines.append(f"| {md_escape(r['name'])} | {md_escape(r['url'])} | {r['status']} |")
         lines.append("")
 
+    if transient:
+        lines.append("## 일시 오류 (다음 점검에서 재확인)")
+        lines.append("")
+        lines.append("408/429/502/503/504 응답은 서버가 잠시 응답하지 못한 경우입니다. 깨진 링크와 구분하고 다음 점검 결과를 보고 판단해 주세요.")
+        lines.append("")
+        lines.append("| 사이트 | URL | 응답 |")
+        lines.append("| --- | --- | --- |")
+        for r in transient:
+            lines.append(f"| {md_escape(r['name'])} | {md_escape(r['url'])} | {r['status']} |")
+        lines.append("")
+
     lines.append("## 전체 결과")
     lines.append("")
     lines.append("| 상태 | 사이트 | URL | 응답 | 최종 URL |")
     lines.append("| --- | --- | --- | --- | --- |")
-    marks = {"ok": "정상", "blocked": "수동 확인", "broken": "깨짐"}
+    marks = {"ok": "정상", "blocked": "수동 확인", "transient": "일시 오류", "broken": "깨짐"}
     for r in results:
         lines.append(
             f"| {marks[r['state']]} | {md_escape(r['name'])} | {md_escape(r['url'])} | "
@@ -199,14 +216,14 @@ def main():
         for fut in concurrent.futures.as_completed(futs):
             r = fut.result()
             results.append(r)
-            mark = {"ok": "OK  ", "blocked": "WARN", "broken": "FAIL"}[r["state"]]
+            mark = {"ok": "OK  ", "blocked": "WARN", "transient": "WARN", "broken": "FAIL"}[r["state"]]
             print(f"{mark} {r['status'] or '---':>3}  {r['name']}  {r['url']}  {r['error']}", flush=True)
     order = {s["id"]: i for i, s in enumerate(sites)}
     results.sort(key=lambda r: order.get(r["id"], 999))
 
     report, counts = render_report(results, data, started, stale_warning)
     print("\n=== summary ===")
-    print(f"total={len(results)} ok={counts['ok']} blocked={counts['blocked']} broken={counts['broken']}")
+    print(f"total={len(results)} ok={counts['ok']} blocked={counts['blocked']} transient={counts['transient']} broken={counts['broken']}")
     if stale_warning:
         print(f"WARN: last_verified({data['site']['last_verified']}) is older than {STALE_DAYS} days")
 
