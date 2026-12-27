@@ -12,6 +12,10 @@
   DATA.categories.forEach(function (c) { catName[c.id] = c.name; });
   var GRADE_NAMES = ['유아 3~4세', '유아 5~7세', '초1~2', '초3~4', '초5~6', '중등 확장'];
   function displayGrade(g) { return g.replace('유아 3~4세', '유아 만 3~4세').replace('유아 5~7세', '유아 만 5~7세'); }
+  /* 가운뎃점(·)이 줄 맨 앞에 오지 않게 앞뒤를 묶는다 (build.py esc_text와 같은 규칙) */
+  function keepDot(t) {
+    return String(t).replace(/ · /g, '\u00a0· ').replace(/·/g, '\u2060·\u2060');
+  }
   /* 이름 옆 아이콘: 로고 복사 없이 사이트 파비콘을 불러오고, 실패하면 과목 색 이니셜 */
   var GENERIC_HOSTS = { 'www.youtube.com': 1, 'youtube.com': 1, 'play.google.com': 1, 'apps.apple.com': 1 };
   var NO_FAVICON_HOSTS = { 'artsandculture.google.com': 1, 'askmath.kosac.re.kr': 1, 'astro.kasi.re.kr': 1, 'bedtimemath.org': 1, 'bookstart.org': 1, 'code.org': 1, 'docuprime.ebs.co.kr': 1, 'i815.or.kr': 1, 'jisike.ebs.co.kr': 1, 'kdict.korean.go.kr': 1, 'korearf.kpipa.or.kr': 1, 'learnenglishkids.britishcouncil.org': 1, 'learnenglishteens.britishcouncil.org': 1, 'mmca.go.kr': 1, 'musiclab.chromeexperiments.com': 1, 'nrich.maths.org': 1, 'opendict.korean.go.kr': 1, 'pengtalk-student.ebse.co.kr': 1, 'quickdraw.withgoogle.com': 1, 'species.nibr.go.kr': 1, 'ssec.si.edu': 1, 'storylineonline.net': 1, 'tong.mods.go.kr': 1, 'www.archives.go.kr': 1, 'www.bebras.kr': 1, 'www.childbook.org': 1, 'www.ck12.org': 1, 'www.ducksters.com': 1, 'www.ebsai.co.kr': 1, 'www.emuseum.go.kr': 1, 'www.eorinibook.org': 1, 'www.gogung.go.kr': 1, 'www.ilovesea.or.kr': 1, 'www.isafe.go.kr': 1, 'www.keep.go.kr': 1, 'www.lightbot.com': 1, 'www.mathlearningcenter.org': 1, 'www.moleg.go.kr': 1, 'www.ngii.go.kr': 1, 'www.nie.re.kr': 1, 'www.nl.go.kr': 1, 'www.nlcy.go.kr': 1, 'www.noaa.gov': 1, 'www.scienceall.com': 1, 'www.sciencebuddies.org': 1, 'www.teachyourmonster.org': 1, 'www.warmemo.or.kr': 1, 'www.worldatlas.com': 1 };
@@ -1008,9 +1012,9 @@
     link.setAttribute('data-cat', selectedCat); link.setAttribute('data-grade', selectedGrade);
     link.setAttribute('data-rank', '0');
     var why = document.createElement('span'); why.className = 'today-why';
-    why.textContent = '추천 이유: ' + displayGrade(selectedGrade) + ' ' + (catName[selectedCat] || '') +
+    why.textContent = keepDot('추천 이유: ' + displayGrade(selectedGrade) + ' ' + (catName[selectedCat] || '') +
       '에 맞는 ' + (LEVEL_LABEL[pick.lv] || pick.lv || '') + ' 방식 · ' + reasonText(pick) +
-      ((pick.skills && pick.skills.length) ? ' · 학습 주제 ' + pick.skills.slice(0, 3).join('·') : '');
+      ((pick.skills && pick.skills.length) ? ' · 학습 주제 ' + pick.skills.slice(0, 3).join('·') : ''));
     var again = document.createElement('button');
     again.type = 'button'; again.className = 'btn btn-ghost btn-sm';
     again.textContent = '다른 거 뽑기';
@@ -1049,15 +1053,15 @@
       var rank = document.createElement('span'); rank.className = 'result-rank';
       rank.textContent = i < 3 ? '먼저 열어 볼 곳 ' + (i + 1) : '';
       rank.hidden = i >= 3;
-      var desc = document.createElement('p'); desc.className = 'result-desc'; desc.textContent = s.desc || s.why || '';
+      var desc = document.createElement('p'); desc.className = 'result-desc'; desc.textContent = keepDot(s.desc || s.why || '');
       var whyLine = document.createElement('p'); whyLine.className = 'result-why';
-      whyLine.textContent = '추천 이유: ' + displayGrade(selectedGrade) + ' ' + (catName[selectedCat] || '') +
-        '에 맞는 ' + (LEVEL_LABEL[s.lv] || s.lv || '') + ' 방식 · ' + reasonText(s);
+      whyLine.textContent = keepDot('추천 이유: ' + displayGrade(selectedGrade) + ' ' + (catName[selectedCat] || '') +
+        '에 맞는 ' + (LEVEL_LABEL[s.lv] || s.lv || '') + ' 방식 · ' + reasonText(s));
       var meta = document.createElement('p'); meta.className = 'result-meta';
-      meta.textContent = (s.formats || []).join('·') +
+      meta.textContent = keepDot((s.formats || []).join('·') +
         ((s.skills && s.skills.length) ? ' · ' + s.skills.slice(0, 3).join('·') : '') +
         (s.kind && s.kind !== '학습 사이트' ? ' · ' + s.kind : '') +
-        ((s.ads || '').indexOf('유튜브') === 0 ? ' · 부모와 함께 시청' : '');
+        ((s.ads || '').indexOf('유튜브') === 0 ? ' · 부모와 함께 시청' : ''));
       main.appendChild(rank); main.appendChild(a); main.appendChild(desc); main.appendChild(whyLine); main.appendChild(meta);
       var saveBtn = document.createElement('button');
       saveBtn.type = 'button'; saveBtn.className = 'save-btn save-btn-sm';
