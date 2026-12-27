@@ -5,6 +5,13 @@
 
   var DATA = window.BAEUM_DATA || { sites: [], categories: [] };
   var STORAGE_KEY = 'baeummap:saved:v1';
+  var PROFILE_KEY = 'baeummap:profile:v1';
+  var profile = 1;
+  try {
+    var savedProfile = parseInt(localStorage.getItem(PROFILE_KEY), 10);
+    if (savedProfile >= 1 && savedProfile <= 3) profile = savedProfile;
+  } catch (e) { /* 기본 아이 1 */ }
+  function storageKey() { return profile === 1 ? STORAGE_KEY : STORAGE_KEY + ':p' + profile; }
   var GRADE_KEY = 'baeummap:grade:v1';
   var siteIndex = {};
   DATA.sites.forEach(function (s) { siteIndex[s.id] = s; });
@@ -14,33 +21,17 @@
   function displayGrade(g) { return g.replace('유아 3~4세', '유아 만 3~4세').replace('유아 5~7세', '유아 만 5~7세'); }
   /* 가운뎃점(·)이 줄 맨 앞에 오지 않게 앞 공백만 줄바꿈 없는 공백으로.
      보이지 않는 조인 문자(U+2060)는 Ctrl+F·복사에 섞여 쓰지 않는다. */
+  var CHOSUNG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   function keepDot(t) {
     return String(t).replace(/ · /g, '\u00a0· ');
   }
-  /* 정적 카드 파비콘 실패 시 이니셜만 남기기 (인라인 onerror 대신 위임) */
-  document.addEventListener('error', function (e) {
-    var el = e.target;
-    if (el && el.tagName === 'IMG' && el.classList.contains('site-favicon')) el.remove();
-  }, true);
-  /* 이름 옆 아이콘: 로고 복사 없이 사이트 파비콘을 불러오고, 실패하면 과목 색 이니셜 */
-  var GENERIC_HOSTS = { 'www.youtube.com': 1, 'youtube.com': 1, 'play.google.com': 1, 'apps.apple.com': 1 };
-  var NO_FAVICON_HOSTS = { 'artsandculture.google.com': 1, 'askmath.kosac.re.kr': 1, 'astro.kasi.re.kr': 1, 'bedtimemath.org': 1, 'bookstart.org': 1, 'code.org': 1, 'docuprime.ebs.co.kr': 1, 'i815.or.kr': 1, 'jisike.ebs.co.kr': 1, 'kdict.korean.go.kr': 1, 'korearf.kpipa.or.kr': 1, 'learnenglishkids.britishcouncil.org': 1, 'learnenglishteens.britishcouncil.org': 1, 'mmca.go.kr': 1, 'musiclab.chromeexperiments.com': 1, 'nrich.maths.org': 1, 'opendict.korean.go.kr': 1, 'pengtalk-student.ebse.co.kr': 1, 'quickdraw.withgoogle.com': 1, 'species.nibr.go.kr': 1, 'ssec.si.edu': 1, 'storylineonline.net': 1, 'tong.mods.go.kr': 1, 'www.archives.go.kr': 1, 'www.bebras.kr': 1, 'www.childbook.org': 1, 'www.ck12.org': 1, 'www.ducksters.com': 1, 'www.ebsai.co.kr': 1, 'www.emuseum.go.kr': 1, 'www.eorinibook.org': 1, 'www.gogung.go.kr': 1, 'www.ilovesea.or.kr': 1, 'www.isafe.go.kr': 1, 'www.keep.go.kr': 1, 'www.lightbot.com': 1, 'www.mathlearningcenter.org': 1, 'www.moleg.go.kr': 1, 'www.ngii.go.kr': 1, 'www.nie.re.kr': 1, 'www.nl.go.kr': 1, 'www.nlcy.go.kr': 1, 'www.noaa.gov': 1, 'www.scienceall.com': 1, 'www.sciencebuddies.org': 1, 'www.teachyourmonster.org': 1, 'www.warmemo.or.kr': 1, 'www.worldatlas.com': 1 };
+  /* 이름 옆 아이콘: 외부 파비콘을 불러오지 않고(제3자 요청 0건)
+     과목 색 배경에 첫 글자를 넣은 이니셜 아이콘만 쓴다 */
   function siteIcon(s) {
     var wrap = document.createElement('span');
     wrap.className = 'site-icon c-' + ((s.cats || [])[0] || 'ebs');
     wrap.setAttribute('aria-hidden', 'true');
     wrap.textContent = (s.name.match(/[0-9A-Za-z가-힣]/) || ['배'])[0];
-    try {
-      var u = new URL(s.url);
-      if (!GENERIC_HOSTS[u.hostname] && !NO_FAVICON_HOSTS[u.hostname]) {
-        var img = document.createElement('img');
-        img.src = u.protocol + '//' + u.host + '/favicon.ico';
-        img.alt = ''; img.loading = 'lazy';
-        img.referrerPolicy = 'no-referrer';
-        img.onerror = function () { img.remove(); };
-        wrap.appendChild(img);
-      }
-    } catch (e) { /* 이니셜만 표시 */ }
     return wrap;
   }
   function nameLink(s, className) {
@@ -93,7 +84,7 @@
 
   function safeReadSaved() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(storageKey());
       var arr = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(arr)) return new Set();
       return new Set(arr.filter(function (x) { return typeof x === 'string' && siteIndex[x]; }));
@@ -101,7 +92,7 @@
   }
   var storageOk = true;
   function safeWriteSaved() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(saved))); }
+    try { localStorage.setItem(storageKey(), JSON.stringify(Array.from(saved))); }
     catch (e) {
       if (storageOk) toast('이 브라우저에서는 저장함이 유지되지 않아요. 공유 링크나 내보내기로 옮겨 주세요');
       storageOk = false;
@@ -118,6 +109,24 @@
     }
   })();
   var saved = safeReadSaved();
+  function syncProfileUI() {
+    document.querySelectorAll('[data-profile]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-profile')) === profile));
+    });
+  }
+  function switchProfile(n) {
+    if (n === profile) return;
+    profile = n;
+    try { localStorage.setItem(PROFILE_KEY, String(n)); } catch (e) { /* ignore */ }
+    saved = safeReadSaved();
+    syncProfileUI(); syncSaveUI(); renderDrawer();
+    if (state.savedOnly) applyFilters();
+    toast('아이 ' + n + ' 저장함으로 바꿨어요 (' + saved.size + '곳)');
+  }
+  document.querySelectorAll('[data-profile]').forEach(function (b) {
+    b.addEventListener('click', function () { switchProfile(Number(b.getAttribute('data-profile'))); });
+  });
+  syncProfileUI();
 
   /* ---------- elements ---------- */
   var searchInput = document.getElementById('searchInput');
@@ -134,6 +143,8 @@
       d.kind + ' ' + d.ads + ' ' + d.login + ' ' + d.region + (d.region === '해외' ? ' 해외(영어) 영어' : ''));
     var h3 = card.querySelector('h3');
     card._name = h3 ? normalizeText(h3.textContent) : '';
+    card._chosung = chosungOf((h3 ? h3.textContent : '') + ' ' + d.skills);
+    card._words = (card.textContent + ' ' + d.skills).toLowerCase().split(/[^0-9a-z가-힣]+/).filter(function (w) { return w.length >= 3; });
   });
   var saveButtons = Array.prototype.slice.call(document.querySelectorAll('[data-save]'));
   var gradeChips = Array.prototype.slice.call(document.querySelectorAll('button[data-grade]'));
@@ -171,6 +182,30 @@
   /* ---------- filtering ---------- */
   function normalizeText(s) {
     return String(s || '').toLowerCase().replace(/[\s·\-_/()]/g, '');
+  }
+  function chosungOf(text) {
+    var out = '';
+    String(text || '').split('').forEach(function (ch) {
+      var code = ch.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) out += CHOSUNG[Math.floor((code - 0xAC00) / 588)];
+      else if (CHOSUNG.indexOf(ch) !== -1) out += ch;
+      else if (/[0-9a-z]/i.test(ch)) out += ch.toLowerCase();
+    });
+    return out;
+  }
+  function isChosungToken(tok) { return tok.length >= 2 && tok.split('').every(function (ch) { return CHOSUNG.indexOf(ch) !== -1; }); }
+  /* 한 글자 오타까지 허용 (길이 3 이상 단어끼리) */
+  function editDistance1(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, diff = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else { i++; j++; }
+    }
+    return diff + (a.length - i) + (b.length - j) <= 1;
   }
   var SYNONYMS = [
     ['분수', '나눗셈'], ['구구단', '곱셈'], ['연산', '계산'], ['도형', '기하'],
@@ -245,6 +280,9 @@
           var alts = tokenAlternatives(qTokens[i]);
           if (alts.some(function (a) { return card._name.indexOf(a) !== -1; })) { score += 3; }
           else if (alts.some(function (a) { return card._search.indexOf(a) !== -1; })) { score += 1; }
+          else if (isChosungToken(qTokens[i]) && card._chosung.indexOf(qTokens[i]) !== -1) { score += 2; }
+          else if (normalizeText(qTokens[i]).length >= 3 &&
+                   card._words.some(function (w) { return editDistance1(normalizeText(qTokens[i]), w); })) { score += 1; }
           else { show = false; break; }
         }
       }
@@ -702,7 +740,7 @@
   if (clearSavedBtn) {
     clearSavedBtn.addEventListener('click', function () {
       if (saved.size === 0) return;
-      if (!window.confirm('저장함 ' + saved.size + '곳을 모두 비울까요? 되돌릴 수 없어요.')) return;
+      if (!window.confirm('아이 ' + profile + ' 저장함 ' + saved.size + '곳을 모두 비울까요? 되돌릴 수 없어요.')) return;
       saved.clear();
       safeWriteSaved(); syncSaveUI(); renderDrawer();
       if (state.savedOnly) applyFilters();
@@ -728,7 +766,11 @@
     }
   });
   window.addEventListener('storage', function (e) {
-    if (e.key !== STORAGE_KEY) return;
+    if (e.key === PROFILE_KEY) {
+      var n = parseInt(e.newValue, 10);
+      if (n >= 1 && n <= 3 && n !== profile) { profile = n; syncProfileUI(); }
+    }
+    if (e.key !== storageKey()) return;
     saved = safeReadSaved();
     syncSaveUI(); renderDrawer();
     if (state.savedOnly) applyFilters();
@@ -821,7 +863,7 @@
   var exportSavedBtn = document.getElementById('exportSaved');
   if (exportSavedBtn) exportSavedBtn.addEventListener('click', function () {
     if (saved.size === 0) { toast('아직 저장한 사이트가 없어요'); return; }
-    var payload = JSON.stringify({ app: 'baeum-map', saved: Array.from(saved) }, null, 2);
+    var payload = JSON.stringify({ app: 'baeum-map', profile: profile, saved: Array.from(saved) }, null, 2);
     var blob = new Blob([payload], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -868,6 +910,12 @@
     setTimeout(function () { document.body.classList.remove('printing-saved'); }, 500);
   });
 
+
+  var copyFeedbackBtn = document.getElementById('copyFeedbackTemplate');
+  if (copyFeedbackBtn) copyFeedbackBtn.addEventListener('click', function () {
+    var tpl = document.getElementById('feedbackTemplate');
+    if (tpl) copyText(tpl.textContent, '제보 양식을 복사했어요');
+  });
 
   /* ---------- 이 화면 공유 (Web Share + 복사) ---------- */
   var sharePageBtn = document.getElementById('sharePage');
@@ -1106,7 +1154,7 @@
     var art = document.createElement('article');
     art.className = 'routine routine-compact routine-subject';
     var h = document.createElement('h3');
-    h.textContent = '주말 15분 · ' + displayGrade(selectedGrade) + ' ' + (catName[selectedCat] || '') + ' 코스';
+    h.textContent = '주말 약 ' + (pool.length * 5) + '분 · ' + displayGrade(selectedGrade) + ' ' + (catName[selectedCat] || '') + ' 코스';
     var sub = document.createElement('p'); sub.className = 'routine-sub';
     sub.textContent = '고른 과목에서 먼저 열어 볼 곳으로 짰어요 · 단계 합계 약 ' + (pool.length * 5) + '분 · 사이트 이동·콘텐츠 찾는 시간은 따로 걸릴 수 있어요';
     var ol = document.createElement('ol');
