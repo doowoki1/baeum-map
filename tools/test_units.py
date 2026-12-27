@@ -122,16 +122,38 @@ class TestStaticA11y(unittest.TestCase):
         self.assertIn('aria-pressed="true"', html)
 
     def test_forms_page_and_entry(self):
-        html = build.build_forms(self.data) if hasattr(self, "data") else None
-        if html is None:
-            data = build.load_data()
-            build.VERIFIED_DATE = data["site"]["last_verified"]
-            html = build.build_forms(data)
-        for anchor in ("dictation", "math", "words", "book", "plan"):
-            self.assertIn(f'id="{anchor}"', html)
-            self.assertIn(f'data-print-sheet="{anchor}"', html)
+        data = build.load_data()
+        build.VERIFIED_DATE = data["site"]["last_verified"]
+        self.data = data
+        html = build.build_forms(data)
+        for sid, name, _desc in build.FORM_SECTIONS:
+            self.assertIn(f'id="{sid}"', html)
+            self.assertIn(f'data-print-sheet="{sid}"', html)
+            self.assertIn(f'data-share-form="{sid}"', html)
+            self.assertTrue((build.ROOT / "assets" / f"og-forms-{sid}.png").exists(), sid)
+            landing = build.build_form_landing(self.data, sid, name, _desc)
+            self.assertIn(f"assets/og-forms-{sid}.png", landing)
+            self.assertIn(f'data-form-target="{sid}"', landing)
         self.assertIn("assets/forms.js", html)
-        self.assertIn("forms.html", build.build_sitemap(build.load_data()))
+        self.assertIn("FAQPage", html)
+        sitemap = build.build_sitemap(build.load_data())
+        self.assertIn("forms.html", sitemap)
+        for sid, _name, _desc in build.FORM_SECTIONS:
+            self.assertIn(f"forms-{sid}.html", sitemap)
+            self.assertIn(f"og-forms-{sid}.png", sitemap)
+
+    def test_card_form_links(self):
+        self.data = build.load_data()
+        build.VERIFIED_DATE = self.data["site"]["last_verified"]
+        cats = {c["id"]: c for c in self.data["categories"]}
+        by_skill = {}
+        for s in self.data["sites"]:
+            for k in s.get("skills", []):
+                by_skill.setdefault(k, s)
+        for skill, href in (("연산", "forms-math.html"), ("구구단", "forms-gugudan.html"),
+                            ("받아쓰기", "forms-dictation.html"), ("한자", "forms-words.html")):
+            self.assertIn(skill, by_skill)
+            self.assertIn(href, build.card_html(by_skill[skill], cats), skill)
 
 
 if __name__ == "__main__":
