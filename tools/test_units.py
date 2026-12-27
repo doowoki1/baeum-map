@@ -121,6 +121,18 @@ class TestStaticA11y(unittest.TestCase):
             self.assertIn(f'data-profile="{n}"', html)
         self.assertIn('aria-pressed="true"', html)
 
+    def test_forms_page_and_entry(self):
+        html = build.build_forms(self.data) if hasattr(self, "data") else None
+        if html is None:
+            data = build.load_data()
+            build.VERIFIED_DATE = data["site"]["last_verified"]
+            html = build.build_forms(data)
+        for anchor in ("dictation", "math", "words", "book", "plan"):
+            self.assertIn(f'id="{anchor}"', html)
+            self.assertIn(f'data-print-sheet="{anchor}"', html)
+        self.assertIn("assets/forms.js", html)
+        self.assertIn("forms.html", build.build_sitemap(build.load_data()))
+
 
 if __name__ == "__main__":
     unittest.main()
