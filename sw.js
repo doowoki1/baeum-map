@@ -1,5 +1,5 @@
-const CACHE='baeum-map-20261226-15';
-const SHELL=['./','index.html','list.html','criteria.html','manifest.json','assets/style.css?v=20261226-15','assets/app.js?v=20261226-15','assets/data.js?v=20261226-15','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
+const CACHE='baeum-map-20261227-16';
+const SHELL=['./','index.html','list.html','criteria.html','manifest.json','assets/style.css?v=20261227-16','assets/app.js?v=20261227-16','assets/data.js?v=20261227-16','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
