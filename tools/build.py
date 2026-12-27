@@ -23,7 +23,7 @@ GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261227-22"
+ASSET_VERSION = "20261227-23"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
@@ -166,6 +166,63 @@ def badge(cls, label):
     t = BADGE_TITLES.get(label, "")
     return f'<span class="badge {cls}"' + (f' title="{esc(t)}"' if t else "") + f'>{esc(label)}</span>'
 
+# 인쇄 양식 섹션: id, 검색 제목, 설명. forms.html 앵커와 양식별 공유 페이지(forms-<id>.html),
+# 양식별 OG 이미지(assets/og-forms-<id>.png), 사이트맵이 모두 이 목록을 따른다.
+FORM_SECTIONS = [
+    ("sets", "학년별 양식 세트", "초1~2·초3~4·초5~6에 맞는 받아쓰기·연산·독서록을 묶어 한 번에 인쇄하는 무료 양식 세트입니다."),
+    ("gugudan", "구구단 프린트", "구구단 빈칸 완성표, 2단부터 9단까지 단표, 30문제 속도 연습, 정답지와 외운 단 스티커표를 인쇄합니다."),
+    ("dictation", "받아쓰기 급수표", "초1~6 받아쓰기 급수별 연습지, 낱말 미리보기, 부모가 넣는 낱말과 학교 받아쓰기 모의 문항을 인쇄합니다."),
+    ("hangul", "한글 따라쓰기", "자음 14자·모음 10자 따라쓰기, 이름 넣어 쓰기와 획순 방향 안내를 인쇄합니다."),
+    ("math", "연산 학습지", "학년·문제 수·난이도·덧셈 뺄셈 곱셈 나눗셈 종류를 골라 연산 문제와 정답지를 인쇄합니다."),
+    ("words", "한자·영단어 연습지", "한자 8·7·6급 따라쓰기와 주제별 영단어 연습지를 인쇄합니다."),
+    ("book", "독서록 양식", "저학년 그림 독서록, 고학년 줄글 독후감, 읽은 책을 쌓는 누적 독서 목록표를 인쇄합니다."),
+    ("plan", "생활·학습 계획표", "하루 생활계획표, 주간 학습 계획표와 방학 계획표를 인쇄합니다."),
+    ("record", "학습 기록·칭찬판", "일일 학습 기록표, 칭찬 스티커판과 오답 노트 양식을 인쇄합니다."),
+    ("life", "시계·화폐·모눈종이", "시계 바늘 그리기, 화폐 계산 연습과 모눈종이·칸종이를 인쇄합니다."),
+    ("season", "개학·시험 준비표", "개학 준비 체크리스트, 방학 계획 확장과 중간·기말 2주 준비표를 인쇄합니다."),
+]
+
+
+def _form_grade(s, lo=1, hi=6):
+    """카드 학년 표기에서 양식 프리셋 학년 하나를 고른다."""
+    for g in s.get("grades", []):
+        m = re.search(r"초(\d)", g)
+        if m:
+            return str(max(lo, min(hi, int(m.group(1)))))
+    return str(lo)
+
+
+def form_links_html(s):
+    """학습 주제 태그가 있는 카드에서 같은 주제 양식으로 바로 잇는 버튼."""
+    skills = s.get("skills", [])
+    links = []
+    if "구구단" in skills:
+        links.append(("forms-gugudan.html", "구구단 양식 만들기"))
+    if "연산" in skills or "분수" in skills:
+        links.append((f"forms-math.html?mathGrade={_form_grade(s)}#math", "연산 양식 만들기"))
+    if "받아쓰기" in skills:
+        links.append((f"forms-dictation.html?dictGrade={_form_grade(s)}#dictation", "받아쓰기 양식 만들기"))
+    if "한글" in skills:
+        links.append(("forms-hangul.html", "한글 양식 만들기"))
+    if "한자" in skills:
+        links.append(("forms-words.html?wordKind=hanja#words", "한자 양식 만들기"))
+    if "파닉스" in skills or "영어듣기" in skills:
+        links.append(("forms-words.html?wordKind=eng#words", "영단어 양식 만들기"))
+    if "독서록" in skills:
+        links.append(("forms-book.html", "독서록 양식 만들기"))
+    # 같은 양식으로 가는 버튼이 겹치지 않게 최대 2개까지만
+    seen, out = set(), []
+    for href, label in links:
+        key = href.split("?")[0]
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(f'<a class="form-make-btn" href="{esc(href)}">{esc(label)}</a>')
+        if len(out) == 2:
+            break
+    return f'<p class="form-link-line">{"".join(out)}</p>' if out else ""
+
+
 def card_html(s, cats_by_id):
     primary = cats_by_id[s["cats"][0]]
     login_cls = {"무가입 바로 열기": "b-open", "일부 로그인": "b-some", "무료 가입 필요": "b-needed"}[s["login"]]
@@ -217,6 +274,7 @@ def card_html(s, cats_by_id):
   <p class="host">{esc(site_host(s["url"]))}</p>
   <p class="desc">{esc_text(short_desc(s))}</p>
   {f'<div class="badges">{"".join(core_badges)}</div>' if core_badges else ''}
+  {form_links_html(s)}
   <details class="card-more"><summary>자세히</summary>
     <p class="desc-full">{esc_text(s["desc"])}</p>
     <p class="tip-line">{icon("sparkle")}<span>{esc_text(s["tip"])}</span></p>
@@ -551,7 +609,7 @@ def analytics_head() -> str:
     return "".join(parts)
 
 
-def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kind, cat_id=""):
+def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kind, cat_id="", og_image="assets/og-image.png", og_alt="배움지도 — 유아·초등 위주(중등 일부 확장) 학습 사이트 지도"):
     base = data["site"]["base_url"]
     full_title = title
     assert len(full_title) <= 40, f"title too long ({len(full_title)}): {full_title}"
@@ -583,14 +641,14 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(canonical)}">
-<meta property="og:image" content="{esc(base)}assets/og-image.png">
+<meta property="og:image" content="{esc(base)}{esc(og_image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="배움지도 — 유아·초등 위주(중등 일부 확장) 학습 사이트 지도">
+<meta property="og:image:alt" content="{esc(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{esc(base)}assets/og-image.png">
+<meta name="twitter:image" content="{esc(base)}{esc(og_image)}">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -808,18 +866,20 @@ def build_home(data):
   <div class="wrap">
     <div class="section-head"><div><span class="kicker">인쇄 양식</span>
     <h2 id="formsHeading">집에서 바로 뽑아 쓰는 양식</h2>
-    <p class="section-desc">받아쓰기·연산 학습지·한자·영단어·독서록·계획표를 브라우저에서 만들어 인쇄하거나 PDF로 저장할 수 있어요. 가입 없이 무료입니다.</p></div>
+    <p class="section-desc">구구단·받아쓰기·한글·연산 학습지부터 독서록·계획표·칭찬판까지, 브라우저에서 만들어 인쇄하거나 PDF로 저장할 수 있어요. 가입 없이 무료입니다.</p></div>
     <a class="section-link" href="forms.html">양식 모두 보기 {icon("arrow-right")}</a></div>
     <div class="forms-teaser-grid">
-      <a class="forms-teaser-card" href="forms.html#dictation"><strong>받아쓰기 급수표</strong><span>1·2학년 1~5급, 불러줄 문장과 쓰기 칸이 함께 나와요.</span></a>
-      <a class="forms-teaser-card" href="forms.html#math"><strong>연산 학습지</strong><span>학년을 고르면 문제 20개가 새로 만들어지고 정답지도 붙어요.</span></a>
-      <a class="forms-teaser-card" href="forms.html#words"><strong>한자·영단어 연습지</strong><span>한자 8·7·6급과 주제별 영단어를 따라 써요.</span></a>
-      <a class="forms-teaser-card" href="forms.html#book"><strong>독서록 양식</strong><span>저학년 그림+한 줄, 고학년 줄글 양식이에요.</span></a>
-      <a class="forms-teaser-card" href="forms.html#plan"><strong>방학·생활계획표</strong><span>하루 시간표와 방학 목표·약속 체크표예요.</span></a>
+      <a class="forms-teaser-card" href="forms-sets.html"><strong>학년별 양식 세트</strong><span>학년을 고르면 하루 10분 묶음을 한 번에 뽑아요.</span></a>
+      <a class="forms-teaser-card" href="forms-gugudan.html"><strong>구구단 프린트</strong><span>빈칸 완성표·속도 연습·스티커표와 정답지예요.</span></a>
+      <a class="forms-teaser-card" href="forms-dictation.html"><strong>받아쓰기 급수표</strong><span>초1~6 급수별 문장과 부모가 넣는 낱말까지 돼요.</span></a>
+      <a class="forms-teaser-card" href="forms-hangul.html"><strong>한글 따라쓰기</strong><span>자음·모음과 내 이름 쓰기, 획순 안내예요.</span></a>
+      <a class="forms-teaser-card" href="forms-math.html"><strong>연산 학습지</strong><span>문제 수·난이도·종류를 골라 새로 만들어요.</span></a>
+      <a class="forms-teaser-card" href="forms-words.html"><strong>한자·영단어 연습지</strong><span>한자 8·7·6급과 주제별 영단어를 따라 써요.</span></a>
+      <a class="forms-teaser-card" href="forms-book.html"><strong>독서록 양식</strong><span>그림 독서록부터 누적 책 목록표까지예요.</span></a>
+      <a class="forms-teaser-card" href="forms-plan.html"><strong>생활·학습 계획표</strong><span>하루·주간·방학 계획을 한 장에 적어요.</span></a>
     </div>
   </div>
 </section>'''
-
     body = hero + flow + browse + forms_teaser + criteria_cta + faq_section
 
     graph = {
@@ -1218,10 +1278,11 @@ def build_criteria(data):
       
       <ul style="margin:0;padding-left:20px;color:var(--ink-soft);font-size:14.5px;display:grid;gap:6px">
         <li><b>정상</b>: 200~399 응답(리다이렉트 포함)</li>
-        <li><b>수동 확인 필요</b>: 401·403·429 — 사이트가 자동 점검을 잠시 막은 경우로, 깨진 링크로 단정하지 않고 경고만 남깁니다.</li>
-        <li><b>깨진 링크</b>: 404·410·5xx·DNS 실패·시간 초과 — 재시도 후에도 실패하면 워크플로를 실패 처리해 알립니다.</li>
+        <li><b>수동 확인 필요(봇 차단)</b>: 401·403 — 사이트가 자동 점검을 막은 경우로, 깨진 링크로 단정하지 않고 사람이 브라우저로 열어 확인합니다.</li>
+        <li><b>일시 오류</b>: 408·429·502·503·504 — 서버가 잠시 응답하지 못한 경우로, 다음 점검에서 다시 확인하고 깨진 링크와 구분합니다.</li>
+        <li><b>깨진 링크</b>: 404·410·그 밖의 4xx·DNS 실패·시간 초과 — 재시도 후에도 실패하면 워크플로를 실패 처리해 알립니다.</li>
         <li><b>오래된 확인일</b>: 마지막 확인일이 120일을 넘으면 '갱신 필요' 경고를 남깁니다.</li>
-        <li>결과는 Actions 작업 요약과 <code>link-check-report</code> artifact(Markdown)로 남습니다.</li>
+        <li>결과는 Actions 작업 요약과 <code>link-check-report</code> artifact(Markdown)로 남습니다. 보고서에는 <b>자동 점검 실행일</b>과 카드 배지의 <b>사람 확인일</b>을 따로 적어, 자동 응답 확인을 내용 확인으로 오해하지 않게 합니다.</li>
       </ul>
     </div>
   </div>
@@ -1297,108 +1358,180 @@ _SHEET_FOOT = ('<div class="sheet-foot"><span>배움지도 인쇄 양식</span>'
                '<span>doowoki1.github.io/baeum-map</span></div>')
 
 
+FORM_FAQS = [
+    {"q": "인쇄 양식은 무료인가요? 가입이 필요한가요?",
+     "a": "가입 없이 무료입니다. 양식은 브라우저에서 만들어지고, 이름과 설정은 이 기기의 브라우저에만 저장되어 서버로 전송되지 않습니다."},
+    {"q": "PDF로 저장하려면 어떻게 하나요?",
+     "a": "양식의 인쇄·PDF 저장 버튼을 누른 뒤 인쇄 창에서 대상을 PDF로 저장으로 바꾸면 됩니다. 그 양식 한 장만 인쇄됩니다."},
+    {"q": "받아쓰기 문장을 학교 급수에 맞게 바꿀 수 있나요?",
+     "a": "받아쓰기 양식에서 부모가 직접 낱말·문장 10개를 넣을 수 있습니다. 학년·급수별 기본 문장과 학교 받아쓰기 모의 문항도 함께 제공합니다."},
+    {"q": "연산 학습지 정답지는 어디 있나요?",
+     "a": "연산 학습지와 구구단 양식에서 정답지 함께 인쇄를 켜면 양식 아래에 정답이 함께 나옵니다."},
+    {"q": "고른 학년·급수 설정을 다른 사람과 공유할 수 있나요?",
+     "a": "각 양식의 공유·링크 복사 버튼을 누르면 학년·급수·종류 설정이 주소에 담긴 링크가 복사됩니다. 이름은 링크에 담기지 않습니다."},
+]
+
+
+def _form_section(sid, kicker, heading, desc, controls, sheet_id, title_id, body_html, guide=""):
+    guide_html = (f'<details class="parent-guide"><summary>부모 가이드</summary><div>{guide}</div></details>'
+                  if guide else "")
+    return f'''<section class="form-section" id="{sid}" aria-labelledby="{sid}Heading">
+  <div class="wrap">
+    <div class="form-section-head"><span class="kicker">{kicker}</span>
+      <h2 id="{sid}Heading">{heading}</h2>
+      <p>{desc}</p>{guide_html}</div>
+    <div class="form-controls">{controls}
+      <button class="btn btn-ghost btn-sm" type="button" data-share-form="{sid}">공유 · 링크 복사</button>
+      <button class="btn btn-sm" type="button" data-print-sheet="{sid}">인쇄 · PDF 저장</button>
+    </div>
+    <div class="form-sheet" id="{sheet_id}">{_sheet_head(title_id)}{body_html}{_SHEET_FOOT}</div>
+  </div>
+</section>'''
+
+
 def build_forms(data):
     base = data["site"]["base_url"]
-    title = "인쇄 양식 | 배움지도"
-    desc = "받아쓰기·연산 학습지·한자·영단어·독서록·생활계획표를 브라우저에서 만들어 인쇄하는 무료 양식입니다."
+    title = "인쇄 양식 모음 | 배움지도"
+    desc = "구구단·받아쓰기·한글·연산·독서록·계획표를 브라우저에서 만들어 인쇄하는 무료 양식 모음입니다."
     canonical = base + "forms.html"
+    nav = "".join(f'<a href="#{sid}">{esc(name)}</a>' for sid, name, _d in FORM_SECTIONS)
 
-    hero = '''<section class="forms-hero">
+    hero = f'''<section class="forms-hero">
   <div class="wrap">
     <span class="kicker">인쇄 양식</span>
     <h1>집에서 바로 뽑아 쓰는 양식</h1>
-    <p class="section-desc">학년과 급수를 고르면 양식이 그 자리에서 만들어져요. 각 양식의 인쇄 버튼을 누르면 그 한 장만 인쇄되고, 인쇄 창에서 PDF로 저장할 수도 있습니다. 문제는 배움지도에서 직접 만들었고, 이름은 이 브라우저에만 머물러 서버로 전송되지 않아요.</p>
+    <p class="section-desc">학년과 급수를 고르면 양식이 그 자리에서 만들어져요. 문제는 배움지도에서 직접 만들었고, 이름은 이 브라우저에만 머물러 서버로 전송되지 않아요. 고른 설정은 이 브라우저에 저장되고, 공유 링크에는 학년·급수 설정만 담깁니다.</p>
+    <ol class="print-steps" aria-label="인쇄와 PDF 저장 방법">
+      <li><b>1</b> 양식과 학년을 고르세요.</li>
+      <li><b>2</b> 인쇄 · PDF 저장 버튼을 누르세요.</li>
+      <li><b>3</b> 인쇄 창에서 프린터를 고르거나 대상을 PDF로 저장으로 바꾸세요.</li>
+    </ol>
     <div class="forms-namebar">
       <label>이름 <input id="formName" type="text" autocomplete="off" placeholder="양식에 넣을 이름"></label>
       <label>날짜 <input id="formDate" type="text" autocomplete="off"></label>
+      <button class="chip toggle-chip" type="button" id="inkSaveToggle" aria-pressed="false">잉크 절약 모드</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-share-form="forms">양식 모음 공유 · 링크 복사</button>
     </div>
-    <nav class="forms-nav" aria-label="양식 바로가기">
-      <a href="#dictation">받아쓰기 급수표</a>
-      <a href="#math">연산 학습지</a>
-      <a href="#words">한자·영단어</a>
-      <a href="#book">독서록</a>
-      <a href="#plan">방학·생활계획표</a>
-    </nav>
+    <nav class="forms-nav" aria-label="양식 바로가기">{nav}</nav>
   </div>
 </section>'''
 
-    dictation = f'''<section class="form-section" id="dictation" aria-labelledby="dictHeading">
-  <div class="wrap">
-    <div class="form-section-head"><span class="kicker">받아쓰기</span>
-      <h2 id="dictHeading">받아쓰기 급수표·연습지</h2>
-      <p>학년과 급수를 고르세요. 아래 불러줄 문장을 부모님이 읽어 주면 아이가 빈줄에 받아 써요. 따라 쓰기 연습을 할 때는 연한 글씨 표시를 켜세요.</p></div>
-    <div class="form-controls">
-      <span class="control-label">학년</span><span class="chip-group" id="dictGradeChips" role="group" aria-label="받아쓰기 학년"></span>
+    sets = _form_section(
+        "sets", "학년 세트", "학년별 양식 세트",
+        "학년을 고르면 그 학년에 맞는 양식 묶음이 아래에 모입니다. 세트 인쇄를 누르면 묶음 전체가 차례로 인쇄돼요.",
+        '''<span class="control-label">세트</span><span class="chip-group" id="setGradeChips" role="group" aria-label="학년 세트"></span>
+      <button class="btn btn-ghost btn-sm" type="button" id="setRefreshBtn">세트 다시 모으기</button>''',
+        "setSheet", "setSheetTitle", '<div id="setSheetBody"></div>',
+        "<p>하루 10분 루틴은 짧게 자주가 핵심이에요. 받아쓰기나 연산 한 장, 읽기 한 장이면 충분하고, 다 못 해도 다음 날 이어서 하면 됩니다.</p>")
+
+    gugudan = _form_section(
+        "gugudan", "구구단", "구구단 프린트 — 빈칸 완성표·속도 연습·스티커표",
+        "빈칸 완성표로 외우고, 단표로 확인하고, 30문제 속도 연습으로 익숙해지세요. 외운 단은 스티커표에 색칠해요.",
+        '''<span class="chip-group" id="guguKindChips" role="group" aria-label="구구단 양식 종류"></span>
+      <span class="control-label">단</span><span class="chip-group" id="guguDanChips" role="group" aria-label="구구단 단 선택"></span>
+      <button class="btn btn-ghost btn-sm" type="button" id="guguNewBtn">새 문제 만들기</button>
+      <button class="chip toggle-chip" type="button" id="guguAnswerToggle" aria-pressed="false">정답지 함께 인쇄</button>''',
+        "guguSheet", "guguSheetTitle",
+        '<div id="guguSheetBody"></div><div class="answer-key" id="guguAnswerKey"></div>',
+        "<p>암기 순서는 2·5·3·6·4·7·8·9단이 무난해요. 한 단을 외우면 거꾸로 묻기(12는 몇 단?)와 섞어 묻기를 번갈아 해 보세요. 속도 연습은 틀린 문제만 다시 풀면 됩니다.</p>")
+
+    dictation = _form_section(
+        "dictation", "받아쓰기", "받아쓰기 급수표 — 초1~6 급수별 연습지",
+        "학년과 급수를 고르세요. 불러줄 문장을 부모님이 읽어 주면 아이가 빈줄에 받아 써요. 학교 급수 낱말을 직접 넣거나 모의 문항으로 연습할 수도 있어요.",
+        '''<span class="control-label">학년</span><span class="chip-group" id="dictGradeChips" role="group" aria-label="받아쓰기 학년"></span>
       <span class="control-label">급수</span><span class="chip-group" id="dictLevelChips" role="group" aria-label="받아쓰기 급수"></span>
+      <span class="chip-group" id="dictModeChips" role="group" aria-label="받아쓰기 방식"></span>
       <button class="chip toggle-chip" type="button" id="dictTraceToggle" aria-pressed="false">연한 글씨로 따라 쓰기</button>
       <button class="chip toggle-chip" type="button" id="dictReadToggle" aria-pressed="true">불러줄 문장 보기</button>
-      <button class="btn btn-sm" type="button" data-print-sheet="dictation">인쇄 · PDF 저장</button>
-    </div>
-    <div class="dict-read-box" id="dictReadBox"><h3>불러줄 문장 (인쇄되지 않아요)</h3><ol id="dictReadList"></ol></div>
-    <div class="form-sheet" id="dictSheet">{_sheet_head("dictSheetTitle")}<div id="dictSheetBody"></div>{_SHEET_FOOT}</div>
-  </div>
-</section>'''
+      <span class="dict-custom" id="dictCustomBox" hidden>
+        <label for="dictCustomInput">직접 넣을 낱말·문장 10개 (줄마다 하나)</label>
+        <textarea id="dictCustomInput" rows="5" placeholder="예: 학교에 가요."></textarea>
+        <button class="btn btn-ghost btn-sm" type="button" id="dictCustomApply">이 문장으로 만들기</button>
+      </span>''',
+        "dictSheet", "dictSheetTitle",
+        '<div class="dict-preview" id="dictPreview"></div><div id="dictSheetBody"></div>',
+        "<p>지도 순서는 낱말 미리보기로 먼저 읽고, 불러줄 문장을 천천히 두 번 읽어 준 뒤, 틀린 낱말만 골라 다시 쓰는 순서가 좋아요. 한 번에 다 맞히는 것보다 틀린 받침을 스스로 찾는 연습이 중요합니다.</p>")
+    # 불러줄 문장 상자는 인쇄되지 않으므로 양식 밖에 둔다
+    dictation = dictation.replace(
+        '    <div class="form-sheet" id="dictSheet">',
+        '    <div class="dict-read-box" id="dictReadBox"><h3>불러줄 문장 (인쇄되지 않아요)</h3><ol id="dictReadList"></ol></div>\n'
+        '    <div class="form-sheet" id="dictSheet">')
 
-    math = f'''<section class="form-section" id="math" aria-labelledby="mathHeading">
-  <div class="wrap">
-    <div class="form-section-head"><span class="kicker">연산</span>
-      <h2 id="mathHeading">연산 학습지</h2>
-      <p>학년을 고르면 문제 20개가 새로 만들어져요. 마음에 들지 않으면 새 문제 만들기를 눌러 바꾸세요. 정답지는 켜 두면 양식 아래에 함께 인쇄됩니다.</p></div>
-    <div class="form-controls">
-      <span class="control-label">학년</span><span class="chip-group" id="mathGradeChips" role="group" aria-label="연산 학년"></span>
+    hangul = _form_section(
+        "hangul", "한글 기초", "한글 따라쓰기 — 자음·모음·이름 쓰기",
+        "자음 14자와 모음 10자를 따라 쓰고, 자기 이름을 넣어 써 보세요. 획순 방향 안내도 함께 나와요.",
+        '''<span class="chip-group" id="hangulKindChips" role="group" aria-label="한글 양식 종류"></span>''',
+        "hangulSheet", "hangulSheetTitle", '<div id="hangulSheetBody"></div>',
+        "<p>획순은 위에서 아래로, 왼쪽에서 오른쪽으로가 기본이에요. 연필을 바르게 잡고 큰 칸에 천천히 쓰는 것부터 시작하세요.</p>")
+
+    math = _form_section(
+        "math", "연산", "연산 학습지 — 학년·종류·난이도별 문제",
+        "학년, 문제 수, 난이도와 연산 종류를 고르면 문제가 새로 만들어져요. 세로셈 칸으로도 뽑을 수 있고 정답지도 붙어요.",
+        '''<span class="control-label">학년</span><span class="chip-group" id="mathGradeChips" role="group" aria-label="연산 학년"></span>
+      <span class="control-label">문제 수</span><span class="chip-group" id="mathCountChips" role="group" aria-label="문제 수"></span>
+      <span class="control-label">난이도</span><span class="chip-group" id="mathLevelChips" role="group" aria-label="난이도"></span>
+      <span class="control-label">종류</span><span class="chip-group" id="mathTypeChips" role="group" aria-label="연산 종류"></span>
+      <span class="control-label">모양</span><span class="chip-group" id="mathLayoutChips" role="group" aria-label="문제 모양"></span>
       <button class="btn btn-ghost btn-sm" type="button" id="mathNewBtn">새 문제 만들기</button>
-      <button class="chip toggle-chip" type="button" id="mathAnswerToggle" aria-pressed="false">정답지 함께 인쇄</button>
-      <button class="btn btn-sm" type="button" data-print-sheet="math">인쇄 · PDF 저장</button>
-    </div>
-    <div class="form-sheet" id="mathSheet">{_sheet_head("mathSheetTitle")}<div class="math-grid" id="mathSheetBody"></div><div class="answer-key" id="mathAnswerKey"></div>{_SHEET_FOOT}</div>
-  </div>
-</section>'''
+      <button class="chip toggle-chip" type="button" id="mathAnswerToggle" aria-pressed="false">정답지 함께 인쇄</button>''',
+        "mathSheet", "mathSheetTitle",
+        '<div class="math-grid" id="mathSheetBody"></div><div class="answer-key" id="mathAnswerKey"></div>',
+        "<p>저학년 데일리 연습은 10문제부터가 적당해요. 자주 하는 실수는 받아올림·받아내림을 건너뛰는 것이니, 틀린 문제는 세로셈으로 다시 풀어 보게 하세요.</p>")
 
-    words = f'''<section class="form-section" id="words" aria-labelledby="wordsHeading">
-  <div class="wrap">
-    <div class="form-section-head"><span class="kicker">한자 · 영단어</span>
-      <h2 id="wordsHeading">한자 급수·영단어 연습지</h2>
-      <p>한자는 급수별 기초 한자 12자를 골라 따라 쓰는 칸과 함께 나와요. 영단어는 주제를 고르고, 뜻만 보고 단어를 쓰는 연습도 할 수 있습니다.</p></div>
-    <div class="form-controls">
-      <span class="chip-group" id="wordKindChips" role="group" aria-label="한자 또는 영단어"></span>
+    words = _form_section(
+        "words", "한자 · 영단어", "한자 급수·영단어 연습지",
+        "한자는 급수별 기초 한자 12자를 골라 따라 쓰는 칸과 함께 나와요. 영단어는 주제를 고르고, 뜻만 보고 단어를 쓰는 연습도 할 수 있습니다.",
+        '''<span class="chip-group" id="wordKindChips" role="group" aria-label="한자 또는 영단어"></span>
       <span id="hanjaControls"><span class="control-label">급수</span> <span class="chip-group" id="hanjaLevelChips" role="group" aria-label="한자 급수"></span></span>
       <span id="engControls" hidden><span class="control-label">주제</span> <span class="chip-group" id="engTopicChips" role="group" aria-label="영단어 주제"></span></span>
       <button class="chip toggle-chip" type="button" id="wordRandomToggle" aria-pressed="false">무작위로 섞기</button>
       <button class="chip toggle-chip" type="button" id="wordHideToggle" aria-pressed="false">영단어 가리고 쓰기</button>
-      <button class="btn btn-ghost btn-sm" type="button" id="wordNewBtn">새로 뽑기</button>
-      <button class="btn btn-sm" type="button" data-print-sheet="words">인쇄 · PDF 저장</button>
-    </div>
-    <div class="form-sheet" id="wordSheet">{_sheet_head("wordSheetTitle")}<div id="wordSheetBody"></div>{_SHEET_FOOT}</div>
-  </div>
-</section>'''
+      <button class="btn btn-ghost btn-sm" type="button" id="wordNewBtn">새로 뽑기</button>''',
+        "wordSheet", "wordSheetTitle", '<div id="wordSheetBody"></div>')
 
-    book = f'''<section class="form-section" id="book" aria-labelledby="bookHeading">
+    book = _form_section(
+        "book", "독서록", "독서록 양식 — 그림 독서록부터 누적 목록표까지",
+        "저학년은 그림과 한 줄, 고학년은 줄거리와 느낀 점, 누적 목록표는 읽은 책을 한 장에 쌓는 양식이에요. 빈칸을 눌러 화면에서 바로 적고 인쇄해도 됩니다.",
+        '''<span class="chip-group" id="bookKindChips" role="group" aria-label="독서록 종류"></span>''',
+        "bookSheet", "bookSheetTitle", '<div id="bookSheetBody"></div>')
+
+    plan = _form_section(
+        "plan", "계획표", "생활·학습 계획표 — 하루·주간·방학",
+        "하루 시간표, 요일별 주간 학습 계획표, 방학 목표와 매일 약속 체크표 중에서 고르세요. 칸을 눌러 화면에서 바로 적을 수 있습니다.",
+        '''<span class="chip-group" id="planKindChips" role="group" aria-label="계획표 종류"></span>''',
+        "planSheet", "planSheetTitle", '<div id="planSheetBody"></div>')
+
+    record = _form_section(
+        "record", "기록", "학습 기록표·칭찬 스티커판·오답 노트",
+        "날짜·과목·문제 수·걸린 시간을 적는 일일 기록표, 칭찬 스티커판, 틀린 문제를 다시 푸는 오답 노트예요.",
+        '''<span class="chip-group" id="recordKindChips" role="group" aria-label="기록 양식 종류"></span>''',
+        "recordSheet", "recordSheetTitle", '<div id="recordSheetBody"></div>')
+
+    life = _form_section(
+        "life", "실생활 수학", "시계 보기·화폐 계산·모눈종이",
+        "시계 바늘 그리기, 동전과 지폐로 금액 만들기, 모눈종이와 칸종이를 인쇄해요.",
+        '''<span class="chip-group" id="lifeKindChips" role="group" aria-label="실생활 양식 종류"></span>
+      <button class="btn btn-ghost btn-sm" type="button" id="lifeNewBtn">새 문제 만들기</button>
+      <button class="chip toggle-chip" type="button" id="lifeAnswerToggle" aria-pressed="false">정답지 함께 인쇄</button>''',
+        "lifeSheet", "lifeSheetTitle",
+        '<div id="lifeSheetBody"></div><div class="answer-key" id="lifeAnswerKey"></div>')
+
+    season = _form_section(
+        "season", "시즌", "개학 준비 체크리스트·시험 2주 준비표",
+        "개학 준비물 체크리스트, 방학 계획 확장표, 중간·기말 2주 준비표를 시즌에 맞춰 인쇄해요.",
+        '''<span class="chip-group" id="seasonKindChips" role="group" aria-label="시즌 양식 종류"></span>''',
+        "seasonSheet", "seasonSheetTitle", '<div id="seasonSheetBody"></div>')
+
+    faq = f'''<section class="form-section" id="formsFaq" aria-labelledby="formsFaqHeading">
   <div class="wrap">
-    <div class="form-section-head"><span class="kicker">독서록</span>
-      <h2 id="bookHeading">독서록 양식</h2>
-      <p>저학년은 그림과 한 줄, 고학년은 줄거리와 느낀 점을 쓰는 양식이에요. 빈칸을 눌러 화면에서 바로 적고 인쇄해도 되고, 뽑아서 손으로 써도 됩니다.</p></div>
-    <div class="form-controls">
-      <span class="chip-group" id="bookKindChips" role="group" aria-label="독서록 종류"></span>
-      <button class="btn btn-sm" type="button" data-print-sheet="book">인쇄 · PDF 저장</button>
-    </div>
-    <div class="form-sheet" id="bookSheet">{_sheet_head("bookSheetTitle")}<div id="bookSheetBody"></div>{_SHEET_FOOT}</div>
+    <div class="form-section-head"><span class="kicker">자주 묻는 질문</span>
+      <h2 id="formsFaqHeading">인쇄 양식, 이렇게 쓰세요</h2></div>
+    {faq_html(FORM_FAQS)}
   </div>
 </section>'''
 
-    plan = f'''<section class="form-section" id="plan" aria-labelledby="planHeading">
-  <div class="wrap">
-    <div class="form-section-head"><span class="kicker">계획표</span>
-      <h2 id="planHeading">방학·생활계획표</h2>
-      <p>하루 시간표는 아침 6시부터 밤 10시까지, 방학 계획표는 목표와 매일 약속 체크표로 되어 있어요. 칸을 눌러 화면에서 바로 적을 수 있습니다.</p></div>
-    <div class="form-controls">
-      <span class="chip-group" id="planKindChips" role="group" aria-label="계획표 종류"></span>
-      <button class="btn btn-sm" type="button" data-print-sheet="plan">인쇄 · PDF 저장</button>
-    </div>
-    <div class="form-sheet" id="planSheet">{_sheet_head("planSheetTitle")}<div id="planSheetBody"></div>{_SHEET_FOOT}</div>
-  </div>
-</section>'''
-
-    body = ('<div id="formsPage">' + hero + dictation + math + words + book + plan + '</div>'
+    body = ('<div id="formsPage">' + hero + sets + gugudan + dictation + hangul + math
+            + words + book + plan + record + life + season + faq + '</div>'
             f'<script src="assets/forms.js?v={ASSET_VERSION}" defer></script>')
     graph = {
         "@context": "https://schema.org",
@@ -1406,12 +1539,57 @@ def build_forms(data):
             {"@type": "WebPage", "@id": canonical + "#webpage", "name": title,
              "url": canonical, "description": desc, "inLanguage": "ko-KR",
              "isPartOf": {"@id": base + "#website"}},
+            {"@type": "ItemList", "name": "배움지도 인쇄 양식",
+             "numberOfItems": len(FORM_SECTIONS),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i + 1, "name": name,
+                  "url": base + f"forms-{sid}.html"}
+                 for i, (sid, name, _d) in enumerate(FORM_SECTIONS)]},
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "배움지도", "item": base},
                 {"@type": "ListItem", "position": 2, "name": "인쇄 양식", "item": canonical}]},
+            faq_ld(FORM_FAQS),
         ],
     }
-    return page_shell(data, "forms", title, desc, canonical, graph, body, "forms")
+    return page_shell(data, "forms", title, desc, canonical, graph, body, "forms",
+                      og_image="assets/og-forms-sets.png",
+                      og_alt="배움지도 인쇄 양식 — 구구단·받아쓰기·연산 학습지")
+
+
+def build_form_landing(data, sid, name, desc):
+    """양식별 공유·검색 진입 페이지. OG 이미지가 양식마다 다르고,
+    열면 설정 쿼리를 그대로 들고 forms.html의 해당 양식으로 이동한다."""
+    base = data["site"]["base_url"]
+    title = f"{name} | 배움지도 인쇄 양식"
+    canonical = base + f"forms.html#{sid}"
+    target = f"forms.html#{sid}"
+    body = f'''<section class="page-hero"><div class="wrap">
+    <span class="kicker">인쇄 양식</span>
+    <h1>{esc(name)}</h1>
+    <p class="page-lead">{esc(desc)}</p>
+    <p><a class="btn" href="{esc(target)}">양식 열기</a>
+    <a class="btn btn-ghost" href="forms.html">양식 모두 보기</a></p>
+    <p class="section-desc">가입 없이 무료이고, 양식은 브라우저에서 만들어져 이름이 서버로 전송되지 않아요.</p>
+  </div></section>
+<meta http-equiv="refresh" content="1;url={esc(target)}">
+<script src="assets/form-redirect.js?v={ASSET_VERSION}" data-form-target="{esc(sid)}"></script>'''
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebPage", "@id": base + f"forms-{sid}.html#webpage", "name": title,
+             "url": base + f"forms-{sid}.html", "description": desc, "inLanguage": "ko-KR",
+             "isPartOf": {"@id": base + "#website"}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "배움지도", "item": base},
+                {"@type": "ListItem", "position": 2, "name": "인쇄 양식", "item": base + "forms.html"},
+                {"@type": "ListItem", "position": 3, "name": name,
+                 "item": base + f"forms-{sid}.html"}]},
+        ],
+    }
+    return page_shell(data, "forms", title, desc, canonical, graph, body, "forms",
+                      og_image=f"assets/og-forms-{sid}.png",
+                      og_alt=f"배움지도 인쇄 양식 — {name}")
+
 
 
 # ---------------------------------------------------------------------------
@@ -1449,13 +1627,19 @@ def build_sitemap(data):
     for c in data["categories"]:
         urls.append((base + c["page"], "0.8", "monthly"))
     urls.append((base + "forms.html", "0.8", "monthly"))
+    for sid, _name, _d in FORM_SECTIONS:
+        urls.append((base + f"forms-{sid}.html", "0.7", "monthly"))
     urls.append((base + "criteria.html", "0.4", "monthly"))
-    body = "\n".join(
-        f"  <url><loc>{esc(u)}</loc><lastmod>{last}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
-        for u, prio, freq in urls
-    )
+    def url_xml(u, prio, freq):
+        img = ""
+        m = re.search(r"forms-([a-z]+)\.html$", u)
+        if m:
+            img = (f"<image:image><image:loc>{esc(base)}assets/og-forms-{m.group(1)}.png</image:loc></image:image>")
+        return (f"  <url><loc>{esc(u)}</loc><lastmod>{last}</lastmod>"
+                f"<changefreq>{freq}</changefreq><priority>{prio}</priority>{img}</url>")
+    body = "\n".join(url_xml(u, prio, freq) for u, prio, freq in urls)
     return f'''<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 {body}
 </urlset>
 '''
@@ -1517,7 +1701,7 @@ def build_manifest(data):
 
 
 SERVICE_WORKER = """const CACHE='__CACHE_NAME__';
-const SHELL=['./','index.html','list.html','criteria.html','forms.html','404.html','ebs.html','english.html','math.html','science.html','reading.html','history.html','creative.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/forms.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
+const SHELL=['./','index.html','list.html','criteria.html','forms.html','forms-sets.html','forms-gugudan.html','forms-dictation.html','forms-hangul.html','forms-math.html','forms-words.html','forms-book.html','forms-plan.html','forms-record.html','forms-life.html','forms-season.html','404.html','ebs.html','english.html','math.html','science.html','reading.html','history.html','creative.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/forms.js?v=__ASSET_VERSION__','assets/form-redirect.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -1542,6 +1726,8 @@ def main():
         pages[c["page"]] = build_category(data, c)
     pages["criteria.html"] = build_criteria(data)
     pages["forms.html"] = build_forms(data)
+    for sid, name, fdesc in FORM_SECTIONS:
+        pages[f"forms-{sid}.html"] = build_form_landing(data, sid, name, fdesc)
     pages["404.html"] = build_404(data)
     for name, content in pages.items():
         (OUT / name).write_text(content, encoding="utf-8")
