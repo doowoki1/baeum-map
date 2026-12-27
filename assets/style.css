@@ -1097,3 +1097,122 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .profile-switch button { background: var(--surface-2); }
   .privacy-line { color: var(--ink-soft); }
 }
+
+/* v22: 인쇄 양식 (받아쓰기·연산·한자/영단어·독서록·계획표) */
+.forms-hero { padding: 40px 0 8px; }
+.forms-hero h1 { font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -0.03em; line-height: 1.25; margin: 8px 0 0; color: var(--forest); }
+.forms-hero .section-desc { max-width: 760px; }
+.forms-namebar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 18px; }
+.forms-namebar label { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+.forms-namebar input {
+  font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line-strong);
+  border-radius: 10px; background: var(--surface); color: var(--ink); min-height: 40px;
+}
+.forms-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.forms-nav a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--forest);
+  font-size: 13.5px; font-weight: 700; text-decoration: none;
+}
+.forms-nav a:hover { background: var(--sage-2); }
+.form-section { padding: 34px 0 6px; scroll-margin-top: calc(var(--header-h) + 12px); }
+.form-section-head h2 { font-size: clamp(21px, 2.6vw, 28px); letter-spacing: -0.03em; margin: 6px 0 0; color: var(--forest); }
+.form-section-head p { color: var(--muted); margin: 6px 0 0; font-size: 14.5px; max-width: 760px; }
+.form-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0 14px; }
+.form-controls .chip { min-height: 40px; }
+.form-controls .btn { min-height: 40px; }
+.form-controls .control-label { font-size: 12px; font-weight: 800; color: var(--muted); }
+.dict-read-box {
+  background: var(--sage-2); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 14px 18px; margin: 0 0 14px; max-width: 820px;
+}
+.dict-read-box h3 { margin: 0 0 8px; font-size: 14px; color: var(--forest); }
+.dict-read-box ol { margin: 0; padding-left: 4px; list-style: none; columns: 2; column-gap: 28px; font-size: 14px; color: var(--ink-soft); }
+.dict-read-box li { break-inside: avoid; padding: 2px 0; }
+@media (max-width: 640px) { .dict-read-box ol { columns: 1; } }
+
+/* 인쇄되는 종이 한 장 — 다크 모드에서도 흰 종이로 유지 */
+.form-sheet {
+  background: #fff; color: #1c2724; border: 1px solid var(--line-strong); border-radius: 14px;
+  box-shadow: var(--shadow); padding: 30px 34px 24px; max-width: 820px;
+}
+.sheet-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; border-bottom: 2px solid #1e3a34; padding-bottom: 10px; margin-bottom: 18px; }
+.sheet-head h3 { margin: 0; font-size: 21px; letter-spacing: -0.02em; color: #1e3a34; }
+.sheet-meta { display: flex; gap: 18px; font-size: 13.5px; color: #3c4a45; }
+.sheet-meta .sheet-name, .sheet-meta .sheet-date { display: inline-block; min-width: 84px; border-bottom: 1px solid #b9c2b4; padding: 0 4px 1px; text-align: center; font-weight: 700; color: #1c2724; }
+.sheet-foot { margin-top: 20px; padding-top: 10px; border-top: 1px solid #e4e6de; font-size: 11.5px; color: #7a877f; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sheet-note { font-size: 12.5px; color: #5d6b66; margin: 12px 0 0; }
+
+.write-row { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 17px; }
+.write-num { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #e7f0e9; color: #1e3a34; font-size: 13px; font-weight: 800; }
+.write-line { flex: 1; border-bottom: 1.5px solid #c9d2c2; min-height: 34px; display: flex; align-items: flex-end; padding-bottom: 3px; }
+.trace-text { color: #b7c4b2; font-size: 17px; letter-spacing: 0.01em; }
+
+.math-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 36px; }
+.math-item { display: flex; align-items: flex-end; gap: 10px; font-size: 19px; font-weight: 600; }
+.math-q { white-space: nowrap; padding-bottom: 2px; }
+.math-blank { flex: 1; border-bottom: 1.5px solid #c9d2c2; min-height: 32px; min-width: 56px; }
+@media (max-width: 560px) { .math-grid { grid-template-columns: minmax(0, 1fr); } }
+.answer-key { display: none; margin-top: 22px; padding-top: 12px; border-top: 1px dashed #b9c2b4; }
+.show-answers .answer-key { display: block; }
+.answer-key h4 { margin: 0 0 8px; font-size: 13px; color: #1e3a34; }
+.answer-list { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13.5px; color: #3c4a45; }
+
+.word-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.word-main { flex: none; width: 168px; display: flex; align-items: baseline; gap: 10px; }
+.hanja-char { font-size: 34px; line-height: 1.1; font-weight: 700; color: #1e3a34; }
+.eng-word { font-size: 20px; font-weight: 800; color: #1e3a34; letter-spacing: 0.01em; }
+.word-meaning { font-size: 13px; color: #5d6b66; word-break: keep-all; }
+.trace-boxes { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.trace-box { height: 46px; border: 1.5px solid #c9d2c2; border-radius: 8px; background:
+  linear-gradient(to right, transparent calc(50% - .5px), #e7ece1 calc(50% - .5px), #e7ece1 calc(50% + .5px), transparent calc(50% + .5px)),
+  linear-gradient(to bottom, transparent calc(50% - .5px), #e7ece1 calc(50% - .5px), #e7ece1 calc(50% + .5px), transparent calc(50% + .5px)); }
+.trace-lines { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.trace-line { border-bottom: 1.5px solid #c9d2c2; min-height: 40px; }
+@media (max-width: 560px) {
+  .word-main { width: 128px; }
+  .trace-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trace-lines { grid-template-columns: minmax(0, 1fr); }
+}
+
+.book-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; margin-bottom: 8px; }
+@media (max-width: 560px) { .book-head { grid-template-columns: minmax(0, 1fr); } }
+.book-field { margin-bottom: 16px; }
+.book-label { display: block; font-size: 13px; font-weight: 800; color: #1e3a34; margin-bottom: 4px; }
+.book-head .book-field { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 10px; }
+.book-head .book-label { flex: none; margin-bottom: 5px; }
+.book-head .book-lines { flex: 1; }
+.book-line { border-bottom: 1.5px solid #c9d2c2; min-height: 34px; padding: 4px 2px 2px; font-size: 16px; outline: none; }
+.book-line:focus { border-bottom-color: #3f6f61; background: #f4f8f4; }
+.book-stars { font-size: 22px; letter-spacing: 4px; color: #855816; }
+.draw-box { height: 240px; border: 1.5px solid #c9d2c2; border-radius: 10px; background:
+  radial-gradient(circle, #eef2e9 1px, transparent 1.2px) 0 0 / 22px 22px; }
+
+.plan-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.plan-table th, .plan-table td { border: 1px solid #c9d2c2; padding: 9px 10px; text-align: left; }
+.plan-table th { background: #e7f0e9; color: #1e3a34; font-size: 13px; }
+.plan-table td { height: 42px; outline: none; }
+.plan-table td:focus { background: #f4f8f4; }
+.plan-time { width: 62px; font-weight: 800; color: #1e3a34; background: #f4f6f2; white-space: nowrap; }
+.check-table th, .check-table td { text-align: center; }
+.check-table .plan-promise { text-align: left; font-weight: 700; min-width: 118px; }
+.check-cell { font-size: 19px; color: #8fa294; width: 52px; }
+
+/* 홈 진입 카드 */
+.forms-teaser-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.forms-teaser-card {
+  display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); color: var(--ink);
+}
+.forms-teaser-card:hover { border-color: var(--forest-3); }
+.forms-teaser-card strong { display: block; font-size: 16px; color: var(--forest); margin-bottom: 5px; }
+.forms-teaser-card span { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+
+@media print {
+  .form-controls, .forms-nav, .forms-namebar, .dict-read-box, .forms-hero { display: none !important; }
+  .form-sheet { box-shadow: none; border: 0; border-radius: 0; padding: 0; max-width: none; }
+  .form-section { padding: 0; }
+  body.printing-form .form-section:not(.print-section) { display: none !important; }
+  body.printing-form .form-section-head { display: none !important; }
+  @page { size: A4; margin: 14mm; }
+}
