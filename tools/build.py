@@ -22,7 +22,7 @@ GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261227-18"
+ASSET_VERSION = "20261227-19"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
@@ -31,8 +31,10 @@ def esc(s: str) -> str:
 
 
 def esc_text(s: str) -> str:
-    """보이는 설명 문장용: 가운뎃점(·)이 줄 맨 앞에 오지 않게 앞뒤를 묶는다."""
-    return esc(s).replace(" · ", "\u00a0· ").replace("·", "\u2060·\u2060")
+    """보이는 설명 문장용: 가운뎃점(·)이 줄 맨 앞에 오지 않게 앞 공백만
+    줄바꿈 없는 공백으로 바꾼다. 보이지 않는 조인 문자(U+2060)는 Ctrl+F·복사에
+    섞이므로 쓰지 않는다. 공백 없는 '영상·놀이'는 CSS keep-all이 한 단어로 지킨다."""
+    return esc(s).replace(" · ", "\u00a0· ")
 
 
 def load_data():
@@ -113,8 +115,8 @@ def site_icon_html(s, cat_id: str) -> str:
     img = ""
     if host and host not in GENERIC_HOSTS and host not in NO_FAVICON_HOSTS:
         scheme = urlparse(s["url"]).scheme or "https"
-        img = (f'<img src="{scheme}://{host}/favicon.ico" alt="" loading="lazy" '
-               f'referrerpolicy="no-referrer" onerror="this.remove()">')
+        img = (f'<img class="site-favicon" src="{scheme}://{host}/favicon.ico" alt="" loading="lazy" '
+               f'referrerpolicy="no-referrer">')
     return f'<span class="site-icon c-{esc(cat_id)}" aria-hidden="true">{esc(initial)}{img}</span>'
 
 
@@ -181,7 +183,7 @@ def card_html(s, cats_by_id):
     ]
     if s["official"]:
         rest_badges.append(badge("b-official", "공식·공공"))
-    rest_badges.append(f'<span class="badge b-date">{icon("calendar")}{esc(LAST_CHECKED_TEXT)}: {esc(VERIFIED_DATE)}</span>')
+    rest_badges.append(f'<span class="badge b-date">{icon("calendar")}{esc(LAST_CHECKED_TEXT)}: {esc(s.get("checked", VERIFIED_DATE))}</span>')
 
     tags = [f'<span class="tag level">방식 {esc(LEVEL_LABEL[site_level(s)])}</span>'] + [f'<span class="tag grade">{esc(g)}</span>' for g in s["grades"]] + \
            [f'<span class="tag format">{esc(f)}</span>' for f in s["formats"]] + \
@@ -207,6 +209,7 @@ def card_html(s, cats_by_id):
   <details class="card-more"><summary>자세히</summary>
     <p class="desc-full">{esc_text(s["desc"])}</p>
     <p class="tip-line">{icon("sparkle")}<span>{esc_text(s["tip"])}</span></p>
+    {f'<p class="app-info-line">{icon("info")}<span>{esc_text(s["app_info"])}</span></p>' if s.get("app_info") else ''}
     <p class="safety-line">{icon("shield")}<span>{esc_text(s.get("safety", ""))}</span></p>
     <div class="badges">{"".join(rest_badges)}</div><div class="tags">{"".join(tags)}</div>
   </details>
@@ -533,11 +536,19 @@ def page_shell(data, active, title, desc, canonical, jsonld, body_main, page_kin
     assert len(full_title) <= 40, f"title too long ({len(full_title)}): {full_title}"
     assert len(desc) <= 80, f"meta description too long ({len(desc)}): {desc}"
     ld = json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")
+    # 메타 CSP: 인라인 이벤트 핸들러 없이 동작하므로 script는 자체 파일만 허용.
+    # GA를 켜면 인라인 gtag 설정이 필요해 그때만 unsafe-inline과 GA 도메인을 연다.
+    ga_script = " 'unsafe-inline' https://www.googletagmanager.com" if GA_MEASUREMENT_ID else ""
+    csp = ("default-src 'self'; script-src 'self'" + ga_script +
+           "; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; "
+           "connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com; "
+           "font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'")
     return f'''<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{esc(csp)}">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(canonical)}">
@@ -693,7 +704,6 @@ def picker_section(data, routines_block=""):
       <div class="chip-group picker-chips" id="levelChips" role="group" aria-label="방식 선택"></div>
       <p class="level-note">아이 난이도가 아니라 사이트가 제공하는 방식이에요. 처음은 영상·놀이로 가볍게, 보통은 강좌·퀴즈로 따라 배우기, 심화는 읽을거리·자료로 깊이 파보기예요.</p>
     </div>
-    {routines_block}
     <div id="resultStep" hidden>
       <div class="today-pick" id="todayPick" hidden></div>
       <h3 class="result-title" id="resultTitle"></h3>
@@ -701,6 +711,7 @@ def picker_section(data, routines_block=""):
       <p class="result-empty" id="resultEmpty" hidden>이 나이·과목·방식에 맞는 곳이 없어요. 방식을 전체로 바꿔 보세요.</p>
       <button class="btn btn-ghost load-more" type="button" id="resultMore" hidden>더 보기</button>
     </div>
+    {routines_block}
   </div>"""
 
 
@@ -718,39 +729,9 @@ def build_home(data):
     canonical = base
 
 
-    # 주말 코스: 고른 나이에 맞는 코스만 (나이별 패널, 각 1~2개)
-    ROUTINE_BY_GRADE = {
-        "유아 3~4세": ["routine-preschool34"],
-        "유아 5~7세": ["routine-preschool57"],
-        "초1~2": ["routine-grade12", "routine-grade12-read"],
-        "초3~4": ["routine-grade34", "routine-grade34-math"],
-        "초5~6": ["routine-grade56", "routine-grade56-history"],
-        "중등 확장": ["routine-middle"],
-    }
-    idx = {x["id"]: x for x in sites}
-    routine_panels = []
-    for g in GRADE_ORDER:
-        arts = []
-        for rid in ROUTINE_BY_GRADE[g]:
-            r = next(x for x in data["routines"] if x["id"] == rid)
-            steps = "".join(
-                f'<li><span class="num">{i}</span><span class="step-text">'
-                f'<a href="{esc(idx[st["site_id"]]["url"])}" target="_blank" rel="noopener noreferrer">{esc(idx[st["site_id"]]["name"])}</a> '
-                f'<span class="step-min">약 {st.get("minutes", 5)}분</span> — {esc(st["text"])}'
-                + (f' <span class="step-login">({esc(idx[st["site_id"]]["login"])})</span>' if idx[st["site_id"]]["login"] != "무가입 바로 열기" else "")
-                + '</span></li>'
-                for i, st in enumerate(r["steps"], 1))
-            total_min = sum(st.get("minutes", 5) for st in r["steps"])
-            alt = ""
-            if r.get("alt_site_id") in idx:
-                a = idx[r["alt_site_id"]]
-                alt = (f'<p class="routine-alt">로그인 없이 시작하기: '
-                       f'<a href="{esc(a["url"])}" target="_blank" rel="noopener noreferrer">{esc(a["name"])}</a> — {esc(r.get("alt_text", ""))}</p>')
-            arts.append(f'<article class="routine routine-compact"><h3>주말 15분 · {esc(r["title"])}</h3>'
-                        f'<p class="routine-sub">단계 합계 약 {total_min}분 · 사이트 이동·콘텐츠 찾는 시간은 따로 걸릴 수 있어요</p>'
-                        f'<ol>{steps}</ol>{alt}</article>')
-        routine_panels.append(f'<div class="routine-panel" data-routine-panel="{esc(g)}" hidden><div class="routines routines-flow">{"".join(arts)}</div></div>')
-    routines_block = f'<div class="flow-block" id="routines" aria-label="주말 15분 코스" hidden>{"".join(routine_panels)}</div>'
+    # 주말 코스: app.js가 고른 나이·과목으로 그 자리에서 짜서 결과 아래에 채운다.
+    # 예전 연령별 정적 패널은 JS가 덮어쓰기만 해 제거했다.
+    routines_block = '<div class="flow-block" id="routines" aria-label="주말 15분 코스" hidden></div>'
 
     # 히어로 자체가 나이 선택기 — 누르면 바로 아래 흐름이 그 나이로 펼쳐진다
     age_btns = "".join(
@@ -768,7 +749,7 @@ def build_home(data):
 
     flow = f'''<section class="flow" id="flow" hidden aria-label="나이별 추천">
   <div class="wrap">
-    <noscript><style>#flow,.routine-panel{{display:block!important}}</style><p>과목·방식 선택은 자바스크립트가 켜져 있을 때 동작합니다. 아래 전체 목록에서 바로 찾아보세요.</p></noscript>
+    <noscript><style>#flow{{display:block!important}}</style><p>과목·방식 선택은 자바스크립트가 켜져 있을 때 동작합니다. 아래 전체 목록에서 바로 찾아보세요.</p></noscript>
     {picker_section(data, routines_block)}
     <div class="first3-bar"><button class="btn btn-ghost btn-sm" type="button" id="printChecklist">이번 주 체크리스트 인쇄</button></div>
   </div>
@@ -1358,7 +1339,7 @@ def build_manifest(data):
 
 
 SERVICE_WORKER = """const CACHE='__CACHE_NAME__';
-const SHELL=['./','index.html','list.html','criteria.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
+const SHELL=['./','index.html','list.html','criteria.html','404.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -1366,10 +1347,10 @@ self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
   if(url.origin!==self.location.origin)return;
   if(e.request.mode==='navigate'){
-    e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
+    e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));}return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match((url.pathname.endsWith('/')||url.pathname.endsWith('/index.html'))?'index.html':'404.html')).then(r=>r||caches.match('index.html'))));
     return;
   }
-  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const c=res.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return res;})));
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(e.request,c));}return res;})));
 });
 """.replace("__CACHE_NAME__", CACHE_NAME).replace("__ASSET_VERSION__", ASSET_VERSION)
 
