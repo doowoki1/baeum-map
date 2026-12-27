@@ -1007,3 +1007,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .name-tail .icon { display: inline-block; vertical-align: -2px; margin-left: 5px; }
 .desc, .desc-full, .result-desc, .result-why, .result-meta, .today-why,
 .tip-line, .safety-line { line-break: strict; }
+
+/* v17: 단락·간격 복원 — 제목 묶음, 나이 바꾸기 칩 위치, 코스↔오늘 저녁 10분 간격 */
+.hero-age h1 { text-wrap: balance; }
+.title-tail { white-space: nowrap; }
+.step-head { justify-content: flex-start; max-width: 860px; margin: 20px 0 10px; }
+.step-head .step-title { margin: 0; }
+.age-change-chip { flex: none; max-width: 100%; }
+.chip-group, .picker-chips { max-width: 100%; min-width: 0; }
+.chip { max-width: 100%; }
+#resultStep { margin-top: 18px; }
+.flow-block #resultStep .today-pick { margin-top: 0; }
+#routines + #resultStep { margin-top: 18px; }
+.result-title { margin-top: 16px; }
+@media (max-width: 640px) {
+  .step-head { gap: 8px; margin: 16px 0 10px; }
+  .age-change-chip { font-size: 13px; padding: 8px 11px; }
+  #resultStep { margin-top: 16px; }
+  .hero-age h1 { line-height: 1.3; }
+}
