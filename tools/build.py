@@ -23,7 +23,7 @@ GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261227-21"
+ASSET_VERSION = "20261227-22"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
@@ -234,6 +234,8 @@ def header_html(active: str, data, categories):
     # 첫 화면 결정은 나이 하나 — 헤더는 전체 목록·선별 기준만 (과목은 본문·푸터에서)
     list_cur = ' aria-current="page"' if active == "list" else ""
     links = [f'<a href="list.html"{list_cur}>전체 목록</a>']
+    forms_cur = ' aria-current="page"' if active == "forms" else ""
+    links.append(f'<a href="forms.html"{forms_cur}>인쇄 양식</a>')
     cur = ' aria-current="page"' if active == "criteria" else ""
     links.append(f'<a href="criteria.html"{cur}>선별 기준</a>')
 
@@ -277,6 +279,7 @@ def footer_html(data, categories):
         <h3>안내</h3>
         <ul class="footer-links">
           <li><a href="list.html">전체 목록</a></li>
+          <li><a href="forms.html">인쇄 양식</a></li>
           <li><a href="criteria.html">선별·확인 기준</a></li>
           <li><a href="criteria.html#badges">배지 읽는 법</a></li>
           <li><a href="criteria.html#check">링크 점검 방식</a></li>
@@ -801,7 +804,23 @@ def build_home(data):
   </div>
 </section>'''
 
-    body = hero + flow + browse + criteria_cta + faq_section
+    forms_teaser = f'''<section class="section" id="formsTeaser" aria-labelledby="formsHeading">
+  <div class="wrap">
+    <div class="section-head"><div><span class="kicker">인쇄 양식</span>
+    <h2 id="formsHeading">집에서 바로 뽑아 쓰는 양식</h2>
+    <p class="section-desc">받아쓰기·연산 학습지·한자·영단어·독서록·계획표를 브라우저에서 만들어 인쇄하거나 PDF로 저장할 수 있어요. 가입 없이 무료입니다.</p></div>
+    <a class="section-link" href="forms.html">양식 모두 보기 {icon("arrow-right")}</a></div>
+    <div class="forms-teaser-grid">
+      <a class="forms-teaser-card" href="forms.html#dictation"><strong>받아쓰기 급수표</strong><span>1·2학년 1~5급, 불러줄 문장과 쓰기 칸이 함께 나와요.</span></a>
+      <a class="forms-teaser-card" href="forms.html#math"><strong>연산 학습지</strong><span>학년을 고르면 문제 20개가 새로 만들어지고 정답지도 붙어요.</span></a>
+      <a class="forms-teaser-card" href="forms.html#words"><strong>한자·영단어 연습지</strong><span>한자 8·7·6급과 주제별 영단어를 따라 써요.</span></a>
+      <a class="forms-teaser-card" href="forms.html#book"><strong>독서록 양식</strong><span>저학년 그림+한 줄, 고학년 줄글 양식이에요.</span></a>
+      <a class="forms-teaser-card" href="forms.html#plan"><strong>방학·생활계획표</strong><span>하루 시간표와 방학 목표·약속 체크표예요.</span></a>
+    </div>
+  </div>
+</section>'''
+
+    body = hero + flow + browse + forms_teaser + criteria_cta + faq_section
 
     graph = {
         "@context": "https://schema.org",
@@ -1265,6 +1284,137 @@ def build_criteria(data):
 
 
 # ---------------------------------------------------------------------------
+# 인쇄 양식 페이지 (받아쓰기·연산·한자/영단어·독서록·계획표)
+# 문제 생성과 인쇄는 assets/forms.js가 브라우저에서 처리한다.
+# ---------------------------------------------------------------------------
+def _sheet_head(title_id: str) -> str:
+    return (f'<div class="sheet-head"><h3 id="{title_id}"></h3>'
+            '<div class="sheet-meta"><span>이름 <span class="sheet-name"></span></span>'
+            '<span>날짜 <span class="sheet-date"></span></span></div></div>')
+
+
+_SHEET_FOOT = ('<div class="sheet-foot"><span>배움지도 인쇄 양식</span>'
+               '<span>doowoki1.github.io/baeum-map</span></div>')
+
+
+def build_forms(data):
+    base = data["site"]["base_url"]
+    title = "인쇄 양식 | 배움지도"
+    desc = "받아쓰기·연산 학습지·한자·영단어·독서록·생활계획표를 브라우저에서 만들어 인쇄하는 무료 양식입니다."
+    canonical = base + "forms.html"
+
+    hero = '''<section class="forms-hero">
+  <div class="wrap">
+    <span class="kicker">인쇄 양식</span>
+    <h1>집에서 바로 뽑아 쓰는 양식</h1>
+    <p class="section-desc">학년과 급수를 고르면 양식이 그 자리에서 만들어져요. 각 양식의 인쇄 버튼을 누르면 그 한 장만 인쇄되고, 인쇄 창에서 PDF로 저장할 수도 있습니다. 문제는 배움지도에서 직접 만들었고, 이름은 이 브라우저에만 머물러 서버로 전송되지 않아요.</p>
+    <div class="forms-namebar">
+      <label>이름 <input id="formName" type="text" autocomplete="off" placeholder="양식에 넣을 이름"></label>
+      <label>날짜 <input id="formDate" type="text" autocomplete="off"></label>
+    </div>
+    <nav class="forms-nav" aria-label="양식 바로가기">
+      <a href="#dictation">받아쓰기 급수표</a>
+      <a href="#math">연산 학습지</a>
+      <a href="#words">한자·영단어</a>
+      <a href="#book">독서록</a>
+      <a href="#plan">방학·생활계획표</a>
+    </nav>
+  </div>
+</section>'''
+
+    dictation = f'''<section class="form-section" id="dictation" aria-labelledby="dictHeading">
+  <div class="wrap">
+    <div class="form-section-head"><span class="kicker">받아쓰기</span>
+      <h2 id="dictHeading">받아쓰기 급수표·연습지</h2>
+      <p>학년과 급수를 고르세요. 아래 불러줄 문장을 부모님이 읽어 주면 아이가 빈줄에 받아 써요. 따라 쓰기 연습을 할 때는 연한 글씨 표시를 켜세요.</p></div>
+    <div class="form-controls">
+      <span class="control-label">학년</span><span class="chip-group" id="dictGradeChips" role="group" aria-label="받아쓰기 학년"></span>
+      <span class="control-label">급수</span><span class="chip-group" id="dictLevelChips" role="group" aria-label="받아쓰기 급수"></span>
+      <button class="chip toggle-chip" type="button" id="dictTraceToggle" aria-pressed="false">연한 글씨로 따라 쓰기</button>
+      <button class="chip toggle-chip" type="button" id="dictReadToggle" aria-pressed="true">불러줄 문장 보기</button>
+      <button class="btn btn-sm" type="button" data-print-sheet="dictation">인쇄 · PDF 저장</button>
+    </div>
+    <div class="dict-read-box" id="dictReadBox"><h3>불러줄 문장 (인쇄되지 않아요)</h3><ol id="dictReadList"></ol></div>
+    <div class="form-sheet" id="dictSheet">{_sheet_head("dictSheetTitle")}<div id="dictSheetBody"></div>{_SHEET_FOOT}</div>
+  </div>
+</section>'''
+
+    math = f'''<section class="form-section" id="math" aria-labelledby="mathHeading">
+  <div class="wrap">
+    <div class="form-section-head"><span class="kicker">연산</span>
+      <h2 id="mathHeading">연산 학습지</h2>
+      <p>학년을 고르면 문제 20개가 새로 만들어져요. 마음에 들지 않으면 새 문제 만들기를 눌러 바꾸세요. 정답지는 켜 두면 양식 아래에 함께 인쇄됩니다.</p></div>
+    <div class="form-controls">
+      <span class="control-label">학년</span><span class="chip-group" id="mathGradeChips" role="group" aria-label="연산 학년"></span>
+      <button class="btn btn-ghost btn-sm" type="button" id="mathNewBtn">새 문제 만들기</button>
+      <button class="chip toggle-chip" type="button" id="mathAnswerToggle" aria-pressed="false">정답지 함께 인쇄</button>
+      <button class="btn btn-sm" type="button" data-print-sheet="math">인쇄 · PDF 저장</button>
+    </div>
+    <div class="form-sheet" id="mathSheet">{_sheet_head("mathSheetTitle")}<div class="math-grid" id="mathSheetBody"></div><div class="answer-key" id="mathAnswerKey"></div>{_SHEET_FOOT}</div>
+  </div>
+</section>'''
+
+    words = f'''<section class="form-section" id="words" aria-labelledby="wordsHeading">
+  <div class="wrap">
+    <div class="form-section-head"><span class="kicker">한자 · 영단어</span>
+      <h2 id="wordsHeading">한자 급수·영단어 연습지</h2>
+      <p>한자는 급수별 기초 한자 12자를 골라 따라 쓰는 칸과 함께 나와요. 영단어는 주제를 고르고, 뜻만 보고 단어를 쓰는 연습도 할 수 있습니다.</p></div>
+    <div class="form-controls">
+      <span class="chip-group" id="wordKindChips" role="group" aria-label="한자 또는 영단어"></span>
+      <span id="hanjaControls"><span class="control-label">급수</span> <span class="chip-group" id="hanjaLevelChips" role="group" aria-label="한자 급수"></span></span>
+      <span id="engControls" hidden><span class="control-label">주제</span> <span class="chip-group" id="engTopicChips" role="group" aria-label="영단어 주제"></span></span>
+      <button class="chip toggle-chip" type="button" id="wordRandomToggle" aria-pressed="false">무작위로 섞기</button>
+      <button class="chip toggle-chip" type="button" id="wordHideToggle" aria-pressed="false">영단어 가리고 쓰기</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="wordNewBtn">새로 뽑기</button>
+      <button class="btn btn-sm" type="button" data-print-sheet="words">인쇄 · PDF 저장</button>
+    </div>
+    <div class="form-sheet" id="wordSheet">{_sheet_head("wordSheetTitle")}<div id="wordSheetBody"></div>{_SHEET_FOOT}</div>
+  </div>
+</section>'''
+
+    book = f'''<section class="form-section" id="book" aria-labelledby="bookHeading">
+  <div class="wrap">
+    <div class="form-section-head"><span class="kicker">독서록</span>
+      <h2 id="bookHeading">독서록 양식</h2>
+      <p>저학년은 그림과 한 줄, 고학년은 줄거리와 느낀 점을 쓰는 양식이에요. 빈칸을 눌러 화면에서 바로 적고 인쇄해도 되고, 뽑아서 손으로 써도 됩니다.</p></div>
+    <div class="form-controls">
+      <span class="chip-group" id="bookKindChips" role="group" aria-label="독서록 종류"></span>
+      <button class="btn btn-sm" type="button" data-print-sheet="book">인쇄 · PDF 저장</button>
+    </div>
+    <div class="form-sheet" id="bookSheet">{_sheet_head("bookSheetTitle")}<div id="bookSheetBody"></div>{_SHEET_FOOT}</div>
+  </div>
+</section>'''
+
+    plan = f'''<section class="form-section" id="plan" aria-labelledby="planHeading">
+  <div class="wrap">
+    <div class="form-section-head"><span class="kicker">계획표</span>
+      <h2 id="planHeading">방학·생활계획표</h2>
+      <p>하루 시간표는 아침 6시부터 밤 10시까지, 방학 계획표는 목표와 매일 약속 체크표로 되어 있어요. 칸을 눌러 화면에서 바로 적을 수 있습니다.</p></div>
+    <div class="form-controls">
+      <span class="chip-group" id="planKindChips" role="group" aria-label="계획표 종류"></span>
+      <button class="btn btn-sm" type="button" data-print-sheet="plan">인쇄 · PDF 저장</button>
+    </div>
+    <div class="form-sheet" id="planSheet">{_sheet_head("planSheetTitle")}<div id="planSheetBody"></div>{_SHEET_FOOT}</div>
+  </div>
+</section>'''
+
+    body = ('<div id="formsPage">' + hero + dictation + math + words + book + plan + '</div>'
+            f'<script src="assets/forms.js?v={ASSET_VERSION}" defer></script>')
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebPage", "@id": canonical + "#webpage", "name": title,
+             "url": canonical, "description": desc, "inLanguage": "ko-KR",
+             "isPartOf": {"@id": base + "#website"}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "배움지도", "item": base},
+                {"@type": "ListItem", "position": 2, "name": "인쇄 양식", "item": canonical}]},
+        ],
+    }
+    return page_shell(data, "forms", title, desc, canonical, graph, body, "forms")
+
+
+# ---------------------------------------------------------------------------
 # 404 page
 # ---------------------------------------------------------------------------
 def build_404(data):
@@ -1298,6 +1448,7 @@ def build_sitemap(data):
     urls = [(base, "1.0", "weekly"), (base + "list.html", "0.9", "weekly")]
     for c in data["categories"]:
         urls.append((base + c["page"], "0.8", "monthly"))
+    urls.append((base + "forms.html", "0.8", "monthly"))
     urls.append((base + "criteria.html", "0.4", "monthly"))
     body = "\n".join(
         f"  <url><loc>{esc(u)}</loc><lastmod>{last}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
@@ -1366,7 +1517,7 @@ def build_manifest(data):
 
 
 SERVICE_WORKER = """const CACHE='__CACHE_NAME__';
-const SHELL=['./','index.html','list.html','criteria.html','404.html','ebs.html','english.html','math.html','science.html','reading.html','history.html','creative.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
+const SHELL=['./','index.html','list.html','criteria.html','forms.html','404.html','ebs.html','english.html','math.html','science.html','reading.html','history.html','creative.html','manifest.json','assets/style.css?v=__ASSET_VERSION__','assets/app.js?v=__ASSET_VERSION__','assets/forms.js?v=__ASSET_VERSION__','assets/data.js?v=__ASSET_VERSION__','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -1390,6 +1541,7 @@ def main():
     for c in data["categories"]:
         pages[c["page"]] = build_category(data, c)
     pages["criteria.html"] = build_criteria(data)
+    pages["forms.html"] = build_forms(data)
     pages["404.html"] = build_404(data)
     for name, content in pages.items():
         (OUT / name).write_text(content, encoding="utf-8")
