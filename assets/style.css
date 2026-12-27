@@ -999,3 +999,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .result-main .site-name { line-height: 1.35; }
 .result-desc { margin: 6px 0 4px; }
 .result-why { margin: 6px 0 4px; }
+
+/* v16: 외부 링크 아이콘은 제목 마지막 단어와 붙이고, 가운뎃점은 줄 맨 앞에 두지 않기 */
+.site-name { flex-wrap: nowrap; }
+.site-name-text { min-width: 0; }
+.name-tail { white-space: nowrap; }
+.name-tail .icon { display: inline-block; vertical-align: -2px; margin-left: 5px; }
+.desc, .desc-full, .result-desc, .result-why, .result-meta, .today-why,
+.tip-line, .safety-line { line-break: strict; }
