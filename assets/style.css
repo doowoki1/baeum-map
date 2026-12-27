@@ -1045,3 +1045,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
   width: 100%;
   max-width: none;
 }
+
+/* v19: 주말 코스는 결과 아래, 앱 정보 줄, 다크 모드 토큰(색상 구분 배지는 그대로) */
+#routines { margin-top: 18px; }
+.app-info-line { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 2px; font-size: 12.5px; color: #3a4c45; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; line-break: strict; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141a17; --surface: #1d2521; --surface-2: #242e29;
+    --ink: #e8ede9; --ink-soft: #c3cec7; --muted: #9fb0a6;
+    --line: #33413a; --line-strong: #43554c;
+    --sage: #24382f; --sage-2: #1f2f28; --sage-ink: #a8d3bc;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -16px rgba(0,0,0,.6);
+    --shadow-lg: 0 24px 60px -24px rgba(0,0,0,.7);
+  }
+  body { background: var(--bg); color: var(--ink); }
+  .site-header { background: rgba(20,26,23,.92); }
+  a { color: #9fd0b8; }
+  a:hover, .card h3 a:hover { color: #bfe3d2; }
+  .card h3, .routine h3, .age-btn strong, .drawer-head h2,
+  .today-pick > a, .routine li a, .saved-btn { color: #bfe3d2; }
+  .btn, .chip[aria-pressed="true"], .cat-nav a[aria-current="page"],
+  .saved-count, .brand-mark { background: #2c554a; border-color: #2c554a; color: #fff; }
+  .btn:hover { background: #3f6f61; }
+  .saved-btn:hover, .search-box:focus-within, .related-card:hover { background: var(--surface-2); }
+  .hero, .grade-picker { background: linear-gradient(180deg, #1a241f 0%, var(--bg) 100%); }
+  .hero h1 em { background: linear-gradient(transparent 62%, #5a4a22 62%); }
+  .today-pick, .age-btn[aria-current="true"] { background: #1f2f28; border-color: #33544a; }
+  .today-label { background: var(--surface); border-color: #33544a; color: #bfe3d2; }
+  .today-why, .tip-line, .safety-line, .app-info-line, .tip p { color: var(--ink-soft); }
+  .result-top { background: #1c2b24; border-color: #3f6f61; }
+  .why, .skill-tag { background: #1f2f28; color: #bfe3d2; }
+  .tag { color: var(--ink-soft); }
+  .tag.grade { background: #2a2a22; color: #d8d2b8; border-color: #454233; }
+  .tag.level, .tag.skill { background: #1f2f28; }
+  .host, .b-date { color: #9fb0a6; }
+  .search-box input { color: var(--ink); }
+  .site-footer { background: #0f1512; }
+  .free-first { background: linear-gradient(180deg, #1c2b24, var(--surface)); }
+  .first3-empty { background: #2a2417; border-color: #6b5a2e; color: #e8d9ae; }
+}
