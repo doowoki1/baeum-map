@@ -4,7 +4,7 @@
 
 data/sites.json 의 모든 URL 을 실제로 요청해 2xx/3xx 인지 확인하고,
 404·DNS 실패·시간 초과 같은 '깨진 링크'가 있으면 종료 코드 1 로 끝난다.
-401/403 은 봇 차단으로 보고 '수동 확인 필요', 408/429/502/503/504 는 일시 오류로
+401/403/405 는 봇 차단으로 보고 '수동 확인 필요', 408/429/502/503/504 는 일시 오류로
 구분해 경고로만 남긴다(깨진 링크로 단정하지 않는다).
 
 사용:
@@ -34,7 +34,7 @@ HEADERS = {
     "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
     "Accept-Encoding": "gzip",
 }
-BLOCKED_CODES = {401, 403}  # 봇 차단 — 사람이 브라우저로 확인
+BLOCKED_CODES = {401, 403, 405}  # 봇 차단(405 포함) — 사람이 브라우저로 확인
 TRANSIENT_CODES = {408, 429, 502, 503, 504}  # 일시 오류 — 다음 점검에서 재확인
 STALE_DAYS = 120
 
@@ -90,6 +90,20 @@ def check(site: dict, timeout: int, retries: int):
                 code = alt["status"]
         if code is not None and (200 <= code < 400 or code in BLOCKED_CODES or code in TRANSIENT_CODES):
             break
+        # 약한 DH 키 등 구형 SSL 서버: 보안 수준만 낮춰(인증서 검증은 유지) 재시도
+        if code is None and ("DH_KEY" in last["error"] or "dh key" in last["error"].lower()
+                             or "WRONG_SIGNATURE" in last["error"]):
+            try:
+                legacy = ssl.create_default_context()
+                legacy.set_ciphers("ALL:@SECLEVEL=0")
+                r2 = fetch_once(url, timeout, legacy)
+                if r2["status"] is not None:
+                    r2["note_legacy_ssl"] = True
+                    last = r2
+                    code = r2["status"]
+                    break
+            except Exception:
+                pass
         # certificate problems: retry with relaxed verification, flagged
         if code is None and ("certificate" in last["error"].lower() or "CERTIFICATE" in last["error"]):
             try:
@@ -160,7 +174,7 @@ def render_report(results, data, started, stale_warning):
     if blocked:
         lines.append("## 수동 확인 필요 (자동 점검 차단)")
         lines.append("")
-        lines.append("401/403 응답은 사이트가 해외 IP·자동 요청(봇)을 막은 경우가 많습니다. 깨진 링크로 단정하지 말고 브라우저에서 직접 열어 확인해 주세요.")
+        lines.append("401/403/405 응답은 사이트가 해외 IP·자동 요청(봇)을 막은 경우가 많습니다. 깨진 링크로 단정하지 말고 브라우저에서 직접 열어 확인해 주세요.")
         lines.append("")
         lines.append("| 사이트 | URL | 응답 |")
         lines.append("| --- | --- | --- |")
