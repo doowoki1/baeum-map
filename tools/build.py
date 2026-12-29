@@ -19,11 +19,11 @@ OUT = ROOT
 LAST_CHECKED_TEXT = "마지막 확인"
 # 방문 분석 자리: 위원님이 GA4 측정 ID(G-XXXX)와 Search Console 인증 코드를 주면
 # 아래 두 값만 채우고 다시 빌드하면 켜진다. 비어 있으면 스크립트도, 전송도 없다.
-GA_MEASUREMENT_ID = ""
+GA_MEASUREMENT_ID = "G-KWEP69QCN1"
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261229-24"
+ASSET_VERSION = "20261229-25"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
