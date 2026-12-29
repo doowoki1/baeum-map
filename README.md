@@ -4,7 +4,7 @@
 무료·가입 여부·광고 여부·공식·공공·국내/해외 구분과 **마지막 확인일(2026-12-26)** 로 정리한
 정적 한국어 가이드 사이트입니다.
 
-- 사이트: <https://doowoki1.github.io/baeum-map/>
+- 사이트: <https://baeumjido.com/>
 - 저장소: <https://github.com/doowoki1/baeum-map>
 - 서버 없음 · 회원가입 없음 · 추적 없음 · 외부 폰트/스크립트 없음 (HTML/CSS/JS 100% 자체 호스팅)
 
@@ -101,7 +101,7 @@ python3 tools/e2e.py            # 3) 정적 검증 + Playwright E2E + 스크린�
 canonical·Open Graph·JSON-LD·`sitemap.xml`·`robots.txt` 가 한 번에 바뀝니다.
 
 ```json
-"base_url": "https://doowoki1.github.io/baeum-map/"
+"base_url": "https://baeumjido.com/"
 ```
 
 ### 매주 월요일 자동 점검 등록
@@ -127,9 +127,9 @@ canonical·Open Graph·JSON-LD·`sitemap.xml`·`robots.txt` 가 한 번에 바�
 코드에는 측정 자리가 준비돼 있지만 **측정 ID가 비어 있어 지금은 스크립트도, 전송도 없습니다.**
 켜려면 사이트 소유자(위원님) 계정으로 아래 순서대로 하시면 됩니다.
 
-1. **GA4 속성 만들기** (<https://analytics.google.com>): 계정·속성 생성 → 웹 데이터 스트림에 `https://doowoki1.github.io/baeum-map/` 입력 → 측정 ID(`G-XXXXXXXXXX`) 확인.
+1. **GA4 속성 만들기** (<https://analytics.google.com>): 계정·속성 생성 → 웹 데이터 스트림에 `https://baeumjido.com/` 입력 → 측정 ID(`G-XXXXXXXXXX`) 확인.
 2. **측정 ID 전달**: ID를 알려 주시면 `tools/build.py` 맨 위 `GA_MEASUREMENT_ID = ""`에 넣고 다시 빌드·배포합니다. (직접 넣으셔도 됩니다 — 그 한 줄만 채우고 `python3 tools/build.py` 실행)
-3. **Search Console 인증** (<https://search.google.com/search-console>): 속성 추가 → URL 접두어 `https://doowoki1.github.io/baeum-map/` 입력 → HTML 태그 인증 코드(`content="..."` 안의 값)를 전달. `tools/build.py`의 `SEARCH_CONSOLE_VERIFICATION`에 넣으면 인증 메타 태그가 들어갑니다. 인증 후 Sitemaps 메뉴에 `sitemap.xml` 제출.
+3. **Search Console 인증** (<https://search.google.com/search-console>): 속성 추가 → URL 접두어 `https://baeumjido.com/` 입력 → HTML 태그 인증 코드(`content="..."` 안의 값)를 전달. `tools/build.py`의 `SEARCH_CONSOLE_VERIFICATION`에 넣으면 인증 메타 태그가 들어갑니다. 인증 후 Sitemaps 메뉴에 `sitemap.xml` 제출.
 4. **켜진 뒤 확인**: GA4 실시간 보고서에서 본인 접속이 잡히는지, 아래 이벤트가 들어오는지 확인합니다.
    - `select_age` (나이 선택 — grade, source: age_card/age_switch/grade_filter)
    - `select_subject` (과목 칩 — subject, grade, source: first3/list_filter)

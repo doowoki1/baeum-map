@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://doowoki1.github.io/baeum-map/sitemap.xml
+Sitemap: https://baeumjido.com/sitemap.xml

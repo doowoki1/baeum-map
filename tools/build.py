@@ -23,7 +23,7 @@ GA_MEASUREMENT_ID = ""
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261227-23"
+ASSET_VERSION = "20261229-24"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
@@ -1355,7 +1355,7 @@ def _sheet_head(title_id: str) -> str:
 
 
 _SHEET_FOOT = ('<div class="sheet-foot"><span>배움지도 인쇄 양식</span>'
-               '<span>doowoki1.github.io/baeum-map</span></div>')
+               '<span>baeumjido.com</span></div>')
 
 
 FORM_FAQS = [
@@ -1612,8 +1612,8 @@ def build_404(data):
     html_doc = page_shell(data, "", "페이지를 찾을 수 없어요 | 배움지도", "요청한 페이지를 찾을 수 없습니다. 배움지도 홈에서 유아·초등 위주 학습 사이트를 찾아보세요.",
                           data["site"]["base_url"] + "404.html", graph, body, "404")
     html_doc = html_doc.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="noindex,follow">')
-    # 중첩 주소(/baeum-map/a/b/c)로 들어와도 CSS·링크가 깨지지 않게 기준 경로 고정
-    return html_doc.replace("<head>\n", '<head>\n<base href="/baeum-map/">\n', 1)
+    # 중첩 주소(/a/b/c)로 들어와도 CSS·링크가 깨지지 않게 기준 경로 고정
+    return html_doc.replace("<head>\n", '<head>\n<base href="/">\n', 1)
 
 
 # ---------------------------------------------------------------------------
