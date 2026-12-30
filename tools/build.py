@@ -23,7 +23,7 @@ GA_MEASUREMENT_ID = "G-KWEP69QCN1"
 SEARCH_CONSOLE_VERIFICATION = ""
 VERIFIED_DATE = ""
 # 자산 버전·서비스워커 캐시 이름은 여기서만 고친다 (CSS/JS/data 쿼리와 sw.js가 함께 바뀐다)
-ASSET_VERSION = "20261229-25"
+ASSET_VERSION = "20261230-26"
 CACHE_NAME = "baeum-map-" + ASSET_VERSION
 
 
@@ -41,6 +41,24 @@ def esc_text(s: str) -> str:
 def load_data():
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def fill_counts(text, **counts):
+    """제목·설명·H1·리드의 {total}·{count}·{no_login}·{no_ads}를 실제 데이터
+    개수로 채운다. 주간 업데이트로 수록 수가 바뀌어도 제목 숫자가 따라간다."""
+    out = str(text)
+    for key, value in counts.items():
+        out = out.replace("{" + key + "}", str(value))
+    return out
+
+
+def cat_counts(data, cat_id):
+    sub = [s for s in data["sites"] if cat_id in s["cats"]]
+    return {
+        "count": len(sub),
+        "no_login": len([s for s in sub if s["login"] == "무가입 바로 열기"]),
+        "no_ads": len([s for s in sub if s["ads"] == "광고 없음"]),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -169,17 +187,17 @@ def badge(cls, label):
 # 인쇄 양식 섹션: id, 검색 제목, 설명. forms.html 앵커와 양식별 공유 페이지(forms-<id>.html),
 # 양식별 OG 이미지(assets/og-forms-<id>.png), 사이트맵이 모두 이 목록을 따른다.
 FORM_SECTIONS = [
-    ("sets", "학년별 양식 세트", "초1~2·초3~4·초5~6에 맞는 받아쓰기·연산·독서록을 묶어 한 번에 인쇄하는 무료 양식 세트입니다."),
-    ("gugudan", "구구단 프린트", "구구단 빈칸 완성표, 2단부터 9단까지 단표, 30문제 속도 연습, 정답지와 외운 단 스티커표를 인쇄합니다."),
-    ("dictation", "받아쓰기 급수표", "초1~6 받아쓰기 급수별 연습지, 낱말 미리보기, 부모가 넣는 낱말과 학교 받아쓰기 모의 문항을 인쇄합니다."),
-    ("hangul", "한글 따라쓰기", "자음 14자·모음 10자 따라쓰기, 이름 넣어 쓰기와 획순 방향 안내를 인쇄합니다."),
-    ("math", "연산 학습지", "학년·문제 수·난이도·덧셈 뺄셈 곱셈 나눗셈 종류를 골라 연산 문제와 정답지를 인쇄합니다."),
-    ("words", "한자·영단어 연습지", "한자 8·7·6급 따라쓰기와 주제별 영단어 연습지를 인쇄합니다."),
-    ("book", "독서록 양식", "저학년 그림 독서록, 고학년 줄글 독후감, 읽은 책을 쌓는 누적 독서 목록표를 인쇄합니다."),
-    ("plan", "생활·학습 계획표", "하루 생활계획표, 주간 학습 계획표와 방학 계획표를 인쇄합니다."),
-    ("record", "학습 기록·칭찬판", "일일 학습 기록표, 칭찬 스티커판과 오답 노트 양식을 인쇄합니다."),
-    ("life", "시계·화폐·모눈종이", "시계 바늘 그리기, 화폐 계산 연습과 모눈종이·칸종이를 인쇄합니다."),
-    ("season", "개학·시험 준비표", "개학 준비 체크리스트, 방학 계획 확장과 중간·기말 2주 준비표를 인쇄합니다."),
+    ("sets", "학년별 양식 세트", "초1~2·초3~4·초5~6에 맞는 받아쓰기·연산·독서록을 묶어 한 번에 인쇄하는 무료 양식 세트입니다.", "학년별 무료 인쇄 양식 세트 — 초1~6 | 배움지도"),
+    ("gugudan", "구구단 프린트", "구구단 빈칸 완성표, 2단부터 9단까지 단표, 30문제 속도 연습, 정답지와 외운 단 스티커표를 인쇄합니다.", "구구단 프린트 — 빈칸·단표·문제지 무료 | 배움지도"),
+    ("dictation", "받아쓰기 급수표", "초1~6 받아쓰기 급수별 연습지, 낱말 미리보기, 부모가 넣는 낱말과 학교 받아쓰기 모의 문항을 인쇄합니다.", "받아쓰기 급수표 프린트 — 초1~6 | 배움지도"),
+    ("hangul", "한글 따라쓰기", "자음 14자·모음 10자 따라쓰기, 이름 넣어 쓰기와 획순 방향 안내를 인쇄합니다.", "한글 따라쓰기 프린트 — 자음·모음 무료 | 배움지도"),
+    ("math", "연산 학습지", "학년·문제 수·난이도·덧셈 뺄셈 곱셈 나눗셈 종류를 골라 연산 문제와 정답지를 인쇄합니다.", "연산 학습지 프린트 — 학년·난이도 선택 | 배움지도"),
+    ("words", "한자·영단어 연습지", "한자 8·7·6급 따라쓰기와 주제별 영단어 연습지를 인쇄합니다.", "한자·영단어 연습지 프린트 무료 | 배움지도"),
+    ("book", "독서록 양식", "저학년 그림 독서록, 고학년 줄글 독후감, 읽은 책을 쌓는 누적 독서 목록표를 인쇄합니다.", "독서록 양식 프린트 — 저학년·고학년 | 배움지도"),
+    ("plan", "생활·학습 계획표", "하루 생활계획표, 주간 학습 계획표와 방학 계획표를 인쇄합니다.", "생활계획표·주간 학습계획표 프린트 | 배움지도"),
+    ("record", "학습 기록·칭찬판", "일일 학습 기록표, 칭찬 스티커판과 오답 노트 양식을 인쇄합니다.", "학습 기록표·칭찬 스티커판 프린트 | 배움지도"),
+    ("life", "시계·화폐·모눈종이", "시계 바늘 그리기, 화폐 계산 연습과 모눈종이·칸종이를 인쇄합니다.", "시계·화폐·모눈종이 프린트 무료 | 배움지도"),
+    ("season", "개학·시험 준비표", "개학 준비 체크리스트, 방학 계획 확장과 중간·기말 2주 준비표를 인쇄합니다.", "개학·시험 준비 체크리스트 프린트 | 배움지도"),
 ]
 
 
@@ -804,8 +822,8 @@ def build_home(data):
     cats = data["categories"]
     cats_by_id = {c["id"]: c for c in cats}
     sites = data["sites"]
-    title = f'{site["name"]} | {site["tagline"]}'
-    desc = site["description"]
+    title = f"초등 무료 학습 사이트 {len(sites)}곳 — 과목별 모음 | 배움지도"
+    desc = fill_counts(site["description"], total=len(sites))
     canonical = base
 
 
@@ -820,8 +838,8 @@ def build_home(data):
         for g in site.get("grade_picker", []))
     hero = f'''<section class="hero hero-age">
   <div class="wrap">
-    <h1>부모가 고른 <em>유아·초등 위주 학습 사이트</em>, <span class="title-tail">한 장의 지도로</span></h1>
-    <p class="hero-lead">유아·초등 위주, 중등 일부 확장 {len(sites)}곳. 무료 핵심 콘텐츠가 있는 곳만 골랐고, 일부 유료·가입·앱은 카드에 표시했습니다. 나이 → 과목 → 방식 순서로 고르면 맞는 곳만 나옵니다.</p>
+    <h1>초등 무료 학습 사이트 <em>{len(sites)}곳</em>, <span class="title-tail">과목별 한 장의 지도로</span></h1>
+    <p class="hero-lead">초등 무료 학습 사이트 {len(sites)}곳을 과목별로 모았습니다. 유아·초등 위주, 중등 일부 확장까지, 무료 핵심 콘텐츠가 있는 곳만 골랐고, 일부 유료·가입·앱은 카드에 표시했습니다. 나이 → 과목 → 방식 순서로 고르면 맞는 곳만 나옵니다.</p>
     <h2 class="age-question" id="gradeHeading">우리 아이 나이는?</h2>
     <div class="age-grid" role="group" aria-labelledby="gradeHeading">{age_btns}</div>
   </div>
@@ -865,7 +883,7 @@ def build_home(data):
     forms_teaser = f'''<section class="section" id="formsTeaser" aria-labelledby="formsHeading">
   <div class="wrap">
     <div class="section-head"><div><span class="kicker">인쇄 양식</span>
-    <h2 id="formsHeading">집에서 바로 뽑아 쓰는 양식</h2>
+    <h2 id="formsHeading">초등 무료 인쇄 양식 모음</h2>
     <p class="section-desc">구구단·받아쓰기·한글·연산 학습지부터 독서록·계획표·칭찬판까지, 브라우저에서 만들어 인쇄하거나 PDF로 저장할 수 있어요. 가입 없이 무료입니다.</p></div>
     <a class="section-link" href="forms.html">양식 모두 보기 {icon("arrow-right")}</a></div>
     <div class="forms-teaser-grid">
@@ -917,8 +935,8 @@ def build_category(data, cat):
     ads_n = n - noads_n - yt_n
     kr_n = len([s for s in cat_sites if s["region"] == "국내"])
     gl_n = n - kr_n
-    title = cat["seo_title"]
-    desc = cat["meta_description"]
+    title = fill_counts(cat["seo_title"], **cat_counts(data, cat["id"]))
+    desc = fill_counts(cat["meta_description"], **cat_counts(data, cat["id"]))
 
     cat_nav = "".join(
         f'<a href="{c["page"]}"{" aria-current=\"page\"" if c["id"] == cat["id"] else ""}>{esc(c["name"])}</a>'
@@ -969,7 +987,7 @@ def build_category(data, cat):
 </section>'''
 
     related_cards = "".join(
-        f'<a class="related-card" href="{cats_by_id[rid]["page"]}"><span>{esc(cats_by_id[rid]["name"])}<small>{esc(cats_by_id[rid]["lead"])}</small></span>{icon("arrow-right")}</a>'
+        f'<a class="related-card" href="{cats_by_id[rid]["page"]}"><span>{esc(cats_by_id[rid]["name"])}<small>{esc(fill_counts(cats_by_id[rid]["lead"], **cat_counts(data, rid)))}</small></span>{icon("arrow-right")}</a>'
         for rid in cat["related"] if rid in cats_by_id
     )
 
@@ -981,8 +999,8 @@ def build_category(data, cat):
       <li><a href="index.html">홈</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">{esc(cat["name"])}</li>
     </ol></nav>
     <span class="eyebrow"><span class="dot"></span>{esc(cat["name"])} · {n}곳 · {esc(site["last_verified"])} 확인</span>
-    <h1>{esc(cat["h1"])}</h1>
-    <p class="page-lead">{esc(cat["lead"])}</p>
+    <h1>{esc(fill_counts(cat["h1"], **cat_counts(data, cat["id"])))}</h1>
+    <p class="page-lead">{esc(fill_counts(cat["lead"], **cat_counts(data, cat["id"])))}</p>
     <div class="page-actions"><a class="btn btn-jump jump-btn" href="#browse" id="jumpToBrowse">{icon("arrow-down")} 바로 목록 보기</a></div>
     <div class="page-meta">
       <span class="pill">{icon("check")} 무가입 바로 열기 {open_n}곳</span>
@@ -1076,8 +1094,8 @@ def build_list(data):
     <nav aria-label="breadcrumb"><ol class="breadcrumb">
       <li><a href="index.html">홈</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">전체 목록</li>
     </ol></nav>
-    <h1>전체 목록 {len(sites)}곳</h1>
-    <p class="page-lead">유아·초등 위주(중등 일부 확장) {len(sites)}곳. 아이 학습 자료를 먼저 보여 주고, 앱·행사·부모용은 뒤에 둡니다. 나이 → 과목 → 방식 순서로 고르고, 검색·학습 주제·조건으로 더 좁혀 보세요.</p>
+    <h1>초등 무료 학습 사이트 목록 {len(sites)}곳</h1>
+    <p class="page-lead">초등 무료 학습 사이트 {len(sites)}곳 전체 목록입니다. 유아·초등 위주(중등 일부 확장)까지 담았고, 아이 학습 자료를 먼저 보여 주고, 앱·행사·부모용은 뒤에 둡니다. 나이 → 과목 → 방식 순서로 고르고, 검색·학습 주제·조건으로 더 좁혀 보세요.</p>
   </div>
 </section>
 <section class="section" id="browse" aria-label="전체 목록">
@@ -1088,14 +1106,14 @@ def build_list(data):
     {empty_state_html()}
   </div>
 </section>'''
+    title = f"초등 무료 학습 사이트 목록 {len(sites)}곳 | 배움지도"
+    desc = f"초등 무료 학습 사이트 {len(sites)}곳 전체 목록. 나이·과목·방식·검색으로 골라 보세요."
     graph = {"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "@id": base + "list.html#collection", "name": "배움지도 전체 목록",
-         "url": base + "list.html", "description": site["description"], "inLanguage": "ko-KR"},
+        {"@type": "CollectionPage", "@id": base + "list.html#collection", "name": title,
+         "url": base + "list.html", "description": desc, "inLanguage": "ko-KR"},
         item_list([(x["url"], x["name"]) for x in sites]),
     ]}
-    return page_shell(data, "list", "전체 목록 | 배움지도",
-                      f'유아·초등 위주(중등 일부 확장) 학습 사이트 {len(sites)}곳 전체 목록. 나이·과목·방식·검색으로 골라 보세요.',
-                      base + "list.html", graph, body, "list")
+    return page_shell(data, "list", title, desc, base + "list.html", graph, body, "list")
 
 
 def build_criteria(data):
@@ -1111,7 +1129,7 @@ def build_criteria(data):
     kr_n = len([s for s in data["sites"] if s["region"] == "국내"])
     gl_n = total - kr_n
     canonical = base + "criteria.html"
-    title = "선별·확인 기준 | 배움지도"
+    title = "학습 사이트 선별 기준 — 무가입·광고 없음 | 배움지도"
     desc = site["criteria_meta"]
 
     crit_items = {
@@ -1148,8 +1166,8 @@ def build_criteria(data):
       <li><a href="index.html">홈</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">선별·확인 기준</li>
     </ol></nav>
     <span class="eyebrow"><span class="dot"></span>투명한 선별 기준 · {esc(site["last_verified"])} 확인</span>
-    <h1>선별·확인 기준</h1>
-    <p class="page-lead">어떤 사이트를 왜 넣었고, 어떤 곳은 넣지 않았는지 투명하게 공개합니다. 배지의 뜻과 링크를 점검하는 방법도 함께 안내합니다.</p>
+    <h1>학습 사이트 선별 기준 — 무가입·광고 없음</h1>
+    <p class="page-lead">무가입·광고 없음 여부를 기준으로 학습 사이트를 선별합니다. 어떤 사이트를 왜 넣었고, 어떤 곳은 넣지 않았는지 투명하게 공개합니다. 배지의 뜻과 링크를 점검하는 방법도 함께 안내합니다.</p>
     <div class="page-meta">
       <span class="pill">{icon("check")} 수록 {total}곳 (EBS {ebs_n}곳 · 국내 {kr_n} · 해외 {gl_n} · 유튜브 {yt_n}곳)</span>
       <span class="pill">{icon("calendar")} 마지막 확인 {esc(site["last_verified"])}</span>
@@ -1391,16 +1409,16 @@ def _form_section(sid, kicker, heading, desc, controls, sheet_id, title_id, body
 
 def build_forms(data):
     base = data["site"]["base_url"]
-    title = "인쇄 양식 모음 | 배움지도"
+    title = "초등 무료 인쇄 양식 모음 — 구구단·받아쓰기 | 배움지도"
     desc = "구구단·받아쓰기·한글·연산·독서록·계획표를 브라우저에서 만들어 인쇄하는 무료 양식 모음입니다."
     canonical = base + "forms.html"
-    nav = "".join(f'<a href="#{sid}">{esc(name)}</a>' for sid, name, _d in FORM_SECTIONS)
+    nav = "".join(f'<a href="#{sid}">{esc(name)}</a>' for sid, name, _d, _seo in FORM_SECTIONS)
 
     hero = f'''<section class="forms-hero">
   <div class="wrap">
     <span class="kicker">인쇄 양식</span>
-    <h1>집에서 바로 뽑아 쓰는 양식</h1>
-    <p class="section-desc">학년과 급수를 고르면 양식이 그 자리에서 만들어져요. 문제는 배움지도에서 직접 만들었고, 이름은 이 브라우저에만 머물러 서버로 전송되지 않아요. 고른 설정은 이 브라우저에 저장되고, 공유 링크에는 학년·급수 설정만 담깁니다.</p>
+    <h1>초등 무료 인쇄 양식 모음</h1>
+    <p class="section-desc">구구단·받아쓰기·한글·연산·독서록·계획표를 무료로 인쇄하는 양식 모음입니다. 학년과 급수를 고르면 양식이 그 자리에서 만들어져요. 문제는 배움지도에서 직접 만들었고, 이름은 이 브라우저에만 머물러 서버로 전송되지 않아요. 고른 설정은 이 브라우저에 저장되고, 공유 링크에는 학년·급수 설정만 담깁니다.</p>
     <ol class="print-steps" aria-label="인쇄와 PDF 저장 방법">
       <li><b>1</b> 양식과 학년을 고르세요.</li>
       <li><b>2</b> 인쇄 · PDF 저장 버튼을 누르세요.</li>
@@ -1539,12 +1557,12 @@ def build_forms(data):
             {"@type": "WebPage", "@id": canonical + "#webpage", "name": title,
              "url": canonical, "description": desc, "inLanguage": "ko-KR",
              "isPartOf": {"@id": base + "#website"}},
-            {"@type": "ItemList", "name": "배움지도 인쇄 양식",
+            {"@type": "ItemList", "name": "초등 무료 인쇄 양식 모음",
              "numberOfItems": len(FORM_SECTIONS),
              "itemListElement": [
                  {"@type": "ListItem", "position": i + 1, "name": name,
                   "url": base + f"forms-{sid}.html"}
-                 for i, (sid, name, _d) in enumerate(FORM_SECTIONS)]},
+                 for i, (sid, name, _d, _seo) in enumerate(FORM_SECTIONS)]},
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "배움지도", "item": base},
                 {"@type": "ListItem", "position": 2, "name": "인쇄 양식", "item": canonical}]},
@@ -1556,16 +1574,16 @@ def build_forms(data):
                       og_alt="배움지도 인쇄 양식 — 구구단·받아쓰기·연산 학습지")
 
 
-def build_form_landing(data, sid, name, desc):
+def build_form_landing(data, sid, name, desc, seo_title):
     """양식별 공유·검색 진입 페이지. OG 이미지가 양식마다 다르고,
     열면 설정 쿼리를 그대로 들고 forms.html의 해당 양식으로 이동한다."""
     base = data["site"]["base_url"]
-    title = f"{name} | 배움지도 인쇄 양식"
+    title = seo_title
     canonical = base + f"forms.html#{sid}"
     target = f"forms.html#{sid}"
     body = f'''<section class="page-hero"><div class="wrap">
     <span class="kicker">인쇄 양식</span>
-    <h1>{esc(name)}</h1>
+    <h1>{esc(seo_title.split(" | ")[0])}</h1>
     <p class="page-lead">{esc(desc)}</p>
     <p><a class="btn" href="{esc(target)}">양식 열기</a>
     <a class="btn btn-ghost" href="forms.html">양식 모두 보기</a></p>
@@ -1621,13 +1639,14 @@ def build_404(data):
 # ---------------------------------------------------------------------------
 def build_sitemap(data):
     base = data["site"]["base_url"]
-    # lastmod는 콘텐츠가 바뀐 빌드 날짜, 카드의 마지막 확인일과는 별개다
+    # lastmod는 콘텐츠가 바뀐 빌드 날짜, 카드의 마지막 확인일과는 별개다.
+    # 제목·메타만 바뀐 빌드에서도 바뀐 URL의 lastmod가 그 날짜로 오른다.
     last = max(data["site"]["last_verified"], datetime.date.today().isoformat())
     urls = [(base, "1.0", "weekly"), (base + "list.html", "0.9", "weekly")]
     for c in data["categories"]:
         urls.append((base + c["page"], "0.8", "monthly"))
     urls.append((base + "forms.html", "0.8", "monthly"))
-    for sid, _name, _d in FORM_SECTIONS:
+    for sid, _name, _d, _seo in FORM_SECTIONS:
         urls.append((base + f"forms-{sid}.html", "0.7", "monthly"))
     urls.append((base + "criteria.html", "0.4", "monthly"))
     def url_xml(u, prio, freq):
@@ -1687,7 +1706,7 @@ def build_data_js(data):
 def build_manifest(data):
     return json.dumps({
         "name": "배움지도", "short_name": "배움지도",
-        "description": data["site"]["description"],
+        "description": fill_counts(data["site"]["description"], total=len(data["sites"])),
         "lang": "ko-KR", "start_url": ".", "scope": ".", "display": "standalone",
         "background_color": "#f6f2e6", "theme_color": "#1e3a34",
         "icons": [
@@ -1726,8 +1745,8 @@ def main():
         pages[c["page"]] = build_category(data, c)
     pages["criteria.html"] = build_criteria(data)
     pages["forms.html"] = build_forms(data)
-    for sid, name, fdesc in FORM_SECTIONS:
-        pages[f"forms-{sid}.html"] = build_form_landing(data, sid, name, fdesc)
+    for sid, name, fdesc, seo_title in FORM_SECTIONS:
+        pages[f"forms-{sid}.html"] = build_form_landing(data, sid, name, fdesc, seo_title)
     pages["404.html"] = build_404(data)
     for name, content in pages.items():
         (OUT / name).write_text(content, encoding="utf-8")
